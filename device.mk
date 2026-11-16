@@ -32,6 +32,8 @@ PRODUCT_SHIPPING_API_LEVEL := 26
 PRODUCT_PACKAGES += \
     android.hardware.light@2.0.vendor \
     libperfmgr.vendor
+
+PRODUCT_PACKAGES += lilac_framework_compatibility_matrix.5.xml
 PRODUCT_PACKAGES += \
     android.hardware.graphics.allocator@2.0-service \
     android.hardware.graphics.composer@2.1-service \
