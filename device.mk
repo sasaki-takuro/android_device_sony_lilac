@@ -19,7 +19,8 @@ DEVICE_PATH := device/sony/lilac
 
 # Soong
 PRODUCT_SOONG_NAMESPACES += \
-    $(DEVICE_PATH)
+    $(DEVICE_PATH) \
+    hardware/google/pixel/power-libperfmgr
 
 # Device uses high-density artwork where available
 PRODUCT_AAPT_CONFIG := normal
@@ -27,6 +28,10 @@ PRODUCT_AAPT_PREBUILT_DPI := xhdpi hdpi
 PRODUCT_AAPT_PREF_CONFIG := xhdpi
 PRODUCT_SHIPPING_API_LEVEL := 26
 
+# Shared libraries required by the existing Sony HAL binaries.
+PRODUCT_PACKAGES += \
+    android.hardware.light@2.0.vendor \
+    libperfmgr.vendor
 PRODUCT_PACKAGES += \
     android.hardware.graphics.allocator@2.0-service \
     android.hardware.graphics.composer@2.1-service \

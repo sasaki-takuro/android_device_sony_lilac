@@ -21,6 +21,11 @@ DEVICE_PATH := device/sony/lilac
 
 PRODUCT_PLATFORM := yoshino
 
+# lilac uses the Yoshino power service with its legacy display HAL.
+$(call soong_config_set_bool,qtipower,disable_default_service,true)
+
+# The Yoshino vendor stack exposes a HIDL gralloc 2.1 mapper.
+$(call soong_config_set_bool,libui,legacy_gralloc,true)
 ### BOOTLOADER
 ifneq ($(filter lineage_lilac_dcm aicp_lilac_dcm,$(TARGET_PRODUCT)),)
     TARGET_BOOTLOADER_BOARD_NAME := SO-02K
