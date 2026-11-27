@@ -25,3 +25,14 @@ ro.semc.product.device=G84
 
 # Tell SurfaceFlinger not to rely on ConfigStore
 android.hardware.configstore.1.0-service=0
+
+# Graphics & HWUI / UBWC settings for legacy GPU
+debug.gralloc.enable_fb_ubwc=0
+debug.hwui.renderer=skiagl
+debug.renderengine.backend=skiagl
+
+# RenderEngine / HWUI features causing Adreno 540 faults
+debug.renderengine.threaded=false
+debug.renderengine.graphite=false
+persist.sys.sf.disable_blurs=1
+debug.hwui.use_gpu_pixel_buffers=false
