@@ -73,6 +73,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 16 (Project Sakura 16.
   - ビルド時に `WITH_KSU=true` を明示しない限りカーネル組み込みを行わない構成とし、標準リリースではオミット（標準のクリーンなカーネル状態を維持）。
 7. **Project Sakura 16.3 向け UI・構成調整**:
   - Project Sakura 16.3 向けにブラーおよび顔認証（Face Unlock）設定を無効化。
+  - Sakura 固有設定メニュー（`Settings` / `SakuraSettings`）の日本語リソース（`values-ja`）を追加。
 
 ---
 
@@ -103,7 +104,7 @@ repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 
 ### 4. ビルドシステムおよびフレームワークへのパッチ適用
 
-`device/sony/lilac/patches/` 配下に格納されている全 23 個のパッチを適用します。
+`device/sony/lilac/patches/` 配下に格納されている全 26 個のパッチを適用します。
 
 ```bash
 # bootable/recovery
@@ -123,6 +124,12 @@ git -C frameworks/opt/telephony am ${PWD}/device/sony/lilac/patches/frameworks_o
 
 # hardware/qcom-caf/msm8998/media
 git -C hardware/qcom-caf/msm8998/media am ${PWD}/device/sony/lilac/patches/hardware_qcom-caf_msm8998_media/*.patch
+
+# packages/apps/SakuraSettings
+git -C packages/apps/SakuraSettings am ${PWD}/device/sony/lilac/patches/packages_apps_SakuraSettings/*.patch
+
+# packages/apps/Settings
+git -C packages/apps/Settings am ${PWD}/device/sony/lilac/patches/packages_apps_Settings/*.patch
 
 # packages/modules/CellBroadcastService
 git -C packages/modules/CellBroadcastService am ${PWD}/device/sony/lilac/patches/packages_modules_CellBroadcastService/*.patch
@@ -169,6 +176,10 @@ m bacon
   - レガシー HAL（HAL 1.0 / 1.4+）との互換性維持のための `RadioState` マッピング修正。
 - **`hardware_qcom-caf_msm8998_media`**:
   - `yoshino-common` の `qcom-caf` 名前空間をインポートする `soong_namespace` 定義を追加。
+- **`packages_apps_SakuraSettings`**:
+  - Sakura 設定画面（`SakuraSettings`）の主要 UI 文字列・配列・複数形リソースの日本語翻訳（`values-ja`）を追加。
+- **`packages_apps_Settings`**:
+  - 設定アプリ内の Sakura 追加項目（バージョン表示・スリープモード・アプリ別 GPU 合成等）の日本語翻訳（`values-ja`）を追加。
 - **`packages_modules_CellBroadcastService`**:
   - CBR 互換性のための 26Q1 UX/Map メトリクス定数を追加。
 - **`packages_modules_Connectivity`**:

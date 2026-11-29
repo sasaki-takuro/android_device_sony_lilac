@@ -1,0 +1,118 @@
+From eadf53759daa018b5d9d6ded4f433213415b6cbb Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Sun, 29 Nov 2026 18:53:12 +0900
+Subject: [PATCH] Settings: Add Japanese translations for Sakura strings and
+ plurals
+
+---
+ res/values-ja/sakura_plurals.xml | 15 +++++++
+ res/values-ja/sakura_strings.xml | 75 ++++++++++++++++++++++++++++++++
+ 2 files changed, 90 insertions(+)
+ create mode 100644 res/values-ja/sakura_plurals.xml
+ create mode 100644 res/values-ja/sakura_strings.xml
+
+diff --git a/res/values-ja/sakura_plurals.xml b/res/values-ja/sakura_plurals.xml
+new file mode 100644
+index 00000000000..c003d806edb
+--- /dev/null
++++ b/res/values-ja/sakura_plurals.xml
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: Lunaris AOSP
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++
++    <!-- Per-app GPU composition -->
++    <plurals name="gpu_composition_apps_summary">
++        <item quantity="zero">アプリが選択されていません</item>
++        <item quantity="one">%d 個のアプリを選択中</item>
++        <item quantity="other">%d 個のアプリを選択中</item>
++    </plurals>
++
++</resources>
+diff --git a/res/values-ja/sakura_strings.xml b/res/values-ja/sakura_strings.xml
+new file mode 100644
+index 00000000000..9b7290276c4
+--- /dev/null
++++ b/res/values-ja/sakura_strings.xml
+@@ -0,0 +1,75 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 Project Sakura
++
++     Licensed under the Apache License, Version 2.0 (the "License");
++     you may not use this file except in compliance with the License.
++     You may obtain a copy of the License at
++
++          http://www.apache.org/licenses/LICENSE-2.0
++
++     Unless required by applicable law or agreed to in writing, software
++     distributed under the License is distributed on an "AS IS" BASIS,
++     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++     See the License for the specific language governing permissions and
++     limitations under the License.
++-->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++
++     <string name="sakura_version">Sakura バージョン</string>
++     <string name="about_device_name">デバイス</string>
++     <string name="maintainer">デバイスメンテナー</string>
++     
++     <!-- Hardware info -->
++     <string name="platform_revision">プラットフォーム</string>
++     <string name="total_ram">合計 RAM</string>
++     
++     <!-- Sakura Settings -->
++     <string name="sakura_settings_dash_title">Sakura 設定</string>
++     <string name="sakura_settings_summary">春のような心地よさ</string>
++
++     <!-- Auto-hide Navbar Pill -->
++     <string name="gesture_navbar_auto_hide_title">ナビゲーションヒントを自動的に隠す</string>
++     <string name="gesture_navbar_auto_hide_summary">一定時間操作がない場合にナビゲーションヒントを自動的に非表示にします</string>
++ 
++     <!-- Per-app GPU composition -->
++     <string name="use_gpu_for_screen_composition_title">画面合成に GPU を使用</string>
++     <string name="use_gpu_for_screen_composition_summary">使用中に HW オーバーレイを無効にするアプリを選択します</string>
++ 
++     <!-- Sleep Mode -->
++     <string name="sleep_mode_title">スリープモード</string>
++     <string name="sleep_mode_summary_on">ON / <xliff:g name="auto_mode_summary" example="自動的に OFF にしない">%1$s</xliff:g></string>
++     <string name="sleep_mode_summary_off">OFF / <xliff:g name="auto_mode_summary" example="自動的に ON にしない">%1$s</xliff:g></string>
++     <string name="sleep_mode_ringer_title">着信モード</string>
++     <string name="sleep_mode_ringer_off_title">変更しない</string>
++     <string name="sleep_mode_ringer_vibrate_title">バイブレーション</string>
++     <string name="sleep_mode_ringer_dnd_title">サイレント（通知を非表示）</string>
++     <string name="sleep_mode_ringer_silent_title">ミュート</string>
++     <string name="sleep_mode_schedule_sunset">日の入り</string>
++     <string name="sleep_mode_schedule_sunrise">日の出</string>
++     <string name="sleep_mode_schedule_mixed_sunset">日の入りから指定した時刻まで ON</string>
++     <string name="sleep_mode_schedule_mixed_sunrise">指定した時刻から日の出まで ON</string>
++     <string name="sleep_mode_toggles_title">切り替え項目</string>
++     <string name="sleep_mode_wifi_toggle_title">Wi-Fi を OFF にする</string>
++     <string name="sleep_mode_wifi_toggle_summary">スリープモードが ON のとき Wi-Fi を無効にします</string>
++     <string name="sleep_mode_bluetooth_toggle_title">Bluetooth を OFF にする</string>
++     <string name="sleep_mode_bluetooth_toggle_summary">スリープモードが ON のとき Bluetooth を無効にします</string>
++     <string name="sleep_mode_cellular_toggle_title">モバイルデータを OFF にする</string>
++     <string name="sleep_mode_cellular_toggle_summary">スリープモードが ON のときモバイルデータを無効にします</string>
++     <string name="sleep_mode_location_toggle_title">位置情報を OFF にする</string>
++     <string name="sleep_mode_location_toggle_summary">スリープモードが ON のとき位置情報を無効にします</string>
++     <string name="sleep_mode_sensors_toggle_title">センサーを OFF にする</string>
++     <string name="sleep_mode_sensors_toggle_summary">スリープモードが ON のときセンサーを無効にします</string>
++     <string name="sleep_mode_display_text">スリープモードでは、就寝中に特定のサービスを無効にしてバッテリーを節約し、着信音や通知音を消音できます。</string>
++     <!-- Display settings screen, activation button action for manual mode. [CHAR LIMIT=40] -->
++     <string name="night_display_activation_on_manual">今すぐ ON にする</string>
++     <!-- Display settings screen, deactivation button action for manual mode. [CHAR LIMIT=40] -->
++     <string name="night_display_activation_off_manual">今すぐ OFF にする</string>
++     <!-- Display settings screen, activation button action for sunset-to-sunrise schedule [CHAR LIMIT=40] -->
++     <string name="night_display_activation_on_twilight">日の出まで ON にする</string>
++     <!-- Display settings screen, deactivation button action for sunset-to-sunrise schedule [CHAR LIMIT=40] -->
++     <string name="night_display_activation_off_twilight">日の入りまで OFF にする</string>
++     <!-- Display settings screen, activation button action for custom schedule [CHAR LIMIT=40] -->
++     <string name="night_display_activation_on_custom"><xliff:g name="time" example="6:00">%1$s</xliff:g>まで ON にする</string>
++     <!-- Display settings screen, deactivation button action for custom schedule [CHAR LIMIT=40] -->
++     <string name="night_display_activation_off_custom"><xliff:g name="time" example="22:00">%1$s</xliff:g>まで OFF にする</string>
++</resources>
+-- 
+2.56.1
+
