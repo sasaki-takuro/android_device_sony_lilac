@@ -1,0 +1,193 @@
+From 3193ad48d1f00aae53546b7265246265daffcabe Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Sun, 29 Nov 2026 21:27:40 +0900
+Subject: [PATCH] DerpFestParts: Add Japanese translations
+
+---
+ res/values-ja/derp_strings.xml | 102 +++++++++++++++++++++++++++++++++
+ res/values-ja/strings.xml      |  62 ++++++++++++++++++++
+ 2 files changed, 164 insertions(+)
+ create mode 100644 res/values-ja/derp_strings.xml
+
+diff --git a/res/values-ja/derp_strings.xml b/res/values-ja/derp_strings.xml
+new file mode 100644
+index 0000000..4989ee4
+--- /dev/null
++++ b/res/values-ja/derp_strings.xml
+@@ -0,0 +1,102 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: DerpFest AOSP
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++
++    <!-- Power menu -->
++    <string name="power_menu_restart_systemui_title">システムUIを再起動</string>
++    <string name="power_menu_panic_title">パニックトリガー</string>
++
++    <!-- Statusbar logo -->
++    <string name="status_bar_logo_title">カスタムロゴ</string>
++    <string name="status_bar_logo_summary">ステータスバーの左右にカスタムロゴを表示</string>
++    <string name="status_bar_logo_position_title">ロゴの位置</string>
++    <string name="status_bar_logo_position_right">右</string>
++    <string name="status_bar_logo_position_left">左</string>
++    <string name="status_bar_logo_style_title">ロゴのスタイル</string>
++    <string name="status_bar_logo_style_derp">DerpFest（デフォルト）</string>
++    <string name="status_bar_logo_style_android">Android</string>
++    <string name="status_bar_logo_style_adidas">Adidas</string>
++    <string name="status_bar_logo_style_alien">エイリアン</string>
++    <string name="status_bar_logo_style_apple">Apple</string>
++    <string name="status_bar_logo_style_avengers">アベンジャーズ</string>
++    <string name="status_bar_logo_style_batman">バットマン</string>
++    <string name="status_bar_logo_style_batman_tdk">バットマン ダークナイト</string>
++    <string name="status_bar_logo_style_beats">Beats</string>
++    <string name="status_bar_logo_style_biohazard">バイオハザード</string>
++    <string name="status_bar_logo_style_blackberry">BlackBerry</string>
++    <string name="status_bar_logo_style_cannabis">カナビス</string>
++    <string name="status_bar_logo_style_emoticon_cool">絵文字（クール）</string>
++    <string name="status_bar_logo_style_emoticon_devil">絵文字（デビル）</string>
++    <string name="status_bar_logo_style_fire">炎</string>
++    <string name="status_bar_logo_style_heart">ハート</string>
++    <string name="status_bar_logo_style_nike">Nike</string>
++    <string name="status_bar_logo_style_pacman">パックマン</string>
++    <string name="status_bar_logo_style_puma">Puma</string>
++    <string name="status_bar_logo_style_rog">ROG</string>
++    <string name="status_bar_logo_style_spiderman">スパイダーマン</string>
++    <string name="status_bar_logo_style_superman">スーパーマン</string>
++    <string name="status_bar_logo_style_windows">Windows</string>
++    <string name="status_bar_logo_style_xbox">Xbox</string>
++    <string name="status_bar_logo_style_ghost">ゴースト</string>
++    <string name="status_bar_logo_style_ninja">忍者</string>
++    <string name="status_bar_logo_style_robot">ロボット</string>
++    <string name="status_bar_logo_style_ironman">アイアンマン</string>
++    <string name="status_bar_logo_style_captain_america">キャプテン・アメリカ</string>
++    <string name="status_bar_logo_style_flash">フラッシュ</string>
++    <string name="status_bar_logo_style_tux">Tux</string>
++    <string name="status_bar_logo_style_ubuntu">Ubuntu</string>
++    <string name="status_bar_logo_style_mint">Linux Mint</string>
++
++    <!-- Status bar - Icon tinting -->
++    <string name="status_bar_icon_tint_mode_title">ステータスバーアイコンの色</string>
++    <string name="status_bar_icon_tint_mode_summary">ステータスバーアイコンの着色方法（システム、アクセント、またはカスタム）</string>
++    <string name="status_bar_icon_tint_system">デフォルト（壁紙に連動）</string>
++    <string name="status_bar_icon_tint_accent">アクセント（Monet）</string>
++    <string name="status_bar_icon_tint_custom">カスタムカラー</string>
++    <string name="status_bar_icon_tint_custom_title">カスタムアイコンカラー</string>
++    <string name="status_bar_icon_tint_custom_summary">上記で「カスタムカラー」を選択した場合に使用されます</string>
++
++    <!-- Statusbar lyric -->
++    <string name="status_bar_lyric_title">ステータスバー歌詞表示</string>
++    <string name="status_bar_lyric_summary">ステータスバーに歌詞を表示（対応アプリが必要）</string>
++    <string name="status_bar_show_lyric_title">ステータスバー歌詞表示を有効化</string>
++
++    <!-- Combined notification count -->
++    <string name="status_bar_combined_notification_count">統合通知数を表示</string>
++
++    <!-- Status bar colored notification icons -->
++    <string name="status_bar_colored_icons_title">カラーアイコン</string>
++    <string name="status_bar_colored_icons_summary">ステータスバーの通知アイコンにアプリ本来のアイコンを使用</string>
++
++    <!-- Pink Bean themed notification icons (bundled in SystemUI when available) -->
++    <string name="status_bar_pinkbean_icons_title">Pink Bean アイコン</string>
++    <string name="status_bar_pinkbean_icons_summary">同梱されているアプリには Pink Bean パックのランチャー風テーマアイコンを使用し、その他のアプリには通常のランチャーアイコンを使用</string>
++
++    <!-- Advanced restart options -->
++    <string name="advanced_reboot_secured_title">ロック画面での表示</string>
++    <string name="advanced_reboot_secured_summary">保護されたロック画面でも高度な再起動オプションを表示</string>
++
++    <!-- Volume panel style -->
++    <string name="volume_panel_style_title">音量パネルのスタイル</string>
++    <string name="volume_panel_style_default">デフォルト</string>
++    <string name="volume_panel_style_oneplus">OnePlus</string>
++    <string name="volume_panel_style_samsung">Samsung</string>
++
++    <!-- Status bar carrier category -->
++    <string name="status_bar_carrier_category_title">キャリア表示</string>
++
++    <!-- Carrier text (where to show: never / lockscreen / status bar / both) -->
++    <string name="lockscreen_show_carrier_title">キャリアテキスト</string>
++    <string name="carrier_show_never">表示しない</string>
++    <string name="carrier_show_lockscreen_only">ロック画面のみ</string>
++    <string name="carrier_show_statusbar_only">ステータスバーのみ</string>
++    <string name="carrier_show_both">ロック画面とステータスバー</string>
++
++    <!-- Custom carrier label -->
++    <string name="custom_carrier_label_title">カスタムキャリアラベル</string>
++    <string name="custom_carrier_label_explain">キャリア名を任意のテキストに置き換えます</string>
++    <string name="carrier_text_default">#DerpFest</string>
++</resources>
+diff --git a/res/values-ja/strings.xml b/res/values-ja/strings.xml
+index c8817a7..5dfb09f 100644
+--- a/res/values-ja/strings.xml
++++ b/res/values-ja/strings.xml
+@@ -510,4 +510,66 @@
+     <string name="sms_security_check_limit_summary">アプリは確認をする前に1分間に%s通のメッセージを送信できます</string>
+     <string name="sms_security_check_limit_summary_none">アプリは許可無くメッセージを送信することはできません</string>
+     <string name="sms_security_check_limit_always_confirm">常に確認する</string>
++
++    <!-- DerpFest additions -->
++    <string name="charging_control_limit_summary">現在の上限: %d%%</string>
++    <string name="live_display_color_profile_preview">カラープレビュー</string>
++    <string name="hardware_keys_action_close_app">フォアグラウンドアプリを終了</string>
++    <string name="hardware_keys_action_torch">ライトの切り替え</string>
++    <string name="hardware_keys_action_screenshot">スクリーンショットを撮影</string>
++    <string name="hardware_keys_action_volume_panel">音量パネルの切り替え</string>
++    <string name="hardware_keys_action_clear_all_notifications">すべての通知を消去</string>
++    <string name="hardware_keys_action_notifications_panel">通知パネルの切り替え</string>
++    <string name="hardware_keys_action_expand_qs_panel">クイック設定パネルを展開</string>
++    <string name="hardware_keys_action_ringer_modes">マナーモードの切り替え</string>
++    <string name="volume_panel_position_title">音量パネルの位置</string>
++    <string name="volume_panel_position_left">左</string>
++    <string name="volume_panel_position_right">右</string>
++    <string name="ringtone_summary">""</string>
++    <string name="status_bar_brightness_control_title">明るさ調整</string>
++    <string name="status_bar_brightness_control_summary">ステータスバー上を左右にスライドして画面の明るさを調整</string>
++    <string name="status_bar_brightness_control_lockscreen_title">ロック画面で許可</string>
++    <string name="status_bar_brightness_control_lockscreen_summary">端末がロックされている時もステータスバーから明るさを調整</string>
++    <string name="status_bar_clock_period_separator_title">時刻区切りにピリオドを使用</string>
++    <string name="status_bar_clock_period_separator_summary">時と分の間にピリオドを使用（例: 12:30 ではなく 12.30）</string>
++    <string name="status_bar_clock_bold_title">太字の時計</string>
++    <string name="status_bar_clock_bold_summary">ステータスバーの時計に太字テキストを使用</string>
++    <string name="statusbar_clock_chip_title">背景チップ</string>
++    <string name="statusbar_clock_chip_summary">時計の背後にアクセントカラーのチップを表示</string>
++    <string name="solid_accent">単色アクセント</string>
++    <string name="outline">アウトライン</string>
++    <string name="solid_accent_gradient">単色アクセントグラデーション</string>
++    <string name="solid_gradient">単色サイドグラデーション</string>
++    <string name="solid_gradient_corner">単色シャープグラデーション</string>
++    <string name="solid_gradient_void">ボイドグラデーション</string>
++    <string name="solid_gradient_neumorph">ニューモーフィズムグラデーション</string>
++    <string name="solid_gradient_stroke">シャープグラデーション枠線</string>
++    <string name="solid_accent_transperent">半透明アクセント</string>
++    <string name="solid_gradient_light">ライトグラデーション</string>
++    <string name="solid_gradient_shape">シャープコーナーグラデーション</string>
++    <string name="solid_gradient_void_light">ライトボイドグラデーション</string>
++    <string name="clock_chip_wallpaper_thumbnail">壁紙サムネイル</string>
++    <string name="status_bar_date_title">日付表示</string>
++    <string name="status_bar_date_hidden">非表示</string>
++    <string name="status_bar_date_small">小</string>
++    <string name="status_bar_date_normal">標準</string>
++    <string name="clock_date_position">日付の位置</string>
++    <string name="clock_date_position_left">時計の左</string>
++    <string name="clock_date_position_right">時計の右</string>
++    <string name="status_bar_date_style">日付のスタイル</string>
++    <string name="status_bar_date_style_regular">標準</string>
++    <string name="status_bar_date_style_lowercase">小文字</string>
++    <string name="status_bar_date_style_uppercase">大文字</string>
++    <string name="status_bar_date_format_title">日付の形式</string>
++    <string name="status_bar_date_string_edittext_title">日付形式を入力</string>
++    <string name="status_bar_date_string_edittext_summary">カスタム日付形式の文字列を入力します。指定可能な書式は java.text.SimpleDateFormat を参照してください。</string>
++    <string name="menu_save">保存</string>
++    <string name="status_bar_battery_estimate_title">バッテリー残り時間</string>
++    <string name="status_bar_battery_estimate_summary">クイック設定にバッテリーが空になるまでの推定残り時間を表示</string>
++    <string name="status_bar_battery_theme_store_title">バッテリーアイコンテーマ</string>
++    <string name="status_bar_battery_theme_store_summary">テーマストアからバッテリー形状オーバーレイをインストールして適用</string>
++    <string name="status_bar_brightness_slider_position_title">明るさスライダーの位置</string>
++    <string name="status_bar_brightness_slider_position_top">上部</string>
++    <string name="status_bar_brightness_slider_position_bottom">下部</string>
+ </resources>
++
+-- 
+2.56.1
+
