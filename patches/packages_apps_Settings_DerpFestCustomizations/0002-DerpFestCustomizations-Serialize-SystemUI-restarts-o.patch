@@ -1,0 +1,219 @@
+From 7ba271f09905c2a9b3f59d973a8648ceffca65a2 Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Sun, 29 Nov 2026 23:47:46 +0900
+Subject: [PATCH 2/2] DerpFestCustomizations: Serialize SystemUI restarts on
+ clock style change
+
+---
+ .../fragment/ClockPickerFragment.kt           | 12 ++-
+ .../customizations/fragment/ClockUtils.kt     | 19 +++-
+ .../fragment/CustomClockPreview.java          |  8 +-
+ .../customizations/utils/SystemUiUtils.java   | 88 ++++++++++++++++++-
+ 4 files changed, 118 insertions(+), 9 deletions(-)
+
+diff --git a/src/org/derpfest/customizations/fragment/ClockPickerFragment.kt b/src/org/derpfest/customizations/fragment/ClockPickerFragment.kt
+index 980cb34..35685e3 100644
+--- a/src/org/derpfest/customizations/fragment/ClockPickerFragment.kt
++++ b/src/org/derpfest/customizations/fragment/ClockPickerFragment.kt
+@@ -121,14 +121,22 @@ class ClockPickerFragment : Fragment() {
+         )
+         if (clockStyle == current) return
+ 
++        val wasCustom = current != 0
++        val nowCustom = clockStyle != 0
+         Settings.Secure.putIntForUser(
+             ctx.contentResolver,
+             Settings.Secure.LOCK_SCREEN_CUSTOM_CLOCK_STYLE,
+             clockStyle,
+             UserHandle.USER_CURRENT,
+         )
+-        ClockUtils.updateClockOverlays(themeUtils, clockStyle)
+-        SystemUiUtils.restartSystemUI(ctx)
++        if (wasCustom != nowCustom) {
++            ClockUtils.updateClockOverlays(themeUtils, clockStyle)
++            SystemUiUtils.restartSystemUIWhenReady(ctx) {
++                ClockUtils.areClockOverlaysApplied(themeUtils, clockStyle)
++            }
++        } else {
++            SystemUiUtils.restartSystemUI(ctx)
++        }
+     }
+ }
+ 
+diff --git a/src/org/derpfest/customizations/fragment/ClockUtils.kt b/src/org/derpfest/customizations/fragment/ClockUtils.kt
+index 1df0911..5b81082 100644
+--- a/src/org/derpfest/customizations/fragment/ClockUtils.kt
++++ b/src/org/derpfest/customizations/fragment/ClockUtils.kt
+@@ -52,17 +52,32 @@ object ClockUtils {
+         return context.resources.getStringArray(R.array.lockscreen_clock_names)
+     }
+ 
++    private const val HIDE_CLOCK_OVERLAY = "com.android.systemui.clocks.hideclock"
++    private const val HIDE_SMARTSPACE_OVERLAY = "com.android.systemui.hide.smartspace"
++
+     @JvmStatic
+     fun updateClockOverlays(themeUtils: ThemeUtils, clockStyle: Int) {
+         themeUtils.setOverlayEnabled(
+             "android.theme.customization.hideclock",
+-            if (clockStyle != 0) "com.android.systemui.clocks.hideclock" else "android",
++            if (clockStyle != 0) HIDE_CLOCK_OVERLAY else "android",
+             "android",
+         )
+         themeUtils.setOverlayEnabled(
+             "android.theme.customization.smartspace",
+-            if (clockStyle != 0) "com.android.systemui.hide.smartspace" else "com.android.systemui",
++            if (clockStyle != 0) HIDE_SMARTSPACE_OVERLAY else "com.android.systemui",
+             "com.android.systemui",
+         )
+     }
++
++    @JvmStatic
++    fun areClockOverlaysApplied(themeUtils: ThemeUtils, clockStyle: Int): Boolean {
++        val wantEnabled = clockStyle != 0
++        val hideClockReady = themeUtils.getOverlayInfos("android.theme.customization.hideclock", "android")
++            .none { it.packageName == HIDE_CLOCK_OVERLAY } ||
++            themeUtils.isOverlayEnabled(HIDE_CLOCK_OVERLAY) == wantEnabled
++        val smartspaceReady = themeUtils.getOverlayInfos("android.theme.customization.smartspace", "com.android.systemui")
++            .none { it.packageName == HIDE_SMARTSPACE_OVERLAY } ||
++            themeUtils.isOverlayEnabled(HIDE_SMARTSPACE_OVERLAY) == wantEnabled
++        return hideClockReady && smartspaceReady
++    }
+ }
+diff --git a/src/org/derpfest/customizations/fragment/CustomClockPreview.java b/src/org/derpfest/customizations/fragment/CustomClockPreview.java
+index 0295399..7ad3101 100644
+--- a/src/org/derpfest/customizations/fragment/CustomClockPreview.java
++++ b/src/org/derpfest/customizations/fragment/CustomClockPreview.java
+@@ -358,9 +358,13 @@ public class CustomClockPreview extends SettingsPreferenceFragment {
+         Settings.Secure.putIntForUser(
+                 ctx.getContentResolver(), Settings.Secure.LOCK_SCREEN_CUSTOM_CLOCK_STYLE, mClockPosition, UserHandle.USER_CURRENT);
+         if (wasCustom != nowCustom) {
+-            updateClockOverlays(mClockPosition);
++            final int targetClock = mClockPosition;
++            updateClockOverlays(targetClock);
++            SystemUiUtils.restartSystemUIWhenReady(
++                    ctx, () -> ClockUtils.areClockOverlaysApplied(mThemeUtils, targetClock));
++        } else {
++            SystemUiUtils.restartSystemUI(ctx);
+         }
+-        SystemUiUtils.restartSystemUI(ctx);
+     }
+ 
+     private void updateClockName(int position) {
+diff --git a/src/org/derpfest/customizations/utils/SystemUiUtils.java b/src/org/derpfest/customizations/utils/SystemUiUtils.java
+index 226c9ac..d7b6314 100644
+--- a/src/org/derpfest/customizations/utils/SystemUiUtils.java
++++ b/src/org/derpfest/customizations/utils/SystemUiUtils.java
+@@ -6,25 +6,107 @@
+ package org.derpfest.customizations.utils;
+ 
+ import android.content.Context;
++import android.os.Handler;
++import android.os.IBinder;
++import android.os.Looper;
++import android.os.ServiceManager;
++import android.os.SystemClock;
+ 
+ import com.android.internal.util.derpfest.SystemUiRestart;
+ 
++import java.util.function.BooleanSupplier;
++
+ /**
+  * Helpers for interacting with SystemUI from Settings (privileged).
+  */
+ public final class SystemUiUtils {
+ 
++    private static final long POLL_INTERVAL_MS = 50L;
++    private static final long OVERLAY_WAIT_TIMEOUT_MS = 1500L;
++    private static final long RESTART_WAIT_TIMEOUT_MS = 5000L;
++    private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
++
++    private static boolean sRestartInProgress = false;
++    private static Runnable sPendingTask = null;
++
+     private SystemUiUtils() {}
+ 
++    /**
++     * Restarts SystemUI after the given condition is satisfied (or timeout elapses),
++     * preventing overlapping restarts while SystemUI is still recreating.
++     */
++    public static void restartSystemUIWhenReady(Context context, BooleanSupplier readyCondition) {
++        if (context == null) {
++            return;
++        }
++        final Context appContext = context.getApplicationContext();
++        final Runnable task = () -> waitForConditionAndRestart(appContext, readyCondition,
++                SystemClock.elapsedRealtime());
++
++        synchronized (SystemUiUtils.class) {
++            if (sRestartInProgress) {
++                sPendingTask = task;
++                return;
++            }
++            sRestartInProgress = true;
++        }
++        MAIN_HANDLER.post(task);
++    }
++
+     /**
+      * Restarts SystemUI so lock screen theme/overlay changes take effect immediately.
+-     * Uses {@link IStatusBarService#restartSystemUI()} (SystemUI kills its own process);
+-     * {@link android.app.ActivityManager#forceStopPackage} does not stop persistent apps.
+      */
+     public static void restartSystemUI(Context context) {
+-        if (context == null) {
++        restartSystemUIWhenReady(context, null);
++    }
++
++    private static void waitForConditionAndRestart(
++            Context context, BooleanSupplier readyCondition, long startElapsed) {
++        boolean ready = readyCondition == null || readyCondition.getAsBoolean();
++        boolean timedOut = (SystemClock.elapsedRealtime() - startElapsed) >= OVERLAY_WAIT_TIMEOUT_MS;
++        if (!ready && !timedOut) {
++            MAIN_HANDLER.postDelayed(
++                    () -> waitForConditionAndRestart(context, readyCondition, startElapsed),
++                    POLL_INTERVAL_MS);
+             return;
+         }
++
++        final IBinder previousBinder = ServiceManager.getService(Context.STATUS_BAR_SERVICE);
+         SystemUiRestart.restartSystemUI();
++        waitForSystemUiRestartComplete(previousBinder, false, SystemClock.elapsedRealtime());
++    }
++
++    private static void waitForSystemUiRestartComplete(
++            IBinder previousBinder, boolean sawDisconnect, long restartStartElapsed) {
++        IBinder currentBinder = ServiceManager.getService(Context.STATUS_BAR_SERVICE);
++        boolean disconnected = sawDisconnect
++                || currentBinder == null
++                || currentBinder != previousBinder
++                || !currentBinder.isBinderAlive();
++        boolean reconnected = disconnected
++                && currentBinder != null
++                && currentBinder != previousBinder
++                && currentBinder.isBinderAlive();
++        boolean timedOut = (SystemClock.elapsedRealtime() - restartStartElapsed) >= RESTART_WAIT_TIMEOUT_MS;
++
++        if (!reconnected && !timedOut) {
++            MAIN_HANDLER.postDelayed(
++                    () -> waitForSystemUiRestartComplete(
++                            previousBinder, disconnected, restartStartElapsed),
++                    POLL_INTERVAL_MS);
++            return;
++        }
++
++        final Runnable nextTask;
++        synchronized (SystemUiUtils.class) {
++            nextTask = sPendingTask;
++            sPendingTask = null;
++            if (nextTask == null) {
++                sRestartInProgress = false;
++            }
++        }
++        if (nextTask != null) {
++            MAIN_HANDLER.post(nextTask);
++        }
+     }
+ }
+-- 
+2.56.1
+

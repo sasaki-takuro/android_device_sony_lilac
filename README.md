@@ -103,7 +103,7 @@ repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 
 ### 4. ビルドシステムおよびフレームワークへのパッチ適用
 
-`device/sony/lilac/patches/` 配下に格納されている全 22 個のパッチを適用します。
+`device/sony/lilac/patches/` 配下に格納されている全 23 個のパッチを適用します。
 
 ```bash
 # build/make
@@ -179,6 +179,7 @@ m bacon
   - 設定内の DerpFest 独自メニュー・機能項目の日本語翻訳（`values-ja`）を追加。
 - **`packages_apps_Settings_DerpFestCustomizations`**:
   - DerpFest カスタマイズ画面の各種設定メニュー・項目の日本語翻訳（`values-ja`）を追加。
+  - ロック画面の時計スタイル変更時に、RRO オーバーレイ反映完了を待ってから `SystemUI` 再起動を直列実行するよう修正し、連続切り替え時の UI レイアウト不整合を防止。
 - **`packages_modules_CellBroadcastService`**:
   - CBR 互換性のためのダミーメトリクスエラー定数を追加。
 - **`packages_modules_Connectivity`**:
