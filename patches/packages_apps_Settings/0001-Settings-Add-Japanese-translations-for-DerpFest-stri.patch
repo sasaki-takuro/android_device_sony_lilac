@@ -1,0 +1,558 @@
+From d97cd5c59902769cf517bde1f35287fe4b798350 Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Sun, 29 Nov 2026 21:27:41 +0900
+Subject: [PATCH] Settings: Add Japanese translations for DerpFest strings
+
+---
+ res/values-ja/derp_strings.xml         | 488 +++++++++++++++++++++++++
+ stub/ui/res/values-ja/derp_strings.xml |  43 +++
+ 2 files changed, 531 insertions(+)
+ create mode 100644 res/values-ja/derp_strings.xml
+ create mode 100644 stub/ui/res/values-ja/derp_strings.xml
+
+diff --git a/res/values-ja/derp_strings.xml b/res/values-ja/derp_strings.xml
+new file mode 100644
+index 00000000000..8ddcf41ab90
+--- /dev/null
++++ b/res/values-ja/derp_strings.xml
+@@ -0,0 +1,488 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: DerpFest AOSP
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++
++    <!-- DerpFest -->
++    <string name="about_device_name">デバイス</string>
++
++    <!-- About phone screen, DerpFest version -->
++    <string name="derpfest_version">DerpFest バージョン</string>
++    <string name="derpfest_version_default">不明</string>
++
++    <!-- Hardware info -->
++    <string name="soc_model">SoC モデル</string>
++    <string name="total_ram">合計 RAM</string>
++
++    <!-- Notification log -->
++    <string name="notification_log_summary">通知履歴ログを表示</string>
++
++    <!-- Default getTimeSpentInApp string for Wellbeing to display. [CHAR LIMIT=NONE] --> 
++    <string name="duration_less_than_one_minute">1 分未満</string> 
++ 
++    <!-- Summary for Wellbeing screen time usage. [CHAR LIMIT=NONE] -->
++    <string name="screen_time_summary_usage_today">今日 %1$s</string>
++
++    <!-- Clipboard -->
++    <string name="copied_to_clipboard">クリップボードにコピーしました</string>
++    <string name="longpress_to_clipboard">長押しでコピー</string>
++
++    <!-- About Phone -->
++    <string name="keywords_top_level_device_info">デバイス情報, derpfest, デバイス名</string>
++    <string name="more_device_info">詳細情報</string>
++    <string name="more_device_info_summary">デバイスの詳細情報を表示</string>
++
++    <!-- About Device - Custom firmware version display -->
++    <string name="about_device_firmware_version">Android 16 QPR2</string>
++
++    <!-- About Phone Header -->
++    <string name="derpfest_device_title">デバイス</string>
++    <string name="derpfest_memory_storage_title">メモリ</string>
++    <string name="derpfest_battery_size_title">バッテリー容量</string>
++    <string name="derpfest_screen_res_title">画面解像度</string>
++
++    <!-- My Device - Phone Number Category -->
++    <string name="sim_num_info_cat">電話番号</string>
++
++    <!-- DerpFest maintainer: empty by default; device trees overlay with maintainer name.
++         When empty, derpfest_maintainer_unofficial is shown (translatable). -->
++    <string name="derpfest_summary">ビルド作成者: %s</string>
++    <string name="derpfest_maintainer"></string>
++    <string name="derpfest_maintainer_unofficial">非公式メンテナー</string>
++
++    <!-- DerpFest official banner -->
++    <string name="derp_official_title">ご存知ですか？</string>
++    <string name="derp_official_summary">現在、DerpFest の公式ビルドを使用しています。</string>
++
++    <!-- Ambient wake -->
++    <string name="doze_gesture_ambient_title">アンビエント表示</string>
++    <string name="doze_gesture_ambient_summary">画面を完全にスリープ解除する代わりにアンビエント表示を使用</string>
++    <string name="gesture_wake_ambient">アンビエント表示</string>
++    <string name="gesture_wake">完全にスリープ解除</string>
++
++    <!-- Ambient Ticker -->
++    <string name="pulse_on_new_tracks_title">音楽ティッカー</string>
++    <string name="pulse_on_new_tracks_summary">新しい曲の再生時にアンビエント表示で通知</string>
++
++    <!-- Game Space -->
++    <string name="game_space_title">ゲームスペース</string>
++    <string name="game_space_summary">ゲーム体験を向上させます</string>
++
++    <!-- Annoying Notifications -->
++    <string name="notification_sound_vib_screen_on_title">画面点灯中の通知音・バイブ</string>
++    <string name="notification_sound_vib_screen_on_summary">画面がオンのときも通知音とバイブレーションを鳴らす</string>
++
++    <!-- Heads up notifications -->
++    <string name="heads_up_notifications_title">Heads-up 通知</string>
++    <string name="heads_up_blacklist_title">Heads-up ブラックリスト</string>
++
++    <!-- Three-fingers-swipe to screenshot -->
++    <string name="swipe_to_screenshot_gesture_title">スワイプでスクリーンショット</string>
++    <string name="swipe_to_screenshot_gesture_summary">3 本指でスワイプしてスクリーンショットを撮影</string>
++
++    <!-- Smart Pause -->
++    <string name="adaptive_playback_screen_title">スマート一時停止</string>
++    <string name="adaptive_playback_enabled">スマート一時停止を使用</string>
++    <string name="adaptive_playback_disabled_summary">OFF</string>
++    <string name="adaptive_playback_intro_text">音量をミュートにするとメディアを自動的に一時停止し、設定時間内に音量を戻すと自動的に再生を再開します。</string>
++    <string name="adaptive_playback_timeout_title">タイムアウト時間</string>
++    <string name="adaptive_playback_timeout_none">タイムアウトなし</string>
++    <string name="adaptive_playback_timeout_none_summary">ON（タイムアウトなし）</string>
++    <string name="adaptive_playback_timeout_30_secs">30 秒</string>
++    <string name="adaptive_playback_timeout_30_secs_summary">ON（30 秒）</string>
++    <string name="adaptive_playback_timeout_1_min">1 分</string>
++    <string name="adaptive_playback_timeout_1_min_summary">ON（1 分）</string>
++    <string name="adaptive_playback_timeout_2_min">2 分</string>
++    <string name="adaptive_playback_timeout_2_min_summary">ON（2 分）</string>
++    <string name="adaptive_playback_timeout_5_min">5 分</string>
++    <string name="adaptive_playback_timeout_5_min_summary">ON（5 分）</string>
++    <string name="adaptive_playback_timeout_10_min">10 分</string>
++    <string name="adaptive_playback_timeout_10_min_summary">ON（10 分）</string>
++
++    <!-- Incall vibrate options -->
++    <string name="incall_vibration_category">通話中のバイブレーション設定</string>
++    <string name="incall_vibrate_connect_title">接続時にバイブ</string>
++    <string name="incall_vibrate_connect_summary">通話が接続されたときにバイブレーションする</string>
++    <string name="incall_vibrate_call_wait_title">キャッチホン時にバイブ</string>
++    <string name="incall_vibrate_call_wait_summary">通話が保留・割り込み状態のときにバイブレーションする</string>
++    <string name="incall_vibrate_disconnect_title">切断時にバイブ</string>
++    <string name="incall_vibrate_disconnect_summary">通話が切断されたときにバイブレーションする</string>
++
++    <!-- Cycle through ringer modes gesture -->
++    <string name="prevent_ringing_option_cycle">モードを順番に切り替え</string>
++    <string name="prevent_ringing_option_cycle_summary">ON（モードを順番に切り替え）</string>
++    <string name="prevent_ringing_option_normal">通常</string>
++
++    <!-- Notch: Full screen apps -->
++    <string name="display_cutout_force_fullscreen_title">全画面表示アプリ</string>
++    <string name="display_cutout_force_fullscreen_summary">アプリにノッチ領域を無視して全画面表示を強制</string>
++
++    <!-- Per-app extended dark theme -->
++    <string name="extended_dark_theme_per_app_title">標準ダークテーマを使用するアプリ</string>
++    <string name="extended_dark_theme_per_app_summary">拡張ダークテーマではなく標準ダークテーマを使用するアプリを選択</string>
++
++    <string name="app_list_search">検索</string>
++    <string name="app_list_search_apps">アプリを検索</string>
++    <string name="app_list_loading">アプリを読み込み中\u2026</string>
++
++    <!-- Timeout entries -->
++    <string name="timeout_summary_never">なし</string>
++    <string name="timeout_summary_15secs">15 秒</string>
++    <string name="timeout_summary_30secs">30 秒</string>
++    <string name="timeout_summary_1min">1 分</string>
++    <string name="timeout_summary_2mins">2 分</string>
++    <string name="timeout_summary_5mins">5 分</string>
++    <string name="timeout_summary_10mins">10 分</string>
++    <string name="timeout_summary_30mins">30 分</string>
++    <string name="timeout_summary_1hour">1 時間</string>
++    <string name="timeout_summary_2hours">2 時間</string>
++    <string name="timeout_summary_4hours">4 時間</string>
++    <string name="timeout_summary_8hours">8 時間</string>
++    <string name="timeout_summary_12hours">12 時間</string>
++    <string name="timeout_summary_24hours">24 時間</string>
++    <string name="timeout_summary_36hours">36 時間</string>
++    <string name="timeout_summary_48hours">48 時間</string>
++    <string name="timeout_summary_72hours">72 時間</string>
++
++    <!-- Network preferences screen, setting option name to change wifi timeout -->
++    <string name="wifi_timeout">Wi-Fi を自動的にオフにする</string>
++
++    <!-- Network preferences screen, setting option summary to change wifi timeout -->
++    <string name="wifi_timeout_summary">ネットワークに接続されていない場合、<xliff:g id="timeout_description">%1$s</xliff:g>後に Wi-Fi をオフにします</string>
++    <string name="wifi_timeout_summary2">無効</string>
++
++    <!-- Connected devices screen, setting option name to change bluetooth timeout -->
++    <string name="bluetooth_timeout">Bluetooth タイムアウト</string>
++    <!-- Connected devices screen, setting option summary to change bluetooth timeout -->
++    <string name="bluetooth_timeout_summary">デバイスが接続されていない場合、<xliff:g id="timeout_description">%1$s</xliff:g>後に Bluetooth をオフにします</string>
++    <string name="bluetooth_timeout_summary2">Bluetooth を自動的にオフにしない</string>
++
++    <!-- WiFi Hotspot -->
++    <string name="wifi_hotspot_ap_band_title">AP 周波数帯</string>
++    <string name="wifi_hotspot_hidden_ssid_title">ステルスネットワーク</string>
++    <string name="wifi_hotspot_hidden_ssid_summary">利用可能な WLAN ネットワークの一覧にモバイルアクセスポイント名を表示しません。</string>
++    <string name="wifi_hotspot_client_manager_title">接続済みデバイス</string>
++    <string name="wifi_hotspot_client_manager_summary">アクセスポイントに接続されているデバイスの一覧と管理</string>
++    <string name="wifi_hotspot_client_manager_list_only_summary">アクセスポイントに接続されているデバイスの一覧</string>
++    <string name="wifi_hotspot_client_limit_title">接続デバイス数の上限</string>
++    <string name="wifi_hotspot_blocked_clients_list_title">ブロック済みのデバイス</string>
++    <string name="wifi_hotspot_connected_clients_list_title">接続済みのデバイス</string>
++    <string name="wifi_hotspot_block_client_dialog_title">デバイスをブロック</string>
++    <string name="wifi_hotspot_block_client_dialog_text">この操作により「<xliff:g id="device_name">%1$s</xliff:g>」をこのデバイスから切断し、ブロックリストに追加します</string>
++    <string name="wifi_hotspot_unblock_client_dialog_title">デバイスのブロックを解除</string>
++    <string name="wifi_hotspot_unblock_client_dialog_text">「<xliff:g id="device_name">%1$s</xliff:g>」がこのアクセスポイントに接続できるようになります</string>
++    <string name="wifi_hotspot_client_manager_footer_text">現在利用可能なクライアントはありません。接続済みおよびブロック済みのデバイスがある場合はここに表示されます。</string>
++    <string name="wifi_band_24ghz_and_5ghz">2.4 GHz &amp; 5 GHz</string>
++    <string name="wifi_band_24ghz_and_6ghz">2.4 GHz &amp; 6 GHz</string>
++    <plurals name="wifi_hotspot_client_limit_summary">
++        <item quantity="other">このアクセスポイントには最大 <xliff:g id="device_num">%1$d</xliff:g> 台のデバイスが接続できます</item>
++        <item quantity="one">このアクセスポイントには最大 <xliff:g id="device_num">%1$d</xliff:g> 台のデバイスが接続できます</item>
++    </plurals>
++
++    <!-- Custom Timeouts -->
++    <string name="custom_timeout_summary_never">なし</string>
++    <string name="custom_timeout_summary_5secs">5 秒</string>
++    <string name="custom_timeout_summary_10secs">10 秒</string>
++    <string name="custom_timeout_summary_15secs">15 秒</string>
++    <string name="custom_timeout_summary_30secs">30 秒</string>
++    <string name="custom_timeout_summary_1min">1 分</string>
++    <string name="custom_timeout_summary_2mins">2 分</string>
++    <string name="custom_timeout_summary_5mins">5 分</string>
++    <string name="custom_timeout_summary_10mins">10 分</string>
++    <string name="custom_timeout_summary_20mins">20 分</string>
++    <string name="custom_timeout_summary_30mins">30 分</string>
++    <string name="custom_timeout_summary_1hour">1 時間</string>
++    <string name="custom_timeout_summary_2hours">2 時間</string>
++    <string name="custom_timeout_summary_4hours">4 時間</string>
++    <string name="custom_timeout_summary_8hours">8 時間</string>
++    <string name="custom_timeout_summary_12hours">12 時間</string>
++    <string name="custom_timeout_summary_24hours">24 時間</string>
++    <string name="custom_timeout_summary_36hours">36 時間</string>
++    <string name="custom_timeout_summary_48hours">48 時間</string>
++    <string name="custom_timeout_summary_72hours">72 時間</string>
++
++    <!-- Default Timeouts -->
++    <string name="custom_timeout_summary_1hour_def">1 時間（デフォルト）</string>
++
++    <!-- Doze on charge -->
++    <string name="doze_on_charge_title">充電中は常に表示</string>
++    <string name="doze_on_charge_summary">充電中は時刻と情報を常に表示する</string>
++    <string name="doze_on_charge_category">充電オプション</string>
++
++    <!-- SELinux Status -->
++    <string name="selinux_status">SELinux ステータス</string>
++    <string name="selinux_status_disabled">無効</string>
++    <string name="selinux_status_permissive">Permissive</string>
++    <string name="selinux_status_enforcing">Enforcing</string>
++
++    <!-- USB configuration -->
++    <string name="usb_default_config_title">USB 設定</string>
++    <string name="usb_default_config_summary">USB でデバイスに接続したときのデフォルトの動作を選択</string>
++
++    <!-- Radio Info -->
++    <string name="radio_info_title">無線情報</string>
++
++    <!-- Units -->
++    <string name="unit_milliseconds">ミリ秒</string>
++    <string name="unit_pixels">dp</string>
++    <string name="unit_hz">Hz</string>
++
++    <!-- Vibration patterns -->
++    <string name="vibration_pattern_title">着信音のバイブレーションパターン</string>
++    <string name="notification_vibration_pattern_title">通知のバイブレーションパターン</string>
++    <string name="pattern_dzzz_dzzz">dzzz-dzzz</string>
++    <string name="pattern_dzzz_da">dzzz-da</string>
++    <string name="pattern_mm_mm_mm">mm-mm-mm</string>
++    <string name="pattern_da_da_dzzz">da-da-dzzz</string>
++    <string name="pattern_da_dzzz_da">da-dzzz-da</string>
++    <string name="pattern_custom">カスタム</string>
++    <string name="custom_vibration_pattern_title">カスタムパターン</string>
++    <string name="custom_vibration_pattern_summary">カスタムのバイブレーションパターンを設定</string>
++
++    <!-- Per-channel vibration pattern -->
++    <string name="notification_custom_vibrate_title">カスタムバイブレーションパターン</string>
++    <string name="notification_custom_vibrate_summary">デフォルトのパターンのみ置き換えます\nアプリで設定されたパターンが優先されます</string>
++    <string name="notification_custom_vibrate_slider1">振動時間</string>
++    <string name="notification_custom_vibrate_slider2">停止時間</string>
++
++    <!-- Menu option for not validating the EAP server -->
++    <string name="wifi_do_not_validate_eap_server">検証しない</string>
++    <!-- Warning message displayed if user choses not to validate the EAP server -->
++    <string name="wifi_do_not_validate_eap_server_warning">証明書が指定されていません。接続はプライベートになりません。</string>
++
++    <!-- Back gesture animation -->
++    <string name="navbar_gesture_handle_category">ジェスチャーハンドル</string>
++    <string name="back_gesture_arrow_title">戻るジェスチャーアニメーション</string>
++    <string name="back_gesture_arrow_summary">戻るジェスチャー時にアニメーション矢印を表示</string>
++
++    <!-- Haptic feedback -->
++    <string name="back_gesture_haptic_title">触覚フィードバック</string>
++    <string name="back_gesture_haptic_summary">戻るジェスチャーの操作時にバイブレーションする</string>
++    <string name="scroll_fling_haptic_feedback_title">スクロールフリック時にバイブ</string>
++    <string name="scroll_fling_haptic_feedback_summary">フリック操作でのスクロールが端に到達したときにバイブレーションする</string>
++
++    <!-- DerpFest Customizations on homepage -->
++    <string name="derpfest_customizations_title">DerpFest カスタマイズ</string>
++    <string name="derpfest_customizations_summary">各種カスタマイズ項目をまとめて設定</string>
++    <string name="menu_key_derpfest">top_level_derpfest_customizations</string>
++
++    <!-- IME button space -->
++    <string name="show_ime_space_title">IME ボタンスペースを表示</string>
++    <string name="show_ime_space_summary">文字入力時に画面下部の機能バーから入力方法の素早い切り替えや画面キーボードの非表示を行えるようにする</string>
++
++    <!-- Running services - Background processes tab -->
++    <string name="background_processes_settings_title">バックグラウンドプロセス</string>
++
++    <!-- Security dialog -->
++    <string name="security_dialog_title">セキュリティアップデート</string>
++    <string name="security_dialog_neutral_button">AOSP セキュリティ情報</string>
++    <string name="android_security_title">AOSP セキュリティパッチレベル</string>
++    <string name="android_security_summary">Android セキュリティアップデートは、Android プラットフォームおよびその動作を支えるベンダーバイナリに対するパッチの集合です。これらのバイナリはクローズドソースであるため、ベンダーが OEM に提供し、OEM がユーザーに配信したものに依存してビルドに組み込んでいます。このプロセスは制御できないため、当プロジェクトでは Android Open Source Project 由来のリポジトリのセキュリティパッチレベルのみを更新していることを明記します。通常、ベンダーセキュリティパッチレベルは最新の純正 ROM に含まれるパッチレベルと同一になります。</string>
++    <string name="vendor_security_title">ベンダーパッチレベル</string>
++
++    <!-- Hide developer status -->
++    <string name="hide_developer_status_title">開発者ステータスを隠す</string>
++    <string name="hide_developer_status_summary">選択したアプリに対して開発者向けオプションの状態を隠す</string>
++
++    <!-- Locale Picker -->
++    <string name="clear_search_query_description">検索語句を消去</string>
++    <string name="language_picker_page">言語選択ページ</string>
++    <string name="search_region">地域を検索</string>
++    <string name="search_region_page">地域検索ページ</string>
++
++    <!-- Settings suggestions title shown at the bottom of system settings [CHAR LIMIT=60] -->
++    <string name="settings_suggestions_title">他の設定をお探しですか？</string>
++
++    <!-- Button settings title [CHAR LIMIT=60] -->
++    <string name="button_settings_title">ボタン設定</string>
++    <string name="gamespace_title">GameSpace</string>
++
++    <!-- DerpFest suggestion summaries for homepage suggestion card [CHAR LIMIT=55] -->
++    <string name="derpfest_suggestion_gamespace_summary">ゲーム体験を最適化</string>
++    <string name="derpfest_suggestion_customizations_title">DerpFest カスタマイズ</string>
++    <string name="derpfest_suggestion_customizations_summary">デバイスの外観や動作をカスタマイズ</string>
++    <string name="derpfest_suggestion_spoofing_summary">デバイスのフィンガープリントとプロパティを管理</string>
++    <string name="derpfest_suggestion_button_settings_summary">ハードウェアボタンの動作を設定</string>
++
++    <!-- Smart 5G -->
++    <string name="smart_5g_title">スマート 5G</string>
++    <string name="smart_5g_summary">バッテリー消費を抑えるため 5G と 4G を自動的に切り替え</string>
++
++    <!-- AOD Schedule -->
++    <string name="always_on_display_schedule_title">常時表示ディスプレイのスケジュール</string>
++    <string name="always_on_display_schedule_sunset">日没</string>
++    <string name="always_on_display_schedule_sunrise">日の出</string>
++    <string name="always_on_display_schedule_mixed_sunset">日没から指定時刻までオン</string>
++    <string name="always_on_display_schedule_mixed_sunrise">指定時刻から日の出までオン</string>
++    <string name="disabled">無効</string>
++
++    <!-- Pocket mode -->
++    <string name="pocket_judge_title">ポケット検出</string>
++    <string name="pocket_judge_summary">端末がポケットに入っているときに画面とボタンの入力をブロック</string>
++
++    <!-- Enforce DNS for VPN -->
++    <string name="vpn_enforce_dns_title">VPN 接続時は無効化</string>
++    <string name="vpn_enforce_dns_summary">VPN に接続している間はプライベート DNS を無効にし、切断時に元に戻します。</string>
++
++    <!-- Transient task mode (Tadi mode) -->
++    <string name="transient_task_mode_title">一時タスクモード</string>
++    <string name="transient_task_mode_dialog_title">一時タスクモード（変更を適用するには端末を再起動してください）</string>
++    <string name="transient_task_mode_summary">戻るボタンで最後のアクティビティを閉じた際に、最近使ったアプリ一覧からアプリを消去します。</string>
++    <string name="transient_task_mode_default">無効（デフォルト）</string>
++    <string name="transient_task_mode_allow">有効（一部のアプリは残ります）</string>
++    <string name="transient_task_mode_force">強制（アプリの動作を上書き）</string>
++
++    <!-- Reset auto brightness adjustment -->
++    <string name="reset_auto_brightness_adjustment_title">設定をリセット</string>
++    <string name="reset_auto_brightness_adjustment_summary">学習した明るさ調整の好みをリセットし、デフォルト値に戻します</string>
++    <string name="reset_auto_brightness_adjustment_done">自動明るさ調整の設定をリセットしました</string>
++
++    <!-- Data Usage Cycle -->
++    <string name="billing_cycle_type_title">モバイルデータ使用量の集計サイクル</string>
++    <string name="billing_cycle_type_monthly">毎月</string>
++    <string name="billing_cycle_type_weekly">毎週</string>
++    <string name="billing_cycle_type_daily">毎日</string>
++    <string name="billing_cycle_less_than_one_hour_left">残り 1 時間未満</string>
++    <string name="billing_cycle_hours_left">{count, plural,
++        =1      {残り # 時間}
++        other   {残り # 時間}
++        }</string>
++    <string name="cycle_type_weekly_title">集計サイクルのリセット曜日</string>
++    <string name="cycle_type_weekly_sub">毎週の曜日:\n1 = 月曜日</string>
++    <string name="cycle_type_daily_title">集計サイクルのリセット時刻</string>
++    <string name="cycle_type_daily_sub">毎日の時刻:</string>
++
++    <!-- wake gestures haptics -->
++    <string name="doze_gesture_vibrate_title">触覚フィードバック</string>
++    <string name="doze_gesture_vibrate_summary">このジェスチャーの起動時にバイブレーションする</string>
++
++    <!-- Ambient timeout -->
++    <string name="ambient_time_out_title">アンビエント通知のタイムアウト</string>
++    <string name="ambient_time_out_summary">%1$d 秒</string>
++
++    <!-- Per-app volume -->
++    <string name="app_volume">アプリ別音量</string>
++    <string name="app_volume_title">アプリごとの音量調整</string>
++    <string name="app_volume_summary">音量ダイアログにアプリごとの音量ボタンを表示</string>
++
++    <!-- Per-app configs -->
++    <string name="per_app_config_empty_text">現在の設定に対応しているインストール済みアプリがありません</string>
++
++    <!-- Per-app refresh rate -->
++    <string name="per_app_refresh_rate_title">アプリごとのリフレッシュレート設定</string>
++    <string name="per_app_refresh_rate_summary">アプリごとに個別のリフレッシュレートを設定</string>
++    <string name="per_app_refresh_rate_default">システムに従う</string>
++
++    <!-- Screen refresh rate -->
++    <string name="screen_refresh_rate_title">画面リフレッシュレート</string>
++    <string name="min_refresh_rate_title">最小リフレッシュレート</string>
++    <string name="max_refresh_rate_title">最大リフレッシュレート</string>
++    <string name="battery_saver_refresh_rate_title">リフレッシュレートを制限</string>
++    <string name="battery_saver_refresh_rate_summary">バッテリーセーバーがオンのとき、電力を節約するため画面リフレッシュレートを 60 Hz にする</string>
++    <string name="battery_saver_refresh_rate_disabled_summary">最高リフレッシュレート固定がオンです</string>
++
++    <!-- Extreme refresh rate -->
++    <string name="extreme_refresh_rate_title">最高リフレッシュレート固定</string>
++    <string name="extreme_refresh_rate_summary">すべてのアプリで最高リフレッシュレートを強制する</string>
++    <string name="extreme_refresh_rate_warning">ユーザー設定やアプリの指定を無視し、システムが常に最高リフレッシュレートを選択するようになります。特定のリフレッシュレートを必要とするアプリが正常に動作しない場合があります。</string>
++
++    <!-- Confirm dialog -->
++    <string name="confirm_before_enable_title">有効にしますか？</string>
++
++    <!-- Clear calling -->
++    <string name="clear_calling_footer">プライバシー保護のため、音声や会話内容が Google に送信されることはありません。クリア音声通話の利用可否は Wi-Fi やモバイルネットワークの状況によって異なります。</string>
++    <string name="clear_calling_footer_learn_more_link">https://support.google.com/pixelphone?p=clear_calling</string>
++    <string name="clear_calling_title">クリア音声通話</string>
++    <string name="clear_calling_toggle">クリア音声通話を使用</string>
++    <string name="clear_calling_topintro">通話中の周囲のノイズを低減します</string>
++
++    <!-- Battery Saver -->
++    <string name="adaptive_battery_switch_title">自動調整バッテリーを使用</string>
++    <string name="basic_battery_saver_title">標準バッテリーセーバー</string>
++    <string name="basic_battery_saver_summary">視覚効果やバックグラウンド動作を制限します。ダークテーマがオフの場合はオンになります。</string>
++    <string name="battery_saver_reminder_category">リマインダー</string>
++    <string name="battery_saver_reminder_switch_title">バッテリーセーバーのリマインダー</string>
++    <string name="battery_saver_reminder_switch_summary">バッテリー残量が少なくなったときに通知を受け取る</string>
++    <string name="battery_saver_schedule_category">スケジュール</string>
++    <string name="battery_saver_schedule_switch_title">バッテリー残量に応じてオンにする</string>
++    <string name="battery_saver_schedule_switch_summary">バッテリー残量が指定した割合まで低下するとバッテリーセーバーがオンになります</string>
++    <string name="battery_schedule_title">スケジュールとリマインダー</string>
++    <string name="battery_schedule_summary">バッテリーセーバーをオンにするタイミングを管理</string>
++    <string name="extreme_battery_saver_title">スーパーバッテリーセーバー</string>
++    <string name="extreme_battery_saver_summary">上記のすべての変更に加え、必須ではないアプリとその通知も一時停止します。</string>
++    <string name="smart_battery_a11y_expand_label">自動調整バッテリーを展開</string>
++    <string name="smart_battery_a11y_collapse_label">自動調整バッテリーを折りたたむ</string>
++    <string name="smart_battery_title">自動調整バッテリー</string>
++    <string name="unified_battery_saver_page_intro">充電と充電の間でスマートフォンのバッテリーを長持ちさせるために節電します</string>
++    
++    <!-- App lock -->
++    <string name="app_lock_title">アプリロック</string>
++    <plurals name="app_lock_summary">
++        <item quantity="one"><xliff:g example="1" id="Number of applications">%1$d</xliff:g> 個のアプリが保護されています</item>
++        <item quantity="other"><xliff:g example="10" id="Number of applications">%1$d</xliff:g> 個のアプリが保護されています</item>
++    </plurals>
++    <string name="app_lock_authentication_dialog_title">ロック解除</string>
++    <string name="enable_debugging">デバッグを有効化</string>
++    <string name="disable_debugging">デバッグを無効化</string>
++    <string name="app_lock_packages_title">保護されたアプリ</string>
++    <string name="app_lock_packages_summary">生体認証またはデバイスの認証情報で保護するアプリを選択</string>
++    <string name="app_lock_timeout_title">自動ロックのタイムアウト</string>
++    <string name="app_lock_timeout_summary">ロック解除されたアプリがバックグラウンドに移行してから再びロックされるまでの時間</string>
++    <string name="app_lock_notifications_title">通知内容を隠す</string>
++    <string name="app_lock_notifications_summary">選択したアプリがロックされている間、通知の内容を非表示にして折りたたみます。Heads-up 通知は自動的に無効になります。</string>
++    <string name="app_lock_notifications_disabled_summary">先に保護するアプリを選択してください</string>
++    <string name="app_lock_biometrics_allowed_title">ロック解除に生体認証を使用</string>
++    <string name="app_lock_footer_text">タイムアウト後にバブルは自動的に閉じられます</string>
++    <string name="enable_protection">保護を有効化</string>
++    <string name="hide_from_launcher_title">ランチャーから隠す</string>
++    <string name="hide_from_launcher_summary">このアプリがどのランチャーにも表示されないようにします。変更を反映するにはランチャーの再起動が必要です。</string>
++
++    <!-- High touch rate -->
++    <string name="touch_rate_title">タッチポーリングレートを上げる</string>
++    <string name="touch_rate_summary">より高いポーリングレートを使用してタッチ応答性を向上</string>
++
++    <!-- Reality Display Engine -->
++    <string name="display_engine_category">ディスプレイエンジン</string>
++    <string name="display_engine_mode_title">Reality ディスプレイエンジン</string>
++    <string name="x_reality_engine_mode_title">X-Reality エンジン</string>
++    <string name="vivid_engine_mode_title">ビビッドディスプレイ</string>
++    <string name="triluminous_engine_mode_title">トリルミナスディスプレイ</string>
++    <string name="display_engine_default">デフォルト</string>
++    <string name="display_engine_mode_footer_text">ソニーの Bravia / X-Reality エンジンに着想を得たディスプレイエンジンです。明るさと彩度を高める「ビビッド」、精細感と色精度を高める「X-Reality」、より広い色域を表現する「トリルミナス」の各モードを備えています。</string>
++
++    <!-- Doze sensor settings -->
++    <string name="doze_additional_settings_title">追加設定</string>
++    <string name="doze_additional_settings_summary">デバイス固有のアンビエント表示設定をカスタマイズ</string>
++    <string name="doze_sensor_title">センサー連動</string>
++    <string name="tilt_title">傾き検出</string>
++    <string name="tilt_summary">端末を傾けたときに通知を点滅表示</string>
++    <string name="pickup_title">持ち上げ検出</string>
++    <string name="pickup_summary">端末を持ち上げたときに通知を点滅表示</string>
++    <string name="handwave_title">手をかざす</string>
++    <string name="handwave_summary">手をかざしたときに通知を点滅表示</string>
++    <string name="pocket_title">ポケット検出</string>
++    <string name="pocket_summary">ポケットから取り出したときに通知を点滅表示</string>
++    <string name="raise_to_wake_title">画面点灯</string>
++    <string name="raise_to_wake_summary">通知の点滅表示ではなく端末をスリープ解除する</string>
++    <string name="doze_vibrate">バイブレーション</string>
++    <string name="doze_vibrate_summary">通知を点滅表示する際のバイブレーション時間</string>
++    <string name="caution">注意</string>
++    <string name="sensor_warning_message">センサーに基づく設定はハードウェアの対応状況に依存します。アンビエント表示用のセンサーを有効にするとバッテリー消費が増加する場合があります。</string>
++
++    <!-- Title text for update device category in system navigation [CHAR LIMIT=60] -->
++    <string name="update_device_category_title">デバイスの更新</string>
++
++    <!-- Title text for interaction category in system navigation [CHAR LIMIT=60] -->
++    <string name="interaction_category_title">操作</string>
++
++    <!-- Title text for automation & intelligence category in system navigation [CHAR LIMIT=60] -->
++    <string name="automation_intelligence_category_title">自動化とインテリジェンス</string>
++
++    <!-- Title text for system management category in system navigation [CHAR LIMIT=60] -->
++    <string name="system_management_category_title">システム管理</string>
++
++    <!-- Title text for manage data category in system navigation [CHAR LIMIT=60] -->
++    <string name="manage_data_category_title">データ管理</string>
++</resources>
+diff --git a/stub/ui/res/values-ja/derp_strings.xml b/stub/ui/res/values-ja/derp_strings.xml
+new file mode 100644
+index 00000000000..6654e87c5b0
+--- /dev/null
++++ b/stub/ui/res/values-ja/derp_strings.xml
+@@ -0,0 +1,43 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- 
++     Copyright (C) 2023 DerpFest Project
++     Licensed under the Apache License, Version 2.0 (the "License");
++     you may not use this file except in compliance with the License.
++     You may obtain a copy of the License at
++          http://www.apache.org/licenses/LICENSE-2.0
++     Unless required by applicable law or agreed to in writing, software
++     distributed under the License is distributed on an "AS IS" BASIS,
++     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++     See the License for the specific language governing permissions and
++     limitations under the License.
++-->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <!-- Ver cool DerpFest Nranding -->
++    <string name="very_cool_branding">DerpFest</string>
++    <string name="very_cool_version">15.2</string>
++
++    <!-- About Phone -->
++    <string name="keywords_top_level_device_info">デバイス情報, derpfest, デバイス名</string>
++    <string name="more_device_info">詳細情報</string>
++    <string name="more_device_info_summary">デバイスの詳細情報を表示</string>
++
++    <!-- About Phone Header -->
++    <string name="derpfest_device_title">デバイス</string>
++    <string name="derpfest_memory_storage_title">メモリ</string>
++    <string name="derpfest_battery_size_title">バッテリー容量</string>
++    <string name="derpfest_screen_res_title">画面解像度</string>
++
++    <!-- My Device - Phone Number Category -->
++    <string name="sim_num_info_cat">電話番号</string>
++
++    <!-- System Category -->
++    <string name="more_settings_title">その他の設定</string>
++
++    <!-- More category -->
++    <string name="more_preference_title">その他</string>
++    <string name="more_battery_title">その他のバッテリーオプション</string>
++
++    <!-- Battery Summary -->
++    <string name="tile_battery_info_title">バッテリー情報</string>
++
++</resources>
+-- 
+2.56.1
+
