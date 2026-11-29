@@ -103,7 +103,7 @@ repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 
 ### 4. ビルドシステムおよびフレームワークへのパッチ適用
 
-`device/sony/lilac/patches/` 配下に格納されている全 21 個のパッチを適用します。
+`device/sony/lilac/patches/` 配下に格納されている全 22 個のパッチを適用します。
 
 ```bash
 # build/make
@@ -126,6 +126,9 @@ git -C packages/apps/DerpFestParts am ${PWD}/device/sony/lilac/patches/packages_
 
 # packages/apps/Settings
 git -C packages/apps/Settings am ${PWD}/device/sony/lilac/patches/packages_apps_Settings/*.patch
+
+# packages/apps/Settings/DerpFestCustomizations
+git -C packages/apps/Settings/DerpFestCustomizations am ${PWD}/device/sony/lilac/patches/packages_apps_Settings_DerpFestCustomizations/*.patch
 
 # packages/modules/CellBroadcastService
 git -C packages/modules/CellBroadcastService am ${PWD}/device/sony/lilac/patches/packages_modules_CellBroadcastService/*.patch
@@ -174,6 +177,8 @@ m bacon
   - DerpFest 専用メニューおよび不足していた文字列リソースの日本語翻訳（`values-ja`）を追加。
 - **`packages_apps_Settings`**:
   - 設定内の DerpFest 独自メニュー・機能項目の日本語翻訳（`values-ja`）を追加。
+- **`packages_apps_Settings_DerpFestCustomizations`**:
+  - DerpFest カスタマイズ画面の各種設定メニュー・項目の日本語翻訳（`values-ja`）を追加。
 - **`packages_modules_CellBroadcastService`**:
   - CBR 互換性のためのダミーメトリクスエラー定数を追加。
 - **`packages_modules_Connectivity`**:

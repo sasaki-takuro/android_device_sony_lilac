@@ -1,0 +1,767 @@
+From 8710b0a0ac6ac24d748a8eab0a9cec7a6144c647 Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Sun, 29 Nov 2026 23:01:06 +0900
+Subject: [PATCH] DerpFestCustomizations: Add Japanese translations
+
+---
+ res/values-ja/arrays.xml  |  69 ++++
+ res/values-ja/strings.xml | 671 ++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 740 insertions(+)
+ create mode 100644 res/values-ja/arrays.xml
+ create mode 100644 res/values-ja/strings.xml
+
+diff --git a/res/values-ja/arrays.xml b/res/values-ja/arrays.xml
+new file mode 100644
+index 0000000..0c802d8
+--- /dev/null
++++ b/res/values-ja/arrays.xml
+@@ -0,0 +1,69 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: DerpFest AOSP
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string-array name="lockscreen_clock_names">
++        <item>デフォルト時計</item>
++        <item>OnePlus 時計</item>
++        <item>iOS 時計</item>
++        <item>シンプル時計</item>
++        <item>MIUI 時計</item>
++        <item>IDE 時計</item>
++        <item>Moto 時計</item>
++        <item>スタイリッシュ時計</item>
++        <item>スタイリッシュ時計 2</item>
++        <item>スタイリッシュ時計 3</item>
++        <item>スタイリッシュ時計 4</item>
++        <item>スタイリッシュ時計 5</item>
++        <item>スタイリッシュ時計 6</item>
++        <item>スタイリッシュ時計 7</item>
++        <item>スタイリッシュ時計 8</item>
++        <item>スタイリッシュ時計 9</item>
++        <item>スタイリッシュ時計 10</item>
++        <item>テキスト時計</item>
++        <item>LifeStyle 時計</item>
++        <item>Android 9 Vibe</item>
++        <item>NothingOS 1 時計</item>
++        <item>NothingOS 2 時計</item>
++        <item>スタック時計</item>
++        <item>X Factor</item>
++        <item>シンプルアナログ</item>
++        <item>ブロック</item>
++        <item>バブル</item>
++        <item>ラベル時計</item>
++        <item>Taden 時計</item>
++        <item>Mont 時計</item>
++        <item>Encode 時計</item>
++        <item>NOS 時計 3</item>
++    </string-array>
++
++    <string-array name="perapp_spoof_profile_labels">
++        <item>Black Shark 4 (China)</item>
++        <item>Poco F5</item>
++        <item>Samsung Galaxy Z Fold 5</item>
++        <item>Honor Magic V2 RSR</item>
++        <item>Lenovo Legion Y700</item>
++        <item>Lenovo Legion Y700 (2023)</item>
++        <item>Xiaomi 11T Pro</item>
++        <item>Xiaomi 13</item>
++        <item>Xiaomi 13 Pro</item>
++        <item>Xiaomi 14 Pro</item>
++        <item>OnePlus 12</item>
++        <item>OnePlus 13</item>
++        <item>OnePlus 8 Pro 5G</item>
++        <item>Pixel XL</item>
++        <item>Pixel 10 Pro XL</item>
++        <item>REDMAGIC 9 Pro</item>
++        <item>RedMagic 10 Pro</item>
++        <item>Realme 15 Pro 5G</item>
++        <item>Realme 14</item>
++        <item>Realme P3 5G</item>
++        <item>ROG Phone 6D Ultimate</item>
++        <item>Asus ROG Phone 8 Pro</item>
++        <item>Asus ROG Phone 9 Pro</item>
++        <item>Samsung Galaxy S25 Ultra</item>
++        <item>なし</item>
++    </string-array>
++</resources>
+diff --git a/res/values-ja/strings.xml b/res/values-ja/strings.xml
+new file mode 100644
+index 0000000..1ae0034
+--- /dev/null
++++ b/res/values-ja/strings.xml
+@@ -0,0 +1,671 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: DerpFest AOSP
++     SPDX-License-Identifier: Apache-2.0
++-->
++
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++
++    <!-- App name -->
++    <string name="customisation_settings_title">DerpFest カスタマイズ</string>
++
++    <!-- Home page -->
++    <string name="monet_settings">Monet 設定</string>
++    <string name="statusbar_title">ステータスバー</string>
++    <string name="statusbar_summary">ステータスバーの表示要素を調整</string>
++    <string name="qs_title">クイック設定</string>
++    <string name="qs_summary">クイック設定パネルをカスタマイズ</string>
++    <string name="notifications_title">通知</string>
++    <string name="notifications_summary">通知の動作や外観を設定</string>
++    <string name="buttons_title">ボタン</string>
++    <string name="buttons_summary">キーの基本動作とアクションを設定</string>
++    <string name="lockscreen_title">ロック画面</string>
++    <string name="lockscreen_summary">ロック画面とアンビエント表示を設定</string>
++    <string name="lockscreen_custom_clock_style_title">ロック画面の時計スタイル</string>
++    <string name="lockscreen_clock_picker_title">ロック画面の時計を選択</string>
++    <string name="lockscreen_clock_browse_all">すべての時計を見る</string>
++    <string name="lockscreen_custom_clock_style_highlight_text">左右にスワイプして時計スタイルをプレビューし、「適用」をタップして保存します</string>
++    <string name="lockscreen_clock_apply">適用</string>
++    <string name="lockscreen_clock_restart_dialog_title">システム UI を再起動しますか？</string>
++    <string name="lockscreen_clock_restart_dialog_message">選択した時計スタイルをロック画面に反映するにはシステム UI の再起動が必要です。ステータスバーとナビゲーションバーが一時的に非表示になります。</string>
++    <string name="lockscreen_clock_restart_apply">再起動</string>
++    <string name="lockscreen_custom_clock_color_mode_title">カスタム時計のカラーモード</string>
++    <string name="lockscreen_clock_color_mode_accent">アクセントカラー</string>
++    <string name="lockscreen_clock_color_mode_custom">カスタムカラー</string>
++    <string name="lockscreen_clock_custom_color_title">カスタムカラー</string>
++    <string name="lockscreen_custom_clock_opacity_title">カスタム時計の不透明度</string>
++    <string name="lockscreen_custom_clock_opacity_summary">ロック画面のカスタム時計の透明度を調整</string>
++    <string name="lockscreen_custom_clock_frame_margin_top_title">カスタム時計の位置</string>
++    <string name="lockscreen_custom_clock_frame_margin_top_summary">カスタム時計の垂直位置を調整</string>
++    <string name="lockscreen_custom_clock_embedded_date_weather_title">カスタム時計に日付と天気を表示</string>
++    <string name="lockscreen_custom_clock_embedded_date_weather_summary">カスタム時計レイアウトに内蔵された日付と天気を表示します。オフにすると非表示になります（時計の下に別の Smartspace 行は追加されません）。</string>
++    <string name="lockscreen_custom_clock_style_info">カスタム時計はデフォルトのロック画面時計スタイルを置き換えます。「カスタム時計に日付と天気を表示」で内蔵の日付・天気表示を切り替えられます。</string>
++    <string name="lockscreen_clock_section_all">すべて</string>
++    <string name="lockscreen_clock_section_system">システム</string>
++    <string name="lockscreen_clock_section_stylish">スタイリッシュ</string>
++    <string name="lockscreen_clock_section_text">テキストと数字</string>
++    <string name="lockscreen_clock_section_analog">アナログなど</string>
++    <string name="spoofing_title">スプーフィング</string>
++    <string name="spoofing_summary">コンポーネントを偽装してアプリの制限を回避</string>
++    <string name="misc_title">その他</string>
++    <string name="misc_summary">他のカテゴリに当てはまらない各種設定</string>
++
++    <string name="dark_mode_summary_default">システムのダークテーマを有効化</string>
++    <string name="dark_mode_summary_powersave">バッテリーセーバーが有効です</string>
++
++    <!-- Gradients -->
++    <string name="gradients_title">グラデーション</string>
++    <string name="gradients_summary">タイル、明るさスライダー、音量スライダーのグラデーション色をカスタマイズ</string>
++    <string name="gradient_toggles_category_title">グラデーションの切り替え</string>
++    <string name="gradient_colors_category_title">カスタムカラー</string>
++    <string name="gradient_start_color_title">グラデーション開始色</string>
++    <string name="gradient_start_color_summary">デフォルトを使用する場合は 0 に設定するかリセットしてください。上記のグラデーションが有効な場合に適用されます。</string>
++    <string name="gradient_end_color_title">グラデーション終了色</string>
++    <string name="gradient_end_color_summary">デフォルトを使用する場合は 0 に設定するかリセットしてください。上記のグラデーションが有効な場合に適用されます。</string>
++    <string name="volume_slider_gradient_title">音量スライダーのグラデーション</string>
++    <string name="volume_slider_gradient_summary">音量ダイアログ内の音量スライダーにグラデーションスタイルを適用</string>
++
++    <!-- Categories -->
++    <string name="general_category_title">一般</string>
++    <string name="security_category_title">セキュリティ</string>
++    <string name="dashboard_category_title">ダッシュボード</string>
++    <string name="effects_category_title">エフェクト</string>
++
++    <!-- Ignore window secure -->
++    <string name="ignore_window_secure_title">ウィンドウのセキュアフラグを無視</string>
++    <string name="ignore_window_secure_summary">すべてのアプリでスクリーンショットと画面録画の制限を解除します。便利な反面、プライバシー漏洩につながる可能性があります。</string>
++
++    <!-- Hide screen capture status -->
++    <string name="hide_screen_capture_status_title">画面キャプチャ状態を隠す</string>
++    <string name="hide_screen_capture_status_summary">アプリからスクリーンショットや画面録画の検出状態を隠します。プライバシー上のリスクがある点にご注意ください。反映にはアプリの再起動が必要です。</string>
++
++    <!-- Monet settings -->
++    <string name="monet_settings_title">Monet パーソナライズ</string>
++    <string name="monet_settings_sammary">ダイナミックテーマエンジンをカスタマイズ</string>
++    <string name="monet_engine_custom_color_title">アクセントカラー</string>
++    <string name="monet_engine_custom_color_summary">アクセントに使用するカスタムカラーを選択</string>
++    <string name="monet_engine_custom_bgcolor_title">背景色</string>
++    <string name="monet_engine_custom_bgcolor_summary">背景に使用するカスタムカラーを選択</string>
++    <string name="monet_engine_color_override_title">カスタムカラー</string>
++    <string name="monet_engine_luminance_factor_title">輝度</string>
++    <string name="monet_engine_luminance_factor_summary">値を大きくすると明るい色になります</string>
++    <string name="monet_engine_chroma_factor_title">彩度係数</string>
++    <string name="monet_engine_chroma_factor_summary">値を大きくすると鮮やかな色になります</string>
++    <string name="monet_engine_whole_palette_title">パレット全体に適用</string>
++    <string name="monet_engine_whole_palette_summary">輝度と彩度の設定をセカンダリカラーにも反映</string>
++    <string name="monet_engine_tint_background_title">背景を着色</string>
++    <string name="monet_engine_tint_background_summary">輝度と彩度の設定を背景色にも反映</string>
++    <string name="monet_engine_style_title">テーマスタイル</string>
++    <string name="monet_engine_style_tonal_spot">Tonal Spot（デフォルト）</string>
++    <string name="monet_engine_style_vibrant">Vibrant</string>
++    <string name="monet_engine_style_expressive">Expressive</string>
++    <string name="monet_engine_style_spritz">Spritz</string>
++    <string name="monet_engine_style_rainbow">Rainbow</string>
++    <string name="monet_engine_style_fruit_salad">Fruit Salad</string>
++    <string name="monet_engine_style_content">Content</string>
++    <string name="monet_engine_style_monochromatic">Monochromatic</string>
++    <string name="monet_engine_style_fidelity">Fidelity</string>
++    <string name="monet_engine_color_source_title">カラーソース</string>
++    <string name="monet_engine_color_source_both">両方（デフォルト）</string>
++    <string name="monet_engine_color_source_home">ホーム壁紙</string>
++    <string name="monet_engine_color_source_lock">ロック壁紙</string>
++    <string name="monet_engine_color_source_preset">プリセット</string>
++    <string name="monet_engine_wallpaper_color_title">壁紙から別のアクセントカラーを選択</string>
++    <string name="monet_engine_wallpaper_color_summary">壁紙カラーセレクター</string>
++    <string name="monet_engine_wallpaper_color_not_available">利用できません</string>
++
++    <!-- Keybox Data -->
++    <string name="keybox_data_title">Keybox 構成証明オーバーライド</string>
++    <string name="keybox_data_summary">デバイスのキー構成証明を上書きするカスタム Keybox XML を読み込みます</string>
++    <string name="keybox_data_loaded_summary">%2$d 個の証明書を含む %1$s Keybox を読み込み済み（%3$s）</string>
++    <string name="keybox_delete_content_description">Keybox データを消去</string>
++    <string name="keybox_toast_invalid_file_selected">XML ファイルではありません。有効な Keybox XML を選択してください。</string>
++    <string name="keybox_toast_missing_data">無効な Keybox XML: 必須フィールドが不足しています</string>
++    <string name="keybox_toast_file_loaded">Keybox を読み込みました</string>
++    <string name="keybox_toast_file_cleared">Keybox を消去しました</string>
++
++    <!-- Pif Data -->
++    <string name="pif_data_title">スプーフィング用の PIF JSON を選択</string>
++    <string name="pif_data_summary">Google モバイルサービスおよび Play ストアのプロパティ構成証明偽装に使用する PIF JSON を選択します。削除ボタンを押すと PIF データをリセットし、デフォルトの動的 PIF プロパティを使用します。</string>
++    <string name="pif_data_loaded_summary">%1$d 個のプロパティを読み込み済み（%2$s）</string>
++    <string name="pif_delete_content_description">PIF データを消去</string>
++    <string name="pif_toast_invalid_file_selected">JSON ファイルではありません。有効な PIF JSON を選択してください。</string>
++    <string name="pif_toast_file_loaded">PIF JSON を読み込みました</string>
++    <string name="pif_toast_file_cleared">PIF JSON を消去しました</string>
++
++    <!-- Spoofing Categories -->
++    <string name="spoofing_attestation_category_title">構成証明</string>
++    <string name="spoofing_apps_category_title">アプリ偽装</string>
++
++    <!-- Google Photos Spoof -->
++    <string name="gphotos_spoof_title">Google フォト容量無制限</string>
++    <string name="gphotos_spoof_summary">Google フォトアプリに対してのみ端末を Pixel XL として偽装し、無制限のバックアップストレージを利用可能にします</string>
++
++    <!-- Google Play Integrity Spoof -->
++    <string name="spoofing_integrity_category_title">Google Play Integrity</string>
++    <string name="pi_spoof_title">Google Play Integrity 偽装</string>
++    <string name="pi_spoof_summary">Google Play Integrity に対して端末を別機種として偽装します</string>
++
++    <!-- Edge light -->
++    <string name="edge_light_category_title">エッジライト</string>
++    <string name="edge_light_title">エッジライト</string>
++    <string name="edge_light_summary">通知受信時に画面の左右端を点灯させます</string>
++    <string name="edge_light_color_mode_title">カラーモード</string>
++    <string name="edge_light_custom_color_title">カスタムカラー</string>
++    <string name="edge_light_pulse_count_title">点滅回数</string>
++    <string name="edge_light_pulse_count_summary">エッジライトの点滅回数</string>
++    <string name="edge_light_stroke_width_title">線の太さ</string>
++    <string name="edge_light_stroke_width_summary">エッジライトバーの太さを設定</string>
++    <string name="edge_light_style_title">表示スタイル</string>
++    <string name="edge_light_style_default">デフォルト（左右）</string>
++    <string name="edge_light_style_frame">フレーム（全周）</string>
++    <string name="edge_light_animation_effect_title">アニメーション効果</string>
++    <string name="edge_light_animation_effect_none">標準</string>
++    <string name="edge_light_animation_effect_breathing">ブリージング</string>
++    <string name="edge_light_animation_effect_wave">ウェーブ</string>
++    <string name="edge_light_animation_effect_sparkle">スパークル</string>
++    <string name="edge_light_animation_effect_chase">チェイス</string>
++    <string name="edge_light_animation_effect_comet">コメット</string>
++    <string name="accent_color">アクセントカラー</string>
++    <string name="notification_color">通知カラー</string>
++    <string name="wallpaper_color">壁紙カラー</string>
++    <string name="rainbow_color">レインボーカラー</string>
++    <string name="custom_color">カスタムカラー</string>
++
++    <!-- Fingerprint Ripple Effect -->
++    <string name="enable_fingerprint_ripple_effect_title">ロック解除アニメーション</string>
++    <string name="enable_fingerprint_ripple_effect_summary">指紋認証でのロック解除時に波紋エフェクトを表示</string>
++
++    <!-- Fingerprint authentication vibration -->
++    <string name="fp_success_vibrate_title">指紋認証成功時のバイブレーション</string>
++    <string name="fp_success_vibrate_summary">指紋認証に成功したときにバイブレーションする</string>
++    <string name="fp_error_vibrate_title">指紋認証エラー時のバイブレーション</string>
++    <string name="fp_error_vibrate_summary">指紋認証に失敗したときにバイブレーションする</string>
++
++    <!-- Heads-up -->
++    <string name="compact_heads_up_notifications_enabled_title">コンパクト Heads-up</string>
++    <string name="compact_heads_up_notifications_enabled_summary">通知をコンパクトなサイズで表示</string>
++
++    <!-- Hide statusbar on lockscreen -->
++    <string name="lockscreen_hide_status_bar_title">ステータスバーを隠す</string>
++    <string name="lockscreen_hide_status_bar_summary">有効にすると、ロック画面でステータスバーが非表示になります</string>
++
++    <!-- Bouncer user switcher -->
++    <string name="bouncer_user_switcher_title">ロック画面のユーザー切り替え</string>
++    <string name="bouncer_user_switcher_summary">キーガードの認証画面にユーザー切り替えを表示（大画面向け）</string>
++
++    <!-- Settings dashboard icon style -->
++    <string name="theming_settings_dashboard_icons_title">設定ダッシュボードのアイコン</string>
++    <string name="theming_settings_dashboard_icons_default">AOSP デフォルト（標準テーマ）</string>
++    <string name="theming_settings_dashboard_icons_white">システム背景 / 白前景</string>
++    <string name="theming_settings_dashboard_icons_accent">アクセント背景 / 透明前景</string>
++    <string name="theming_settings_dashboard_icons_plain">透明背景 / 単色前景</string>
++    <string name="theming_settings_dashboard_icons_plain_accent">透明背景 / アクセント前景</string>
++
++    <!-- QS Header -->
++    <string name="qs_header_image_title">クイック設定ヘッダー画像</string>
++    <string name="qs_header_image_summary">クイック設定の背景ヘッダー画像を選択</string>
++    <string name="qs_header_daylight_pack_title">ヘッダー画像コレクション</string>
++    <string name="qs_header_shadow_title">ヘッダー画像の影</string>
++    <string name="qs_header_shadow_summary">明るい画像での視認性を高めます</string>
++    <string name="qs_header_static_provider_title">静止画像</string>
++    <string name="qs_header_daylight_provider_title">画像コレクション</string>
++    <string name="qs_header_file_provider_title">カスタム画像</string>
++    <string name="qs_header_provider_title">ヘッダープロバイダー</string>
++    <string name="qs_header_browse_title">インストール済みヘッダーを参照</string>
++    <string name="qs_header_browse_summary">利用可能なすべてのヘッダーコレクションを参照</string>
++    <string name="qs_header_pick_title">ヘッダー画像を選択</string>
++    <string name="qs_header_pick_summary">静止画モードで使用する画像を選択</string>
++    <string name="qs_header_file_select_title">画像を選択</string>
++    <string name="qs_header_file_select_summary">カスタム画像を選択</string>
++    <string name="qs_header_needs_gallery">ギャラリーアプリをインストールする必要があります</string>
++    <string name="qs_header_needs_omnistyle">ヘッダーパックの参照・選択には Omni Style をインストールしてください。</string>
++    <string name="enable">有効化</string>
++    <string name="qs_header_offset_title">ヘッダー画像のオフセット</string>
++    <string name="qs_header_offset_summary">ヘッダー画像のサイズを調整</string>
++
++    <!-- Screen Off animation -->
++    <string name="screen_off_animation_title">画面オフアニメーション</string>
++    <string name="screen_off_animation_default">デフォルト</string>
++    <string name="screen_off_animation_crt">CRT</string>
++    <string name="screen_off_animation_scale">スケール</string>
++
++    <!-- Charging animation -->
++    <string name="charging_animation_title">充電アニメーション</string>
++    <string name="charging_animation_style_none">なし</string>
++    <string name="charging_animation_style_ripple">波紋</string>
++    <string name="charging_animation_style_flash">フラッシュ</string>
++    <string name="charging_animation_style_glow">グローパルス</string>
++    <string name="charging_animation_style_battery">バッテリー充填</string>
++
++    <!-- Pulse music visualizer -->
++    <string name="pulse_visualizer_category_title">Pulse ビジュアライザー</string>
++    <string name="pulse_settings_title">Pulse ビジュアライザー</string>
++    <string name="pulse_settings_summary">音楽再生中にロック画面にバービジュアライザーを表示</string>
++    <string name="ambient_pulse_enabled_title">アンビエント Pulse</string>
++    <string name="ambient_pulse_enabled_summary">アンビエント表示にビジュアライザーを表示</string>
++    <string name="pulse_rounded_bars_title">角丸バー</string>
++    <string name="pulse_rounded_bars_summary">ビジュアライザーのバーを角丸で表示</string>
++    <string name="pulse_color">ビジュアライザーの色</string>
++    <string name="pulse_color_lavalamp">ラバランプ</string>
++    <string name="pulse_color_album">アルバムアート</string>
++    <string name="pulse_color_accent">アクセントカラー</string>
++    <string name="pulse_bar_count_title">バーの本数</string>
++    <string name="pulse_bar_count_summary">ビジュアライザーに表示するバーの本数を設定</string>
++    <string name="pulse_bar_count_units">本</string>
++    <string name="pulse_renderer">ビジュアライザースタイル</string>
++    <string name="pulse_renderer_solid">ソリッドライン</string>
++    <string name="pulse_renderer_fading">フェードブロック</string>
++    <string name="pulse_renderer_neon_glow">ネオングロー</string>
++    <string name="pulse_renderer_retro_vu_meter">レトロ VU メーター</string>
++    <string name="pulse_renderer_minimal_wave">ミニマルウェーブ</string>
++    <string name="pulse_renderer_sparkle">スパークル</string>
++    <string name="pulse_renderer_matrix">マトリックス</string>
++    <string name="pulse_renderer_particle">パーティクルシステム</string>
++    <string name="pulse_renderer_waveform">波形</string>
++    <string name="pulse_smoothing_enabled_title">パーティクル生成の平滑化</string>
++    <string name="pulse_smoothing_enabled_summary">パーティクルスタイル使用時に高い生成レートで滑らかに表示</string>
++
++    <!-- Units -->
++    <string name="unit_milliseconds">ミリ秒</string>
++    <string name="unit_pixels">px</string>
++
++    <!-- Single tap for keyguard affordance -->
++    <string name="keyguard_affordance_single_tap_title">ロック画面ショートカットのシングルタップ</string>
++    <string name="keyguard_affordance_single_tap_summary">シングルタップでロック画面のショートカットを切り替え</string>
++
++    <!-- Small landscape notifications -->
++    <string name="small_landscape_notification_title">横画面時のコンパクト通知</string>
++    <string name="small_landscape_notification_summary">横画面モードの通知パネルで通知の幅を AOSP 標準仕様通りに小さく表示</string>
++
++    <!-- Blur intensity -->
++    <string name="blur_intensity_title">ぼかし強度</string>
++    <string name="blur_intensity_summary" formatted="false">システム全体のぼかしエフェクトの強さを調整します。\n0% = ぼかしなし、100% = システム標準、200% = 2 倍の強度。</string>
++
++    <!-- QS Panel -->
++    <string name="qs_appearance_category_title">外観</string>
++    <string name="pulse_qs_title">クイック設定パネルに Pulse を表示</string>
++    <string name="pulse_qs_summary">クイック設定パネルに Pulse ビジュアライザーを表示</string>
++    <string name="pulse_haptics_title">低音ハプティクス</string>
++    <string name="pulse_haptics_off">低音のピーク時に微振動しない</string>
++    <string name="pulse_haptics_while_visualizer">Pulse 表示中のみ</string>
++    <string name="pulse_haptics_while_media">メディア再生中は常に有効</string>
++    <string name="brightness_category_title">明るさスライダー</string>
++    <string name="qs_show_brightness_slider_title">表示タイミング</string>
++    <string name="qs_show_brightness_slider_never">表示しない</string>
++    <string name="qs_show_brightness_slider_expanded">展開時のみ表示</string>
++    <string name="qs_show_brightness_slider_always">常に表示</string>
++    <string name="qs_show_brightness_slider_not_expanded">未展開時のみ表示</string>
++    <string name="qs_brightness_gradient_enabled_title">スライダー背景のグラデーション</string>
++    <string name="qs_brightness_gradient_enabled_summary">明るさスライダーにグラデーションスタイルを適用</string>
++    <string name="qs_brightness_slider_position_title">位置</string>
++    <string name="qs_brightness_slider_position_top">上部</string>
++    <string name="qs_brightness_slider_position_bottom">下部</string>
++    <string name="qs_show_auto_brightness_title">自動明るさ調整アイコン</string>
++    <string name="qs_show_auto_brightness_summary">スライダーの近くに明るさの自動調整トグルを表示</string>
++    <string name="qs_media_volume_slider_enabled_title">メディア音量スライダー</string>
++    <string name="qs_media_volume_slider_mode_disabled">無効</string>
++    <string name="qs_media_volume_slider_mode_alongside">明るさスライダーと並べて表示</string>
++    <string name="qs_media_volume_slider_mode_replace">明るさスライダーと置き換え</string>
++    <string name="qs_tile_gradient_enabled_title">タイル背景のグラデーション</string>
++    <string name="qs_tile_gradient_enabled_summary">クイック設定タイルの背景にグラデーションを適用</string>
++    <string name="qs_show_settings_icon_title">設定アイコンを表示</string>
++    <string name="qs_show_settings_icon_summary">クイック設定フッターに設定アイコンを表示</string>
++    <string name="qs_show_power_menu_icon_title">電源メニューアイコンを表示</string>
++    <string name="qs_show_power_menu_icon_summary">クイック設定フッターに電源メニューアイコンを表示</string>
++    <string name="data_usage_category_title">データ使用量</string>
++    <string name="footer_category_title">フッター項目</string>
++
++    <!-- Data usage info in QS footer -->
++    <string name="qs_footer_datausage_title">データ使用量</string>
++    <string name="qs_footer_datausage_summary">クイック設定フッターにデータ使用量の概要を表示</string>
++    <string name="qs_footer_datausage_summary_daily">クイック設定フッターに1日のデータ使用量を表示</string>
++    <string name="qs_footer_datausage_summary_weekly">クイック設定フッターに週間のデータ使用量を表示</string>
++    <string name="qs_data_usage_cycle_type_title">データ使用量の集計サイクル</string>
++    <string name="qs_data_usage_cycle_type_summary">日次または週次のデータ使用量表示を選択</string>
++    <string name="qs_data_usage_cycle_daily">日次</string>
++    <string name="qs_data_usage_cycle_weekly">週次</string>
++    <string name="qs_show_data_usage_cycle_info_title">サイクル情報を表示</string>
++    <string name="qs_show_data_usage_cycle_info_summary">データ使用量サイクルに関する追加情報を表示</string>
++    <string name="qs_show_edit_button_title">編集ボタンを表示</string>
++    <string name="qs_show_edit_button_summary">クイック設定パネルに編集ボタンを表示</string>
++
++    <!-- QS panel style (Settings.Secure qs_panel_style; SystemUI) -->
++    <string name="qs_panel_style_title">クイック設定パネルのスタイル</string>
++    <string name="qs_panel_style_card">カード</string>
++    <string name="qs_panel_style_circular">サークル</string>
++    <string name="qs_tile_label_hide_title">タイルラベルを隠す</string>
++    <string name="qs_tile_label_hide_summary">サークルスタイル時にラベルなしでアイコンのみ表示</string>
++
++    <!-- Classic QS tile icon shape (Settings.Secure qs_tile_icon_shape; same keys as Launcher3 ShapesProvider) -->
++    <string name="qs_tile_icon_shape_title">クラシックタイルアイコンの形状</string>
++    <string name="qs_tile_icon_shape_circle">円形</string>
++    <string name="qs_tile_icon_shape_square">正方形</string>
++    <string name="qs_tile_icon_shape_four_sided_cookie">四葉クッキー</string>
++    <string name="qs_tile_icon_shape_seven_sided_cookie">七角クッキー</string>
++    <string name="qs_tile_icon_shape_arch">アーチ</string>
++    <string name="qs_tile_icon_shape_ios_rounded_square">iOS 角丸正方形</string>
++    <string name="qs_tile_icon_shape_meow">猫型（Meow）</string>
++    <string name="qs_tile_icon_shape_flower">フラワー</string>
++    <string name="qs_tile_icon_shape_heart">ハート</string>
++    <string name="qs_tile_icon_shape_hexagon">六角形</string>
++    <string name="qs_tile_icon_shape_leaf">リーフ</string>
++    <string name="qs_tile_icon_shape_cloudy">クラウド</string>
++    <string name="qs_tile_icon_shape_cylindrical">シリンダー</string>
++    <string name="qs_tile_icon_shape_stretched">ストレッチ</string>
++    <string name="qs_tile_icon_shape_pebble">小石（Pebble）</string>
++    <string name="qs_tile_icon_shape_rice_balls">おにぎり</string>
++    <string name="qs_tile_icon_shape_rounded_rect">角丸長方形</string>
++    <string name="qs_tile_icon_shape_squircle">スクワークル</string>
++    <string name="qs_tile_icon_shape_tapered_rect">テーパー長方形</string>
++    <string name="qs_tile_icon_shape_teardrop">ティアドロップ</string>
++    <string name="qs_tile_icon_shape_vessel">ベッセル</string>
++    <string name="qs_tile_icon_shape_rounded_hexagon">角丸六角形</string>
++    <string name="qs_tile_icon_shape_just_icons">アイコンのみ</string>
++    <string name="qs_tile_icon_shape_dotted_circle">点線サークル</string>
++    <string name="qs_tile_icon_shape_outline_style">アウトラインスタイル</string>
++    <string name="qs_tile_icon_shape_outline_style_dark">アウトラインスタイル 2</string>
++    <string name="qs_tile_icon_shape_squaremedo">スクエアメド</string>
++
++    <!-- QS layout entry screens (qs_layout_settings, qs_classic_layout_settings) -->
++    <string name="qs_layout_settings_title">クイック設定レイアウト</string>
++    <string name="qs_layout_settings_summary">クイック設定の行数と列数を設定</string>
++
++    <!-- Classic circular QS column layout (Settings.System qs_layout_*_classic / qqs_layout_*_classic; SystemUI) -->
++    <string name="qs_classic_layout_columns_title">QS 列数（縦画面）</string>
++    <string name="qs_classic_layout_columns_summary">サークルスタイル使用時の展開時クイック設定グリッド</string>
++    <string name="qs_classic_layout_columns_landscape_title">QS 列数（横画面）</string>
++    <string name="qs_classic_layout_columns_landscape_summary">横画面での展開時クイック設定グリッド</string>
++    <string name="qqs_classic_layout_columns_title">QQS 列数（縦画面）</string>
++    <string name="qqs_classic_layout_columns_summary">サークルスタイル使用時の折りたたみ時クイック設定行</string>
++    <string name="qqs_classic_layout_columns_landscape_title">QQS 列数（横画面）</string>
++    <string name="qqs_classic_layout_columns_landscape_summary">横画面での折りたたみ時クイック設定</string>
++    <string name="qs_classic_layout_rows_title">QS 行数（縦画面）</string>
++    <string name="qs_classic_layout_rows_summary">展開時クイック設定の1ページあたりの行数（サークルスタイル）</string>
++    <string name="qs_classic_layout_rows_landscape_title">QS 行数（横画面）</string>
++    <string name="qs_classic_layout_rows_landscape_summary">横画面での展開時クイック設定の1ページあたりの行数</string>
++    <string name="qqs_classic_layout_rows_title">QQS 行数（縦画面）</string>
++    <string name="qqs_classic_layout_rows_summary">折りたたみ時クイック設定の行数（サークルスタイル）</string>
++    <string name="qqs_classic_layout_rows_landscape_title">QQS 行数（横画面）</string>
++    <string name="qqs_classic_layout_rows_landscape_summary">横画面での折りたたみ時クイック設定の行数</string>
++
++    <!-- QS Tiles Style -->
++    <string name="qs_tile_shape_title">QS タイルの形状</string>
++    <string name="qs_tile_shape_dynamic">ダイナミック</string>
++    <string name="qs_tile_shape_circle">円形</string>
++    <string name="qs_tile_shape_rounded_square_smooth">角丸正方形（スムーズ）</string>
++    <string name="qs_tile_shape_rounded_square">角丸正方形</string>
++
++    <!-- QS tile animation style -->
++    <string name="qs_tile_animation_style_title">タイル切り替えアニメーション</string>
++    <string name="qs_tile_animation_style_none">なし</string>
++    <string name="qs_tile_animation_style_bounce">バウンス</string>
++    <string name="qs_tile_animation_style_ripple">波紋</string>
++    <string name="qs_tile_animation_style_flip">フリップ</string>
++    <string name="qs_tile_animation_style_fade">フェード</string>
++    <string name="qs_tile_animation_style_pulse">パルス</string>
++    <string name="qs_tile_animation_style_shake">シェイク</string>
++    <string name="qs_tile_animation_style_wobble">ウォブル</string>
++    <string name="qs_tile_animation_style_spin">スピン</string>
++    <string name="qs_tile_animation_style_squish">スクイッシュ</string>
++    <string name="qs_tile_animation_style_tilt">チルト</string>
++    <string name="qs_tile_animation_style_heartbeat">ハートビート</string>
++    <string name="qs_tile_animation_style_swing">スイング</string>
++
++    <!-- Brightness Slider Style -->
++    <string name="qs_brightness_slider_shape_title">明るさスライダーの形状</string>
++    <string name="qs_brightness_use_new_tint_title">明るさスライダーのアクセント着色</string>
++    <string name="qs_brightness_use_new_tint_summary">明るさスライダーのトラックにアクセントカラーを使用</string>
++    <string name="default_value">デフォルト</string>
++
++    <!-- QS Layout Settings -->
++    <!-- QS Notifications category -->
++    <string name="qs_notifications_category_title">通知</string>
++    <string name="qs_layout_category_title">クイック設定レイアウト</string>
++    <string name="qs_layout_category_summary">クイック設定パネルのレイアウトを設定</string>
++    <string name="qs_layout_columns_title">列数</string>
++    <string name="qs_layout_columns_units"> 列</string>
++    <string name="qs_layout_columns_summary">列（QS と QQS の両パネルに反映）</string>
++    <string name="qs_layout_rows_title">行数</string>
++    <string name="qs_layout_rows_summary">行</string>
++    <string name="qs_layout_rows_units"> 行</string>
++    <string name="qqs_layout_category_title">クイッククイック設定レイアウト</string>
++    <string name="qqs_layout_rows_title">行数</string>
++    <string name="qqs_layout_rows_summary">行</string>
++    <string name="qqs_layout_rows_units"> 行</string>
++    <string name="qs_layout_columns_landscape_title">列数（横画面）</string>
++    <string name="qs_layout_columns_landscape_units"> 列</string>
++    <string name="qs_layout_columns_landscape_summary">横画面時の列数（QS と QQS の両パネルに反映）</string>
++    <string name="qs_layout_rows_landscape_title">行数（横画面）</string>
++    <string name="qs_layout_rows_landscape_summary">横画面時の行数</string>
++    <string name="qs_layout_rows_landscape_units"> 行</string>
++    <string name="qqs_layout_rows_landscape_title">行数（横画面）</string>
++    <string name="qqs_layout_rows_landscape_summary">横画面時の行数</string>
++    <string name="qqs_layout_rows_landscape_units"> 行</string>
++    <string name="qs_media_respect_halving_title">メディア表示行の列数を半分にする</string>
++    <string name="qs_media_respect_halving_summary">有効にすると、タイルと同じ行にメディアコントロールが表示された際に QS の列数が半分になります</string>
++    <string name="qs_layout_default">デフォルト（システム）</string>
++
++    <!-- Heads up -->
++    <string name="heads_up_notifications_title">Heads-up 通知</string>
++    <string name="heads_up_notifications_summary">Heads-up 通知の詳細を設定</string>
++    <string name="heads_up_notifications_enable">Heads-up 通知を有効化</string>
++    <string name="heads_up_stoplist_title">停止リストアプリ</string>
++    <string name="heads_up_stoplist_summary">指定したアプリで Heads-up 通知をすべて無効化</string>
++    <string name="heads_up_blacklist_title">ブラックリストアプリ</string>
++    <string name="heads_up_blacklist_summary">指定したアプリからの Heads-up 通知をすべて無効化</string>
++
++    <!-- Heads up timeout -->
++    <string name="heads_up_time_out_title">表示時間</string>
++    <string name="heads_up_time_out_summary">通知バナーを <xliff:g id="number">%d</xliff:g> 秒間表示します</string>
++    <string name="heads_up_time_out_2sec">2 秒</string>
++    <string name="heads_up_time_out_4sec">4 秒</string>
++    <string name="heads_up_time_out_5sec">5 秒</string>
++    <string name="heads_up_time_out_6sec">6 秒</string>
++    <string name="heads_up_time_out_8sec">8 秒</string>
++    <string name="heads_up_time_out_10sec">10 秒</string>
++
++    <!-- Heads up snooze -->
++    <string name="heads_up_snooze_title">スヌーズタイマー</string>
++    <string name="heads_up_snooze_summary_one_minute">通知バナーを上にスワイプすると、そのアプリの Heads-up 通知を 1 分間スヌーズします</string>
++    <string name="heads_up_snooze_summary">通知バナーを上にスワイプすると、そのアプリの Heads-up 通知を <xliff:g id="number">%d</xliff:g> 分間スヌーズします</string>
++    <string name="heads_up_snooze_disabled_summary">スヌーズタイマーは無効です</string>
++    <string name="heads_up_snooze_1min">1 分</string>
++    <string name="heads_up_snooze_5min">5 分</string>
++    <string name="heads_up_snooze_10min">10 分</string>
++    <string name="heads_up_snooze_15min">15 分</string>
++    <string name="heads_up_snooze_20min">20 分</string>
++
++    <!-- Less boring heads up -->
++    <string name="less_boring_heads_up_title">重要な通知のみ Heads-up 表示</string>
++    <string name="less_boring_heads_up_summary">電話またはメッセージアプリがバックグラウンドにある場合のみ Heads-up 通知を表示</string>
++
++    <!-- Lock screen media art -->
++    <string name="ls_media_art_title">メディアカバーアート</string>
++    <string name="ls_media_art_summary">利用可能な場合にメディアのカバーアートを表示</string>
++
++    <!-- Lock screen album art filter -->
++    <string name="ls_media_art_filter_title">メディアカバーアートのフィルター</string>
++    <string name="ls_media_art_filter_none">なし</string>
++    <string name="ls_media_art_filter_blur">ぼかし</string>
++    <string name="ls_media_art_filter_grayscale">グレースケール</string>
++    <string name="ls_media_art_filter_sepia">セピア</string>
++    <string name="ls_media_art_filter_tint">アクセント着色</string>
++    <string name="ls_media_art_filter_invert">色反転</string>
++    <string name="ls_media_art_filter_grayblur">グレースケール＋ぼかし</string>
++
++    <!-- Lock screen media art fade level -->
++    <string name="ls_media_art_fade_level_title">メディアカバーアートのフェードレベル</string>
++    <string name="ls_media_art_fade_level_summary">メディアカバーアートのフェードレベルを設定</string>
++
++    <!-- Lock screen media art blur level -->
++    <string name="ls_media_art_blur_level_title">メディアアートのぼかし強度</string>
++    <string name="ls_media_art_blur_level_summary">ぼかしフィルター適用時のぼかし強度</string>
++
++    <!-- Notification Row -->
++    <string name="notification_row_transparency_title">半透明の通知</string>
++    <string name="notification_row_transparency_summary">クイック設定内の通知に半透明の背景を設定</string>
++    <string name="notification_row_transparency_lockscreen_title">ロック画面の半透明通知</string>
++    <string name="notification_row_transparency_lockscreen_summary">ロック画面の通知に半透明の背景を設定</string>
++
++    <!-- Notification bubbles -->
++    <string name="notification_bubble_apps_title">バブル通知</string>
++    <string name="notification_bubble_apps_summary">通知をタップしたときにアプリをバブルで起動</string>
++
++    <!-- About -->
++    <string name="about_title">DerpFest について</string>
++    <string name="about_summary">DerpFest の情報と関連リンク</string>
++    <string name="no_browser">デフォルトのブラウザを選択してください</string>
++    <string name="about_team_category">開発チーム</string>
++    <string name="about_external_category">外部リンク</string>
++    <string name="about_dev_title">リード開発者</string>
++    <string name="about_dev_name">Alexander Brunswig</string>
++    <string name="about_qa_title">QA リード</string>
++    <string name="about_qa_name">David Setiawan</string>
++    <string name="about_site_title">公式サイト</string>
++    <string name="about_site_summary">DerpFest.org を開く</string>
++    <string name="about_tg_title">Telegram グループ</string>
++    <string name="about_tg_summary">公式グローバル Telegram グループ</string>
++    <string name="about_wall_title">壁紙チャンネル</string>
++    <string name="about_wall_summary">コミュニティ作成の Telegram 壁紙チャンネル</string>
++    <string name="about_git_title">ROM ソースコード</string>
++    <string name="about_git_summary">GitHub でソースコードを見る</string>
++    <string name="about_devices_git_title">デバイスソースコード</string>
++    <string name="about_devices_git_summary">GitHub でデバイスソースを見る</string>
++    <string name="about_phone_title">デバイス情報</string>
++    <string name="about_phone_summary">システムのデバイス情報ページを開く</string>
++
++    <!-- About - Device specific links -->
++    <string name="about_device_category">デバイス固有のリンク</string>
++    <string name="about_device_fw">必須ファームウェア</string>
++    <string name="about_device_recovery">推奨リカバリー</string>
++
++    <!-- About - Easter Egg -->
++    <plurals name="show_derped_countdown">
++        <item quantity="one">Derp 化まであと <xliff:g id="derp_count">%1$d</xliff:g> ステップです。</item>
++        <item quantity="other">Derp 化まであと <xliff:g id="derp_count">%1$d</xliff:g> ステップです。</item>
++    </plurals>
++    <string name="about_easter_egg_unlock_bonus">別の使えない機能をアンロックしました。</string>
++    <string name="about_easter_egg_got_it">了解</string>
++
++    <!-- chinese lunar calendar -->
++    <string name="qs_show_lunar_calendar_title">旧暦（中国暦）</string>
++    <string name="qs_show_lunar_calendar_summary">クイック設定に旧暦を表示</string>
++    <string name="qs_panel_bg_use_new_tint_title">QS タイルのアクセント着色</string>
++    <string name="qs_panel_bg_use_new_tint_summary">有効なタイルにアクセントカラーと太字ラベルを使用</string>
++    <string name="qs_tiles_classic_random_accent_title">QS タイルディスコ</string>
++    <string name="qs_tiles_classic_random_accent_summary">クイック設定タイルをカラフルに表示</string>
++
++    <!-- Lock screen media art on Ambient Display -->
++    <string name="ambient_media_art_title">アンビエントメディアカバーアート</string>
++    <string name="ambient_media_art_summary">利用可能な場合にアンビエント表示にもメディアのカバーアートを表示</string>
++
++    <!-- Dynamic Bar -->
++    <string name="dynamic_bar_category_title">Dynamic Bar</string>
++    <string name="dynamic_bar">Dynamic Bar</string>
++    <string name="dynamic_bar_summary">録音、メディア、タイマーなどの進行中イベントをステータスバーのスマートチップで表示</string>
++    <string name="dynamic_bar_enable">Dynamic Bar を有効化</string>
++    <string name="dynamic_bar_enable_summary">進行中のイベントをステータスバーに動的チップとして表示</string>
++    <string name="dynamic_bar_keyguard_enable">ロック画面の Dynamic Bar</string>
++    <string name="dynamic_bar_keyguard_enable_summary">ロック画面の表示をコントロールとクイックアクション付きの Dynamic Bar チップに置き換え</string>
++    <string name="dynamic_bar_keyguard_battery_chip">ロック画面のバッテリー情報</string>
++    <string name="dynamic_bar_keyguard_battery_chip_disabled">表示しない</string>
++    <string name="dynamic_bar_keyguard_battery_chip_charging">充電中のみ</string>
++    <string name="dynamic_bar_keyguard_battery_chip_always">常に表示</string>
++    <string name="dynamic_bar_keyguard_music_pill">ロック画面のミュージックピル</string>
++    <string name="dynamic_bar_keyguard_music_pill_summary">ロック画面に音楽プレーヤーをピル型で表示</string>
++    <string name="dynamic_bar_keyguard_compact_chip">コンパクトなロック画面チップ</string>
++    <string name="dynamic_bar_keyguard_compact_chip_summary">ロック画面で常にコンパクトチップスタイルを使用します。無効時はスペースが限られている場合のみコンパクトモードになります。</string>
++    <string name="dynamic_bar_events">イベント</string>
++    <string name="dynamic_bar_event_audio_recording">音声録音</string>
++    <string name="dynamic_bar_event_audio_recording_summary">ボイスレコーダーと音声キャプチャ</string>
++    <string name="dynamic_bar_event_media">メディア再生</string>
++    <string name="dynamic_bar_event_media_summary">再生中の音楽とオーディオ操作</string>
++    <string name="dynamic_bar_event_call">進行中の通話</string>
++    <string name="dynamic_bar_event_call_summary">着信および通話中の状態</string>
++    <string name="dynamic_bar_event_notification">通知</string>
++    <string name="dynamic_bar_event_notification_summary">着信通知アラート</string>
++    <string name="dynamic_bar_event_timer">タイマー</string>
++    <string name="dynamic_bar_event_timer_summary">時計アプリのカウントダウンタイマー</string>
++    <string name="dynamic_bar_event_stopwatch">ストップウォッチ</string>
++    <string name="dynamic_bar_event_stopwatch_summary">時計アプリの動作中ストップウォッチ</string>
++    <string name="dynamic_bar_event_alarm">アラーム</string>
++    <string name="dynamic_bar_event_alarm_summary">鳴動中および予定されているアラーム</string>
++    <string name="dynamic_bar_event_charging">充電開始</string>
++    <string name="dynamic_bar_event_charging_summary">ケーブル接続時のバッテリー残量</string>
++    <string name="dynamic_bar_event_bluetooth">Bluetooth</string>
++    <string name="dynamic_bar_event_bluetooth_summary">デバイスの接続状態</string>
++    <string name="dynamic_bar_event_hotspot">アクセスポイント</string>
++    <string name="dynamic_bar_event_hotspot_summary">テザリング有効時のインジケーター</string>
++    <string name="dynamic_bar_event_ringer">着信モード</string>
++    <string name="dynamic_bar_event_ringer_summary">サイレント、バイブ、通常モードの切り替え</string>
++    <string name="dynamic_bar_event_vpn">VPN</string>
++    <string name="dynamic_bar_event_vpn_summary">有効な VPN 接続インジケーター</string>
++    <string name="dynamic_bar_event_clipboard">クリップボード</string>
++    <string name="dynamic_bar_event_clipboard_summary">コピーしたテキストと画像のプレビュー</string>
++    <string name="dynamic_bar_event_torch">フラッシュライト</string>
++    <string name="dynamic_bar_event_torch_summary">ライトのオン/オフと明るさ</string>
++    <string name="dynamic_bar_event_ongoing">進行中のアクティビティ</string>
++    <string name="dynamic_bar_event_ongoing_summary">ナビゲーション、配達状況、その他のライブアクティビティ</string>
++    <string name="dynamic_bar_event_sports">スポーツ</string>
++    <string name="dynamic_bar_event_sports_summary">ライブスコアと試合速報</string>
++    <string name="dynamic_bar_event_app_switch">最近使ったアプリの切り替え</string>
++    <string name="dynamic_bar_event_app_switch_summary">最近使ったアプリを切り替える際にチップを表示</string>
++    <string name="dynamic_bar_event_biometric">生体認証ロック解除</string>
++    <string name="dynamic_bar_event_biometric_summary">指紋または顔認証ロック解除時にチップを表示</string>
++    <string name="dynamic_bar_guide_title">Dynamic Bar の使い方</string>
++    <string name="dynamic_bar_guide_chip">録音、メディア再生、タイマーなどの進行中イベントがステータスバーにチップとして表示されます</string>
++    <string name="dynamic_bar_guide_swipe">複数のイベントが進行中の場合、チップを左右にスワイプして切り替えられます</string>
++    <string name="dynamic_bar_guide_expand">チップをタップすると、操作ボタンや詳細情報を含むカードに展開されます</string>
++    <string name="dynamic_bar_guide_dismiss">展開したカードをスワイプして閉じることができます（イベント自体はバックグラウンドで継続します）</string>
++    <string name="dynamic_bar_guide_keyguard">ロック画面の下部にも再生コントロールやクイックアクション付きの Dynamic Bar チップが表示されます</string>
++    <string name="dynamic_bar_guide_chip_title">チップの表示</string>
++    <string name="dynamic_bar_guide_swipe_title">スワイプでチップを切り替え</string>
++    <string name="dynamic_bar_guide_expand_title">タップして展開</string>
++    <string name="dynamic_bar_guide_dismiss_title">スワイプして閉じる</string>
++    <string name="dynamic_bar_guide_keyguard_title">ロック画面チップ</string>
++    <string name="dynamic_bar_footer_title">Dynamic Bar について</string>
++    <string name="dynamic_bar_footer_body">Dynamic Bar はステータスバーをインタラクティブなハブに変えます。システムイベントに応じてステータスチップがアニメーション表示され、作業を中断することなく一目で情報を確認できます。\n\n各イベントタイプには固有のアクセントカラーとクイックアクション付き展開カードが用意されています。</string>
++
++    <!-- App Spoofing -->
++    <string name="user_selectable_app_spoofing_title">アプリ偽装</string>
++    <string name="user_selectable_app_spoofing_summary">デバイスプロパティを偽装するアプリを選択</string>
++    <string name="user_select_spoofing_profile_title">偽装プロファイルを選択</string>
++    <string name="app_spoofing_category_title">アプリごとの偽装</string>
++    <string name="app_spoofing_header_title">偽装を有効化</string>
++    <string name="app_spoofing_configured_count">%1$d 個のアプリを偽装中</string>
++    <string name="app_spoofing_disabled">無効</string>
++    <string name="app_spoofing_add_apps">アプリを追加</string>
++    <string name="app_spoofing_spoofed_model">モデルを選択</string>
++    <string name="app_spoofing_clear_all">すべて消去</string>
++    <string name="app_spoofing_configured_apps">設定済みアプリ一覧</string>
++    <string name="app_spoofing_no_apps_configured">設定済みのアプリはありません</string>
++    <string name="app_spoofing_spoof_model">偽装モデル</string>
++    <string name="app_spoofing_select_spoof_model">偽装モデルを選択</string>
++    <string name="app_spoofing_change_app">アプリを変更</string>
++    <string name="show_system_apps">システムアプリを表示</string>
++    <string name="hide_system_apps">システムアプリを隠す</string>
++
++    <!-- Custom App Spoofing Profiles -->
++    <string name="search_apps">アプリを検索</string>
++    <string name="add_new_spoof_profile">新規追加</string>
++    <string name="add_custom_spoof_profile_title">カスタム偽装プロファイルを追加</string>
++    <string name="custom_spoof_profile_name">プロファイル名</string>
++    <string name="custom_spoof_profile_brand">BRAND</string>
++    <string name="custom_spoof_profile_manufacturer">MANUFACTURER</string>
++    <string name="custom_spoof_profile_device">DEVICE</string>
++    <string name="custom_spoof_profile_model">MODEL</string>
++    <string name="custom_spoof_profile_fingerprint">FINGERPRINT（任意）</string>
++    <string name="custom_spoof_profile_product">PRODUCT（任意）</string>
++    <string name="app_spoofing_clear_all_confirm">設定されているすべてのアプリ偽装エントリを削除します。</string>
++    <string name="app_spoofing_no_apps_available">利用可能なアプリがありません</string>
++    <string name="app_spoofing_no_apps_found">「%s」に一致するアプリが見つかりません</string>
++    <string name="app_spoofing_clear_search">検索を消去</string>
++    <string name="app_spoofing_longpress_hint">長押しでプロファイルを素早く再割り当て</string>
++    <string name="app_spoofing_remove_title">アプリを削除しますか？</string>
++    <string name="app_spoofing_remove_confirm">「%1$s」を偽装リストから削除しますか？</string>
++
++    <!-- AppLock and Sandbox -->
++    <string name="applocker_sandbox_title">アプリロックとサンドボックス</string>
++    <string name="applocker_sandbox_summary">アプリロックとサンドボックス管理アプリを開く</string>
++</resources>
+-- 
+2.56.1
+
