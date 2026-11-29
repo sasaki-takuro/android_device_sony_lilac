@@ -73,7 +73,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 16 (Project Sakura 16.
   - ビルド時に `WITH_KSU=true` を明示しない限りカーネル組み込みを行わない構成とし、標準リリースではオミット（標準のクリーンなカーネル状態を維持）。
 7. **Project Sakura 16.3 向け UI・構成調整**:
   - Project Sakura 16.3 向けにブラーおよび顔認証（Face Unlock）設定を無効化。
-  - Sakura 固有設定メニュー（`Settings` / `SakuraSettings`）の日本語リソース（`values-ja`）を追加。
+  - Sakura 固有設定メニュー（`Settings` / `SakuraSettings`）および Sony 拡張設定（`XperiaParts`）の日本語リソース（`values-ja`）を追加。
 
 ---
 
