@@ -104,7 +104,7 @@ repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 
 ### 4. ビルドシステムおよびフレームワークへのパッチ適用
 
-`device/sony/lilac/patches/` 配下に格納されている全 26 個のパッチを適用します。
+`device/sony/lilac/patches/` 配下に格納されている全 27 個のパッチを適用します。
 
 ```bash
 # bootable/recovery
@@ -130,6 +130,9 @@ git -C packages/apps/SakuraSettings am ${PWD}/device/sony/lilac/patches/packages
 
 # packages/apps/Settings
 git -C packages/apps/Settings am ${PWD}/device/sony/lilac/patches/packages_apps_Settings/*.patch
+
+# packages/apps/SetupWizard
+git -C packages/apps/SetupWizard am ${PWD}/device/sony/lilac/patches/packages_apps_SetupWizard/*.patch
 
 # packages/modules/CellBroadcastService
 git -C packages/modules/CellBroadcastService am ${PWD}/device/sony/lilac/patches/packages_modules_CellBroadcastService/*.patch
@@ -180,6 +183,8 @@ m bacon
   - Sakura 設定画面（`SakuraSettings`）の主要 UI 文字列・配列・複数形リソースの日本語翻訳（`values-ja`）を追加。
 - **`packages_apps_Settings`**:
   - 設定アプリ内の Sakura 追加項目（バージョン表示・スリープモード・アプリ別 GPU 合成等）の日本語翻訳（`values-ja`）を追加。
+- **`packages_apps_SetupWizard`**:
+  - 高さ 640dp クラスのコンパクト画面向けにようこそ画面のロゴ・タイトルサイズおよびジェスチャー設定アニメーションの高さを最適化。
 - **`packages_modules_CellBroadcastService`**:
   - CBR 互換性のための 26Q1 UX/Map メトリクス定数を追加。
 - **`packages_modules_Connectivity`**:
