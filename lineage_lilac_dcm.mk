@@ -49,3 +49,12 @@ PRODUCT_COPY_FILES += \
 # APN configuration
 PRODUCT_COPY_FILES += \
     device/sony/lilac/apns-conf.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/apns-conf.xml
+
+# AxionOS configuration
+TARGET_DISABLE_EPPE := true
+TARGET_SHIPS_AXION_KERNEL_MODULES := false
+
+AXION_MAINTAINER := sasaki-takuro
+AXION_PROCESSOR := Qualcomm_Snapdragon_835
+AXION_CAMERA_REAR_INFO := 19
+AXION_CAMERA_FRONT_INFO := 8
