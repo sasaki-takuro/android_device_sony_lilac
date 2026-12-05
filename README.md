@@ -110,7 +110,7 @@ repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 ```
 
 ### 4. ビルドシステムおよびフレームワークへのパッチ適用
-`device/sony/lilac/patches/` 配下に格納されている 20 個の必須パッチを適用します。
+`device/sony/lilac/patches/` 配下に格納されている 21 個の必須パッチを適用します。
 ```bash
 # build/make
 git -C build/make am ${PWD}/device/sony/lilac/patches/build_make/*.patch
@@ -136,6 +136,9 @@ git -C hardware/qcom-caf/msm8998/media am ${PWD}/device/sony/lilac/patches/hardw
 # packages/apps/Settings
 git -C packages/apps/Settings am ${PWD}/device/sony/lilac/patches/packages_apps_Settings/*.patch
 
+# packages/apps/SetupWizard
+git -C packages/apps/SetupWizard am ${PWD}/device/sony/lilac/patches/packages_apps_SetupWizard/*.patch
+
 # packages/modules/Connectivity
 git -C packages/modules/Connectivity am ${PWD}/device/sony/lilac/patches/packages_modules_Connectivity/*.patch
 
@@ -155,7 +158,7 @@ m yaap
 
 ---
 
-## 適用パッチ一覧（全 20 パッチ）
+## 適用パッチ一覧（全 21 パッチ）
 - **`build_make`（1件）**: `avb_avbtool` が存在しない環境で `avbtool` へフォールバックさせる修正。
 - **`build_soong`（1件）**: Soong 定義イメージを使用しない場合に `fsgen` の内部モジュール生成をスキップする修正。
 - **`device_lineage_sepolicy`（1件）**: バッテリー充電上限制御向けの LineageOS health HAL SELinux ポリシーを追加。
@@ -172,6 +175,7 @@ m yaap
 - **`hardware_lineage_interfaces`（1件）**: バッテリー充電上限制御向けの LineageOS health AIDL HAL を導入。
 - **`hardware_qcom-caf_msm8998_media`（1件）**: `yoshino-common` の `qcom-caf` 名前空間をインポートする `soong_namespace` 定義を追加。
 - **`packages_apps_Settings`（1件）**: バッテリー充電上限制御の設定 UI（日本語翻訳含む）を追加。
+- **`packages_apps_SetupWizard`（1件）**: 高さ 640dp クラスのコンパクト画面向けにようこそ画面のロゴ・タイトルサイズおよびジェスチャー設定アニメーションの高さを最適化。
 - **`packages_modules_Connectivity`（3件）**:
   - レガシー Linux 4.4 カーネル向けに BPF の 4.14+ バージョンチェックをバイパス。
   - `dump()` 内の `sLocalNetAccessMap` に対する null チェックを修正。
