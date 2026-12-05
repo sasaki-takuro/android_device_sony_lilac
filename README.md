@@ -87,6 +87,9 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 16 (WitAqua 16.2 / Lin
    - `debug.renderengine.threaded=false`、`debug.renderengine.graphite=false`、`persist.sys.sf.disable_blurs=1`、`debug.hwui.use_gpu_pixel_buffers=false` および `SettingsProvider` でのアニメーションスケール 3 項目初期値 `0%` 固定により、`kgsl-3d0` の GPU フォールトや画面乱れを防止。
 10. **Linux 4.4 カーネル向け `epoll_pwait2` システムコールバックポート**:
    - Android 16 ユーザー空間（ART / bionic 等）が要求する `epoll_pwait2`（システムコール番号 441）を `kernel/sony/msm8998` へバックポート。
+11. **WitAquaMagic・XperiaParts の日本語（`values-ja`）ローカライズおよび Android 16 Edge-to-Edge 表示崩れ修正**:
+  - `packages/apps/WitAquaMagic` の未翻訳項目および `XperiaParts` の各種設定項目を日本語化。
+  - `XperiaParts`（`DeviceSettingsActivity`）に `WindowInsets`（`systemBars` / `displayCutout`）のパディング適用を追加し、Android 16 でのステータスバー・ナビゲーションバーとの重なり（表示崩れ）を解消。
 
 ---
 
@@ -112,7 +115,7 @@ repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 ```
 
 ### 4. ビルドシステムおよびフレームワークへのパッチ適用
-`device/sony/lilac/patches/` 配下に格納されている 15 個の必須パッチを適用します。
+`device/sony/lilac/patches/` 配下に格納されている 17 個のパッチを適用します。
 ```bash
 # build/make
 git -C build/make am ${PWD}/device/sony/lilac/patches/build_make/*.patch
@@ -128,6 +131,9 @@ git -C frameworks/opt/telephony am ${PWD}/device/sony/lilac/patches/frameworks_o
 
 # hardware/qcom-caf/msm8998/media
 git -C hardware/qcom-caf/msm8998/media am ${PWD}/device/sony/lilac/patches/hardware_qcom-caf_msm8998_media/*.patch
+
+# packages/apps/WitAquaMagic
+git -C packages/apps/WitAquaMagic am ${PWD}/device/sony/lilac/patches/packages_apps_WitAquaMagic/*.patch
 
 # packages/modules/Connectivity
 git -C packages/modules/Connectivity am ${PWD}/device/sony/lilac/patches/packages_modules_Connectivity/*.patch
@@ -153,6 +159,7 @@ m bacon
   - `debug.hwui.wait_for_gpu_completion` プロパティの読み込みをサポート（描画完了同期待ちによる競合回避）。
   - ウィンドウ、トランジション、および Animator アニメーションスケールの初期値を 0 倍（無効化）に設定。
   - `SettingsProvider` にて `def_animator_duration_scale` を含むアニメーションスケール 3 項目すべての初期値を `0%` に固定。
+  - `SettingsProvider` のマイグレーション処理にて既存プロファイルからの移行時もアニメーションスケール 3 項目の既定値を `0%` に統一。
   - SystemUI における音量ダイアログ（ボリュームオーバーレイ）のセンタリング表示対応。
   - レガシーカーネルで `memfd` シーリング失敗時に `ashmem` へフォールバックする `Bitmap` 修正。
 - **`frameworks_opt_telephony`**:
@@ -160,6 +167,8 @@ m bacon
   - レガシー HAL（HAL 1.0 / 1.4+）との互換性維持のための `RadioState` マッピング修正。
 - **`hardware_qcom-caf_msm8998_media`**:
   - `yoshino-common` の `qcom-caf` 名前空間をインポートする `soong_namespace` 定義を追加。
+- **`packages_apps_WitAquaMagic`**:
+  - `WitAquaMagic`（スプーフィング・開発者向けオプション等）の日本語翻訳リソース（`values-ja`）を追加。
 - **`packages_modules_Connectivity`**:
   - レガシー Linux 4.4 カーネル向けに BPF の 4.14+ バージョンチェックをバイパス。
   - `dump()` 内の `sLocalNetAccessMap` に対する null チェックを修正。
