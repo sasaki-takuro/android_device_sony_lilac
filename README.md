@@ -83,6 +83,9 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 16 (YAAP 16 / Vanilla 
 6. **Vanilla ビルド構成とバッテリー充電上限制限の実装**:
   - `TARGET_BUILD_VANILLA := true` により GApps および microG / F-Droid を除外した純粋な Vanilla 構成に対応。
   - `vendor.lineage.health` AIDL HAL・SELinux ポリシー・`BatteryService`・設定画面（`Settings` / 日本語翻訳含む）を統合し、任意のバッテリー充電上限％での充電停止制御に対応。
+7. **XperiaParts の日本語化および Android 16 Edge-to-Edge 表示対応**:
+  - `XperiaParts`（`yoshino-common`）に日本語リソース（`values-ja`）を追加するとともに、`DeviceSettingsActivity` へシステムバーおよびディスプレイカットアウトの `WindowInsets` 適用を追加し、Android 16 の強制 Edge-to-Edge 描画による画面上下の見切れを解消。
+
 ---
 
 ## YAAP 16 ビルド再現手順
@@ -152,27 +155,31 @@ m yaap
 
 ---
 
-## 適用パッチ一覧（概要）
-* **`build_make`**: `avb_avbtool` が存在しない環境で `avbtool` へフォールバックさせる修正。
-* **`build_soong`**: Soong 定義イメージを使用しない場合に `fsgen` の内部モジュール生成をスキップする修正。
-* **`frameworks_base`**:
-  * 新規ストレージ利用不可時に proto フラグストレージへフォールバックする `AconfigFlags` 修正。
-  * `debug.hwui.wait_for_gpu_completion` プロパティの読み込みをサポート（描画完了同期待ちによる競合回避）。
-  * ウィンドウ、トランジション、および Animator アニメーションスケールの初期値を 0 倍（無効化）に設定。
-  * SystemUI における音量ダイアログ（ボリュームオーバーレイ）のセンタリング表示対応。
-  * `SettingsProvider` におけるデフォルト Animator アニメーションスケールを 0% に設定。
-  * レガシーカーネルで `memfd` シーリング失敗時に `ashmem` へフォールバックする `Bitmap` 修正。
-* **`frameworks_opt_telephony`**:
-  * シングル SIM 端末における不要な `setPreferredDataModem` 呼び出しをスキップ。
-  * レガシー HAL（HAL 1.0 / 1.4+）との互換性維持のための `RadioState` マッピング修正。
-* **`hardware_qcom-caf_msm8998_media`**:
-  * `yoshino-common` の `qcom-caf` 名前空間をインポートする `soong_namespace` 定義を追加。
-* **`packages_modules_Connectivity`**:
-  * レガシー Linux 4.4 カーネル向けに BPF の 4.14+ バージョンチェックをバイパス。
-  * `dump()` 内の `sLocalNetAccessMap` に対する null チェックを修正。
-  * レガシー環境で存在しない `local_net` BPF マップを安全にスキップする修正。
-* **`packages_modules_Wifi`**:
-  * レガシー Wi-Fi チップセット非対応による `getCachedScanData` の `ERROR_NOT_SUPPORTED` ログ出力を抑止。
+## 適用パッチ一覧（全 20 パッチ）
+- **`build_make`（1件）**: `avb_avbtool` が存在しない環境で `avbtool` へフォールバックさせる修正。
+- **`build_soong`（1件）**: Soong 定義イメージを使用しない場合に `fsgen` の内部モジュール生成をスキップする修正。
+- **`device_lineage_sepolicy`（1件）**: バッテリー充電上限制御向けの LineageOS health HAL SELinux ポリシーを追加。
+- **`frameworks_base`（6件）**:
+  - 新規ストレージ利用不可時に proto フラグストレージへフォールバックする `AconfigFlags` 修正。
+  - `debug.hwui.wait_for_gpu_completion` プロパティの読み込みをサポート（描画完了同期待ちによる競合回避）。
+  - SystemUI における音量ダイアログ（ボリュームオーバーレイ）のセンタリング表示対応。
+  - レガシーカーネルで `memfd` シーリング失敗時に `ashmem` へフォールバックする `Bitmap` 修正。
+  - ウィンドウ、トランジション、および Animator アニメーションスケールの初期値を 0 倍（無効化）に設定。
+  - `BatteryService` へ LineageOS health 充電制御の統合を追加。
+- **`frameworks_opt_telephony`（2件）**:
+  - シングル SIM 端末における不要な `setPreferredDataModem` 呼び出しをスキップ。
+  - レガシー HAL（HAL 1.0 / 1.4+）との互換性維持のための `RadioState` マッピング修正。
+- **`hardware_lineage_interfaces`（1件）**: バッテリー充電上限制御向けの LineageOS health AIDL HAL を導入。
+- **`hardware_qcom-caf_msm8998_media`（1件）**: `yoshino-common` の `qcom-caf` 名前空間をインポートする `soong_namespace` 定義を追加。
+- **`packages_apps_Settings`（1件）**: バッテリー充電上限制御の設定 UI（日本語翻訳含む）を追加。
+- **`packages_modules_Connectivity`（3件）**:
+  - レガシー Linux 4.4 カーネル向けに BPF の 4.14+ バージョンチェックをバイパス。
+  - `dump()` 内の `sLocalNetAccessMap` に対する null チェックを修正。
+  - レガシー環境で存在しない `local_net` BPF マップを安全にスキップする修正。
+- **`packages_modules_Wifi`（1件）**: レガシー Wi-Fi チップセット非対応による `getCachedScanData` の `ERROR_NOT_SUPPORTED` ログ出力を抑止。
+- **`vendor_yaap`（2件）**:
+  - スタンドアロン Vanadium 向けに `TrichromeLibraryDualArch` を除外。
+  - `TARGET_BUILD_VANILLA` による microG なし Vanilla ビルドに対応。
 
 ---
 
@@ -182,17 +189,17 @@ m yaap
 
 Special thanks to all the upstream developers and communities whose dedicated work made this project possible:
 
-* **[LineageOS Project](https://github.com/LineageOS)**
-  * Android オープンソースカスタムROMの強固な基盤システムの提供 / Providing the solid foundation of the open-source Android platform
-* **[LineageOS-UL](https://github.com/LineageOS-UL)**
-  * レガシーデバイス向け LineageOS ツリーおよび互換基盤の維持 / Maintaining LineageOS trees and compatibility layers for legacy devices
-* **[AICP (Android Ice Cold Project)](https://github.com/AICP)**
-  * カスタマイズ性に優れた ROM 本体の提供 / Providing a highly customizable and clean ROM
-* **[sunplex07](https://github.com/sunplex07) 氏**
-  * Sony Yoshino プラットフォーム（msm8998 / Lilac）向け LineageOS 23.2（Android 16）カーネル・デバイス・ベンダーツリーの移植およびメンテナンス / Porting and maintaining LineageOS 23.2 (Android 16) kernel, device, and vendor trees for Sony Yoshino (msm8998 / Lilac)
-* **[derfelot](https://github.com/derfelot) 氏**
-  * Sony Yoshino プラットフォーム向けベンダーブロブおよびプロプライエタリ構成のメンテナンス / Maintaining vendor blobs and proprietary configurations for the Sony Yoshino platform
-* **[justinlin099 (Justin Lin)](https://github.com/justinlin099) 氏**
-  * Xperia XZ1 Compact (Lilac / SO-02K) 向けデバイスツリー・ベンダーブロブの構築および成果の公開 / Maintaining and sharing device trees and vendor blobs for Xperia XZ1 Compact (Lilac / SO-02K)
-* **Sony Open Devices プロジェクトおよび Xperia 開発コミュニティの皆様**
-  * Sony Open Devices Project and the Xperia development community
+- **[LineageOS Project](https://github.com/LineageOS)**
+  - Android オープンソースカスタムROMの強固な基盤システムの提供 / Providing the solid foundation of the open-source Android platform
+- **[LineageOS-UL](https://github.com/LineageOS-UL)**
+  - レガシーデバイス向け LineageOS ツリーおよび互換基盤の維持 / Maintaining LineageOS trees and compatibility layers for legacy devices
+- **[YAAP (Yet Another AOSP Project)](https://github.com/yaap)**
+  - 軽量かつ洗練された AOSP ベース ROM 本体の提供 / Providing a clean and refined AOSP-based ROM
+- **[sunplex07](https://github.com/sunplex07) 氏**
+  - Sony Yoshino プラットフォーム（msm8998 / Lilac）向け LineageOS 23.2（Android 16）カーネル・デバイス・ベンダーツリーの移植およびメンテナンス / Porting and maintaining LineageOS 23.2 (Android 16) kernel, device, and vendor trees for Sony Yoshino (msm8998 / Lilac)
+- **[derfelot](https://github.com/derfelot) 氏**
+  - Sony Yoshino プラットフォーム向けベンダーブロブおよびプロプライエタリ構成のメンテナンス / Maintaining vendor blobs and proprietary configurations for the Sony Yoshino platform
+- **[justinlin099 (Justin Lin)](https://github.com/justinlin099) 氏**
+  - Xperia XZ1 Compact (Lilac / SO-02K) 向けデバイスツリー・ベンダーブロブの構築および成果の公開 / Maintaining and sharing device trees and vendor blobs for Xperia XZ1 Compact (Lilac / SO-02K)
+- **Sony Open Devices プロジェクトおよび Xperia 開発コミュニティの皆様**
+  - Sony Open Devices Project and the Xperia development community
