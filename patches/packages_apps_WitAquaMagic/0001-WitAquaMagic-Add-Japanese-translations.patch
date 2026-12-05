@@ -1,0 +1,83 @@
+From ade4d3721855ea8b10d0d90ac39cbe6dc18745bc Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Sat, 5 Dec 2026 14:47:56 +0900
+Subject: [PATCH] WitAquaMagic: Add Japanese translations
+
+Change-Id: Ic3498339a54dbbb398d507bc23bd254bdfd656d4
+---
+ res/values-ja/witaqua_strings.xml | 47 +++++++++++++++++++++++++++++++
+ 1 file changed, 47 insertions(+)
+
+diff --git a/res/values-ja/witaqua_strings.xml b/res/values-ja/witaqua_strings.xml
+index ae5d821..3493e6e 100644
+--- a/res/values-ja/witaqua_strings.xml
++++ b/res/values-ja/witaqua_strings.xml
+@@ -11,13 +11,20 @@
+     <!-- Categories -->
+     <string name="about_title">ROM の詳細</string>
+     <string name="about_summary">WitAqua について</string>
++    <string name="miscellaneous_title">その他</string>
++    <string name="miscellaneous_summary">開発者向けオプション</string>
++    <string name="spoofing_title">スプーフィング</string>
++    <string name="spoofing_summary">デバイス偽装オプション</string>
+ 
+     <!-- About -->
+     <string name="about_website_title">ホームページ</string>
+     <string name="about_website_summary">WitAqua のホームページに移動します</string>
+     <string name="about_website_url">https://witaqua.org/ja</string>
++    <string name="about_x_title">X</string>
+     <string name="about_x_summary">WitAqua 公式 X を開きます</string>
++    <string name="about_discord_title">Discord</string>
+     <string name="about_discord_summary">WitAqua コミュニティ チャットを開きます</string>
++    <string name="about_github_title">GitHub</string>
+     <string name="about_github_summary">Github のソースコードを表示します</string>
+     <string name="about_contributors_title">私たちのチーム</string>
+ 
+@@ -32,4 +39,44 @@
+     <string name="custom_seekbar_default_value">デフォルト</string>
+     <string name="custom_seekbar_default_value_to_set">既定値: <xliff:g id="v">%s</xliff:g>\n長押しで設定します</string>
+     <string name="custom_seekbar_default_value_is_set">既定値</string>
++    <string name="edit_device_name_title">デバイス名を編集</string>
++    <string name="ok">OK</string>
++
++    <!-- Google Play Integrity Spoof -->
++    <string name="pi_spoof_title">Google Play Integrity 偽装</string>
++    <string name="pi_spoof_summary">Google Play Integrity 用にデバイスを別モデルとして偽装します</string>
++
++    <!-- Keybox Data -->
++    <string name="keybox_data_title">Keybox 構成証明のオーバーライド</string>
++    <string name="keybox_data_summary">カスタム keybox XML を読み込み、デバイスのキー構成証明を上書きします</string>
++    <string name="keybox_data_loaded_summary">カスタム keybox XML を読み込みました。削除するとクリアされます。</string>
++    <string name="keybox_delete_content_description">keybox データを消去</string>
++    <string name="keybox_toast_invalid_file_selected">XML ファイルではありません。有効な keybox XML を選択してください。</string>
++    <string name="keybox_toast_missing_data">無効な keybox XML です: 必須フィールドが不足しています</string>
++    <string name="keybox_toast_file_loaded">keybox を読み込みました</string>
++    <string name="keybox_toast_file_cleared">keybox を消去しました</string>
++
++    <!-- Block attestation even with Keybox Data -->
++    <string name="pi_gmscertchain_title">Strong Integrity の強制を無効化</string>
++    <string name="pi_gmscertchain_summary">有効にすると、有効なカスタム keybox による Strong Integrity を強制せず、Google Pay などのアプリ修正に Google Play Integrity 偽装を使用します</string>
++
++    <!-- Unlimited google photos storage -->
++    <string name="use_photos_spoof_title">Google フォトの無制限ストレージ</string>
++    <string name="use_photos_spoof_summary">Google フォトアプリのみデバイスを Pixel XL として偽装し、バックアップ用の無制限ストレージを有効にします</string>
++
++    <!-- Unlock FPS for specific games -->
++    <string name="use_games_spoof_title">ゲームの高 FPS ロック解除</string>
++    <string name="use_games_spoof_summary">特定のゲームで高い FPS を有効にするため、デバイスを別モデルとして偽装します</string>
++
++    <!-- Netflix Spooft -->
++    <string name="netflix_spoof_title">Netflix 偽装</string>
++    <string name="netflix_spoof_summary">Netflix アプリ用にデバイスを別モデルとして偽装します</string>
++
++    <!-- Vbmeta hash attestation -->
++    <string name="vbmeta_attestation_title">VBMeta 検出の自動修正</string>
++    <string name="vbmeta_attestation_summary">起動時にキー構成証明を実行して検証済みブートハッシュを生成します（システムの再起動が必要です）</string>
++
++    <!-- Ignore window secure -->
++    <string name="ignore_window_secure_title">ウィンドウのセキュアフラグを無視</string>
++    <string name="ignore_window_secure_summary">すべてのアプリでスクリーンショットおよび画面録画の制限を解除します。通常、制限されたアプリは録画時に黒く表示されます。便利な反面、プライバシー漏洩につながる可能性があります。変更を有効にするには対象アプリの再起動が必要な場合があります。</string>
+ </resources>
+-- 
+2.56.1
+
