@@ -103,7 +103,7 @@ repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 
 ### 4. ビルドシステムおよびフレームワークへのパッチ適用
 
-`device/sony/lilac/patches/` 配下に格納されている全 23 個のパッチを適用します。
+`device/sony/lilac/patches/` 配下に格納されている全 24 個のパッチを適用します。
 
 ```bash
 # build/make
@@ -186,6 +186,7 @@ m bacon
   - レガシー Linux 4.4 カーネル向けに BPF の 4.14+ バージョンチェックをバイパス。
   - `dump()` 内の `sLocalNetAccessMap` に対する null チェックを修正。
   - レガシー環境で存在しない `local_net` BPF マップを安全にスキップする修正。
+  - バックポート済み環境向けに `NetBpfLoad` での `BPF_MAP_TYPE_LPM_TRIE` の 4.14+ 制限を解除。
 - **`packages_modules_Wifi`**:
   - レガシー Wi-Fi チップセット非対応による `getCachedScanData` の `ERROR_NOT_SUPPORTED` ログ出力を抑止。
 - **`prebuilts_build-tools`**:
