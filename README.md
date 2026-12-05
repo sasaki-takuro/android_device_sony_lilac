@@ -101,7 +101,7 @@ repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 ```
 
 ### 4. ビルドシステムおよびフレームワークへのパッチ適用
-`device/sony/lilac/patches/` 配下に格納されている 15 個の必須パッチを適用します。
+`device/sony/lilac/patches/` 配下に格納されている 16 個の必須パッチを適用します。
 ```bash
 # build/make
 git -C build/make am ${PWD}/device/sony/lilac/patches/build_make/*.patch
@@ -117,6 +117,9 @@ git -C frameworks/opt/telephony am ${PWD}/device/sony/lilac/patches/frameworks_o
 
 # hardware/qcom-caf/msm8998/media
 git -C hardware/qcom-caf/msm8998/media am ${PWD}/device/sony/lilac/patches/hardware_qcom-caf_msm8998_media/*.patch
+
+# packages/apps/SetupWizard
+git -C packages/apps/SetupWizard am ${PWD}/device/sony/lilac/patches/packages_apps_SetupWizard/*.patch
 
 # packages/modules/Connectivity
 git -C packages/modules/Connectivity am ${PWD}/device/sony/lilac/patches/packages_modules_Connectivity/*.patch
@@ -149,6 +152,8 @@ m bacon
   * レガシー HAL（HAL 1.0 / 1.4+）との互換性維持のための `RadioState` マッピング修正。
 * **`hardware_qcom-caf_msm8998_media`**:
   * `yoshino-common` の `qcom-caf` 名前空間をインポートする `soong_namespace` 定義を追加。
+* **`packages_apps_SetupWizard`**:
+  * 高さ 640dp クラスのコンパクト画面向けにようこそ画面のロゴ・タイトルサイズおよびジェスチャー設定アニメーションの高さを最適化。
 * **`packages_modules_Connectivity`**:
   * レガシー Linux 4.4 カーネル向けに BPF の 4.14+ バージョンチェックをバイパス。
   * `dump()` 内の `sLocalNetAccessMap` に対する null チェックを修正。
