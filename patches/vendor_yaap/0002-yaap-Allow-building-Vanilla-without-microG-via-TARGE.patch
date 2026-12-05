@@ -1,0 +1,26 @@
+From 252a2dacc61ee482b32fa1ab0614c080e74beab2 Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Sat, 5 Dec 2026 12:56:34 +0900
+Subject: [PATCH 2/2] yaap: Allow building Vanilla without microG via
+ TARGET_BUILD_VANILLA
+
+---
+ config/common.mk | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/config/common.mk b/config/common.mk
+index d185b37..7349eba 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -192,7 +192,7 @@ PRODUCT_VENDOR_PROPERTIES += \
+ # Gapps and Microg
+ ifeq ($(TARGET_BUILD_GAPPS),true)
+     $(call inherit-product-if-exists, vendor/google/gms/config.mk)
+-else
++else ifneq ($(TARGET_BUILD_VANILLA),true)
+     $(call inherit-product, vendor/microg/microg.mk)
+ endif
+ $(call inherit-product-if-exists, vendor/google/pixel/config.mk)
+-- 
+2.56.1
+

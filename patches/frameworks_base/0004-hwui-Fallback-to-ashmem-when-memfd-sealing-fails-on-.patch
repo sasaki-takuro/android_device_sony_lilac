@@ -1,8 +1,8 @@
-From cef9ffa8715e61aef1b916f08b0544773218bfdd Mon Sep 17 00:00:00 2001
+From 7a7e4583d56fb8e617f85bab21c2e98c96e9e3f4 Mon Sep 17 00:00:00 2001
 From: Takuro <ssk.ktai@gmail.com>
 Date: Wed, 25 Nov 2026 11:30:52 +0900
-Subject: [PATCH] hwui: Fallback to ashmem when memfd sealing fails on legacy
- kernels
+Subject: [PATCH 4/6] hwui: Fallback to ashmem when memfd sealing fails on
+ legacy kernels
 
 Change-Id: Ia386506fbe891e000235cf7ec394a7ce91bd0933
 ---
@@ -10,7 +10,7 @@ Change-Id: Ia386506fbe891e000235cf7ec394a7ce91bd0933
  1 file changed, 12 insertions(+), 22 deletions(-)
 
 diff --git a/libs/hwui/jni/Bitmap.cpp b/libs/hwui/jni/Bitmap.cpp
-index 4ca72f00e8eb..da37cf954b50 100644
+index 1d4576156d51..0f69319a6f00 100644
 --- a/libs/hwui/jni/Bitmap.cpp
 +++ b/libs/hwui/jni/Bitmap.cpp
 @@ -784,31 +784,21 @@ static binder_status_t writeBlob(AParcel* parcel, uint64_t bitmapId, const SkBit
