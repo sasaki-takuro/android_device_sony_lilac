@@ -1,10 +1,10 @@
-# [Unofficial] Sony Xperia XZ1 Compact (SO-02K) を Android 16 化するビルド設定・手順書（LineageOS 23.2 ベース / 国内VoLTE対応）
+# [Unofficial] Sony Xperia XZ1 Compact (SO-02K) を Android 16 化するビルド設定・手順書（YAAP 16 / 国内VoLTE・充電制限対応）
 
 ## これは何？
-NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 16 (LineageOS 23.2 / 非公式・Unofficial)** を導入し、日本国内の **VoLTE 通話やデータ通信を正常に利用可能とするための非公式デバイスツリー・ビルド手順書** です。
+NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 16 (YAAP 16 / Vanilla / 非公式・Unofficial)** を導入し、日本国内の **VoLTE 通話やデータ通信を正常に利用可能とするための非公式デバイスツリー・ビルド手順書** です。
 
 * **対象端末**: Xperia XZ1 Compact（NTTドコモ SO-02K）
-* **ベースOS**: LineageOS 23.2（Android 16）
+* **ベースOS**: YAAP 16（Android 16 / LineageOS 23.2 デバイスツリーベース / Vanilla 構成）
 * **主な特徴**: ドコモ回線・au回線での国内 VoLTE 通話およびデータ通信の動作を維持、SO-02K 固有プロパティ群（`ro.semc.*` 等）の完全復元
 
 ---
@@ -77,22 +77,25 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 16 (LineageOS 23.2 / �
 5. **KernelSU（KernelSU Next）のデフォルト非搭載**:
    * ビルド時に `WITH_KSU=true` を明示しない限りカーネル組み込みを行わない構成とし、標準リリースではオミット（標準のクリーンなカーネル状態を維持）。
 
+6. **Vanilla ビルド構成とバッテリー充電上限制限の実装**:
+  - `TARGET_BUILD_VANILLA := true` により GApps および microG / F-Droid を除外した純粋な Vanilla 構成に対応。
+  - `vendor.lineage.health` AIDL HAL・SELinux ポリシー・`BatteryService`・設定画面（`Settings` / 日本語翻訳含む）を統合し、任意のバッテリー充電上限％での充電停止制御に対応。
 ---
 
-## LineageOS 23.2 ビルド再現手順
+## YAAP 16 ビルド再現手順
 
 ### 1. ワークスペースの初期化
 ```bash
-mkdir -p ~/lineage-23.2
-cd ~/lineage-23.2
-repo init -u https://github.com/LineageOS/android.git -b lineage-23.2 --git-lfs
+mkdir -p ~/yaap-16
+cd ~/yaap-16
+repo init -u https://github.com/yaap/manifest.git -b sixteen --git-lfs
 ```
 
 ### 2. ローカルマニフェストの配置
 本リポジトリに含まれる再現用マニフェストを取得して配置します。
 ```bash
 mkdir -p .repo/local_manifests
-curl -sL https://raw.githubusercontent.com/sasaki-takuro/android_device_sony_lilac/lineage-23.2-dcm/lilac_manifest.xml -o .repo/local_manifests/lilac.xml
+curl -sL https://raw.githubusercontent.com/sasaki-takuro/android_device_sony_lilac/yaap-16-dcm/lilac_manifest.xml -o .repo/local_manifests/lilac.xml
 ```
 
 ### 3. ソースコードの同期
@@ -101,7 +104,7 @@ repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 ```
 
 ### 4. ビルドシステムおよびフレームワークへのパッチ適用
-`device/sony/lilac/patches/` 配下に格納されている 15 個の必須パッチを適用します。
+`device/sony/lilac/patches/` 配下に格納されている 20 個の必須パッチを適用します。
 ```bash
 # build/make
 git -C build/make am ${PWD}/device/sony/lilac/patches/build_make/*.patch
@@ -109,27 +112,39 @@ git -C build/make am ${PWD}/device/sony/lilac/patches/build_make/*.patch
 # build/soong
 git -C build/soong am ${PWD}/device/sony/lilac/patches/build_soong/*.patch
 
+# device/lineage/sepolicy
+git -C device/lineage/sepolicy am ${PWD}/device/sony/lilac/patches/device_lineage_sepolicy/*.patch
+
 # frameworks/base
 git -C frameworks/base am ${PWD}/device/sony/lilac/patches/frameworks_base/*.patch
 
 # frameworks/opt/telephony
 git -C frameworks/opt/telephony am ${PWD}/device/sony/lilac/patches/frameworks_opt_telephony/*.patch
 
+# hardware/lineage/interfaces
+git -C hardware/lineage/interfaces am ${PWD}/device/sony/lilac/patches/hardware_lineage_interfaces/*.patch
+
 # hardware/qcom-caf/msm8998/media
 git -C hardware/qcom-caf/msm8998/media am ${PWD}/device/sony/lilac/patches/hardware_qcom-caf_msm8998_media/*.patch
+
+# packages/apps/Settings
+git -C packages/apps/Settings am ${PWD}/device/sony/lilac/patches/packages_apps_Settings/*.patch
 
 # packages/modules/Connectivity
 git -C packages/modules/Connectivity am ${PWD}/device/sony/lilac/patches/packages_modules_Connectivity/*.patch
 
 # packages/modules/Wifi
 git -C packages/modules/Wifi am ${PWD}/device/sony/lilac/patches/packages_modules_Wifi/*.patch
+
+# vendor/yaap
+git -C vendor/yaap am ${PWD}/device/sony/lilac/patches/vendor_yaap/*.patch
 ```
 
 ### 5. ビルド実行
 ```bash
 source build/envsetup.sh
-lunch lineage_lilac_dcm-bp4a-userdebug
-m bacon
+lunch yaap_lilac_dcm-userdebug
+m yaap
 ```
 
 ---

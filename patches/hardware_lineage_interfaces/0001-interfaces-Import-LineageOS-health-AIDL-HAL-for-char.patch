@@ -1,0 +1,1640 @@
+From ca1957bb8f456beeb8066ffb3540d529dbd2fbb0 Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Sat, 5 Dec 2026 12:56:34 +0900
+Subject: [PATCH] interfaces: Import LineageOS health AIDL HAL for charging
+ control
+
+---
+ health/aidl/Android.bp                        |  35 ++
+ .../aidl_api/vendor.lineage.health/1/.hash    |   1 +
+ .../health/ChargingControlSupportedMode.aidl  |  30 ++
+ .../lineage/health/IChargingControl.aidl      |  31 ++
+ .../aidl_api/vendor.lineage.health/2/.hash    |   1 +
+ .../health/ChargingControlSupportedMode.aidl  |  31 ++
+ .../lineage/health/ChargingLimitInfo.aidl     |  29 ++
+ .../vendor/lineage/health/FastChargeMode.aidl |  30 ++
+ .../lineage/health/IChargingControl.aidl      |  34 ++
+ .../2/vendor/lineage/health/IFastCharge.aidl  |  30 ++
+ .../health/ChargingControlSupportedMode.aidl  |  31 ++
+ .../lineage/health/ChargingLimitInfo.aidl     |  29 ++
+ .../vendor/lineage/health/FastChargeMode.aidl |  30 ++
+ .../lineage/health/IChargingControl.aidl      |  34 ++
+ .../vendor/lineage/health/IFastCharge.aidl    |  30 ++
+ health/aidl/default/Android.bp                | 119 +++++++
+ health/aidl/default/ChargingControl.cpp       | 313 ++++++++++++++++++
+ health/aidl/default/ChargingControl.h         |  55 +++
+ health/aidl/default/FastCharge.cpp            |  83 +++++
+ health/aidl/default/FastCharge.h              |  76 +++++
+ ...oid.hardware.health-service.batteryless.rc |   6 +
+ ...id.hardware.health-service.batteryless.xml |  13 +
+ ...are.health-service.batteryless_recovery.rc |   7 +
+ health/aidl/default/service-batteryless.cpp   |  53 +++
+ health/aidl/default/service.cpp               |  32 ++
+ .../vendor.lineage.health-service.default.rc  |   4 +
+ .../vendor.lineage.health-service.default.xml |   8 +
+ .../health/ChargingControlSupportedMode.aidl  |  30 ++
+ .../lineage/health/ChargingLimitInfo.aidl     |  13 +
+ .../vendor/lineage/health/FastChargeMode.aidl |  25 ++
+ .../lineage/health/IChargingControl.aidl      |  87 +++++
+ .../vendor/lineage/health/IFastCharge.aidl    |  42 +++
+ 32 files changed, 1372 insertions(+)
+ create mode 100644 health/aidl/Android.bp
+ create mode 100644 health/aidl/aidl_api/vendor.lineage.health/1/.hash
+ create mode 100644 health/aidl/aidl_api/vendor.lineage.health/1/vendor/lineage/health/ChargingControlSupportedMode.aidl
+ create mode 100644 health/aidl/aidl_api/vendor.lineage.health/1/vendor/lineage/health/IChargingControl.aidl
+ create mode 100644 health/aidl/aidl_api/vendor.lineage.health/2/.hash
+ create mode 100644 health/aidl/aidl_api/vendor.lineage.health/2/vendor/lineage/health/ChargingControlSupportedMode.aidl
+ create mode 100644 health/aidl/aidl_api/vendor.lineage.health/2/vendor/lineage/health/ChargingLimitInfo.aidl
+ create mode 100644 health/aidl/aidl_api/vendor.lineage.health/2/vendor/lineage/health/FastChargeMode.aidl
+ create mode 100644 health/aidl/aidl_api/vendor.lineage.health/2/vendor/lineage/health/IChargingControl.aidl
+ create mode 100644 health/aidl/aidl_api/vendor.lineage.health/2/vendor/lineage/health/IFastCharge.aidl
+ create mode 100644 health/aidl/aidl_api/vendor.lineage.health/current/vendor/lineage/health/ChargingControlSupportedMode.aidl
+ create mode 100644 health/aidl/aidl_api/vendor.lineage.health/current/vendor/lineage/health/ChargingLimitInfo.aidl
+ create mode 100644 health/aidl/aidl_api/vendor.lineage.health/current/vendor/lineage/health/FastChargeMode.aidl
+ create mode 100644 health/aidl/aidl_api/vendor.lineage.health/current/vendor/lineage/health/IChargingControl.aidl
+ create mode 100644 health/aidl/aidl_api/vendor.lineage.health/current/vendor/lineage/health/IFastCharge.aidl
+ create mode 100644 health/aidl/default/Android.bp
+ create mode 100644 health/aidl/default/ChargingControl.cpp
+ create mode 100644 health/aidl/default/ChargingControl.h
+ create mode 100644 health/aidl/default/FastCharge.cpp
+ create mode 100644 health/aidl/default/FastCharge.h
+ create mode 100644 health/aidl/default/android.hardware.health-service.batteryless.rc
+ create mode 100644 health/aidl/default/android.hardware.health-service.batteryless.xml
+ create mode 100644 health/aidl/default/android.hardware.health-service.batteryless_recovery.rc
+ create mode 100644 health/aidl/default/service-batteryless.cpp
+ create mode 100644 health/aidl/default/service.cpp
+ create mode 100644 health/aidl/default/vendor.lineage.health-service.default.rc
+ create mode 100644 health/aidl/default/vendor.lineage.health-service.default.xml
+ create mode 100644 health/aidl/vendor/lineage/health/ChargingControlSupportedMode.aidl
+ create mode 100644 health/aidl/vendor/lineage/health/ChargingLimitInfo.aidl
+ create mode 100644 health/aidl/vendor/lineage/health/FastChargeMode.aidl
+ create mode 100644 health/aidl/vendor/lineage/health/IChargingControl.aidl
+ create mode 100644 health/aidl/vendor/lineage/health/IFastCharge.aidl
+
+diff --git a/health/aidl/Android.bp b/health/aidl/Android.bp
+new file mode 100644
+index 0000000..ac4af0f
+--- /dev/null
++++ b/health/aidl/Android.bp
+@@ -0,0 +1,35 @@
++/*
++ * Copyright (C) 2022-2025 The LineageOS Project
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++aidl_interface {
++    name: "vendor.lineage.health",
++    vendor_available: true,
++    srcs: ["vendor/lineage/health/*.aidl"],
++    stability: "vintf",
++    owner: "lineage",
++
++    backend: {
++        cpp: {
++            enabled: false,
++        },
++        java: {
++            sdk_version: "module_current",
++        },
++    },
++    frozen: true,
++    versions_with_info: [
++        {
++            version: "1",
++            imports: [],
++        },
++        {
++            version: "2",
++            imports: [],
++        },
++
++    ],
++
++}
+diff --git a/health/aidl/aidl_api/vendor.lineage.health/1/.hash b/health/aidl/aidl_api/vendor.lineage.health/1/.hash
+new file mode 100644
+index 0000000..79798d8
+--- /dev/null
++++ b/health/aidl/aidl_api/vendor.lineage.health/1/.hash
+@@ -0,0 +1 @@
++33fe8d162b07b2c4b66feccb70a5e45628e9e241
+diff --git a/health/aidl/aidl_api/vendor.lineage.health/1/vendor/lineage/health/ChargingControlSupportedMode.aidl b/health/aidl/aidl_api/vendor.lineage.health/1/vendor/lineage/health/ChargingControlSupportedMode.aidl
+new file mode 100644
+index 0000000..b19e2cd
+--- /dev/null
++++ b/health/aidl/aidl_api/vendor.lineage.health/1/vendor/lineage/health/ChargingControlSupportedMode.aidl
+@@ -0,0 +1,30 @@
++/*
++ * Copyright (C) 2022-2023 The LineageOS Project
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++///////////////////////////////////////////////////////////////////////////////
++// THIS FILE IS IMMUTABLE. DO NOT EDIT IN ANY CASE.                          //
++///////////////////////////////////////////////////////////////////////////////
++
++// This file is a snapshot of an AIDL file. Do not edit it manually. There are
++// two cases:
++// 1). this is a frozen version file - do not edit this in any case.
++// 2). this is a 'current' file. If you make a backwards compatible change to
++//     the interface (from the latest frozen version), the build system will
++//     prompt you to update this file with `m <name>-update-api`.
++//
++// You must not make a backward incompatible change to any AIDL file built
++// with the aidl_interface module type with versions property set. The module
++// type is used to build AIDL files in a way that they can be used across
++// independently updatable components of the system. If a device is shipped
++// with such a backward incompatible change, it has a high risk of breaking
++// later when a module using the interface is updated, e.g., Mainline modules.
++
++package vendor.lineage.health;
++@Backing(type="int") @VintfStability
++enum ChargingControlSupportedMode {
++  TOGGLE = 1,
++  BYPASS = 2,
++  DEADLINE = 4,
++}
+diff --git a/health/aidl/aidl_api/vendor.lineage.health/1/vendor/lineage/health/IChargingControl.aidl b/health/aidl/aidl_api/vendor.lineage.health/1/vendor/lineage/health/IChargingControl.aidl
+new file mode 100644
+index 0000000..4ea51ab
+--- /dev/null
++++ b/health/aidl/aidl_api/vendor.lineage.health/1/vendor/lineage/health/IChargingControl.aidl
+@@ -0,0 +1,31 @@
++/*
++ * Copyright (C) 2022-2023 The LineageOS Project
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++///////////////////////////////////////////////////////////////////////////////
++// THIS FILE IS IMMUTABLE. DO NOT EDIT IN ANY CASE.                          //
++///////////////////////////////////////////////////////////////////////////////
++
++// This file is a snapshot of an AIDL file. Do not edit it manually. There are
++// two cases:
++// 1). this is a frozen version file - do not edit this in any case.
++// 2). this is a 'current' file. If you make a backwards compatible change to
++//     the interface (from the latest frozen version), the build system will
++//     prompt you to update this file with `m <name>-update-api`.
++//
++// You must not make a backward incompatible change to any AIDL file built
++// with the aidl_interface module type with versions property set. The module
++// type is used to build AIDL files in a way that they can be used across
++// independently updatable components of the system. If a device is shipped
++// with such a backward incompatible change, it has a high risk of breaking
++// later when a module using the interface is updated, e.g., Mainline modules.
++
++package vendor.lineage.health;
++@VintfStability
++interface IChargingControl {
++  boolean getChargingEnabled();
++  void setChargingEnabled(in boolean enabled);
++  void setChargingDeadline(in long deadline);
++  int getSupportedMode();
++}
+diff --git a/health/aidl/aidl_api/vendor.lineage.health/2/.hash b/health/aidl/aidl_api/vendor.lineage.health/2/.hash
+new file mode 100644
+index 0000000..0285399
+--- /dev/null
++++ b/health/aidl/aidl_api/vendor.lineage.health/2/.hash
+@@ -0,0 +1 @@
++745393651c0a97dde18e89afa9d77409b4896bc2
+diff --git a/health/aidl/aidl_api/vendor.lineage.health/2/vendor/lineage/health/ChargingControlSupportedMode.aidl b/health/aidl/aidl_api/vendor.lineage.health/2/vendor/lineage/health/ChargingControlSupportedMode.aidl
+new file mode 100644
+index 0000000..3d7dfe2
+--- /dev/null
++++ b/health/aidl/aidl_api/vendor.lineage.health/2/vendor/lineage/health/ChargingControlSupportedMode.aidl
+@@ -0,0 +1,31 @@
++/*
++ * Copyright (C) 2022-2025 The LineageOS Project
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++///////////////////////////////////////////////////////////////////////////////
++// THIS FILE IS IMMUTABLE. DO NOT EDIT IN ANY CASE.                          //
++///////////////////////////////////////////////////////////////////////////////
++
++// This file is a snapshot of an AIDL file. Do not edit it manually. There are
++// two cases:
++// 1). this is a frozen version file - do not edit this in any case.
++// 2). this is a 'current' file. If you make a backwards compatible change to
++//     the interface (from the latest frozen version), the build system will
++//     prompt you to update this file with `m <name>-update-api`.
++//
++// You must not make a backward incompatible change to any AIDL file built
++// with the aidl_interface module type with versions property set. The module
++// type is used to build AIDL files in a way that they can be used across
++// independently updatable components of the system. If a device is shipped
++// with such a backward incompatible change, it has a high risk of breaking
++// later when a module using the interface is updated, e.g., Mainline modules.
++
++package vendor.lineage.health;
++@Backing(type="int") @VintfStability
++enum ChargingControlSupportedMode {
++  TOGGLE = (1 << 0) /* 1 */,
++  BYPASS = (1 << 1) /* 2 */,
++  DEADLINE = (1 << 2) /* 4 */,
++  LIMIT = (1 << 3) /* 8 */,
++}
+diff --git a/health/aidl/aidl_api/vendor.lineage.health/2/vendor/lineage/health/ChargingLimitInfo.aidl b/health/aidl/aidl_api/vendor.lineage.health/2/vendor/lineage/health/ChargingLimitInfo.aidl
+new file mode 100644
+index 0000000..63d9568
+--- /dev/null
++++ b/health/aidl/aidl_api/vendor.lineage.health/2/vendor/lineage/health/ChargingLimitInfo.aidl
+@@ -0,0 +1,29 @@
++/*
++ * Copyright (C) 2023-2025 The LineageOS Project
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++///////////////////////////////////////////////////////////////////////////////
++// THIS FILE IS IMMUTABLE. DO NOT EDIT IN ANY CASE.                          //
++///////////////////////////////////////////////////////////////////////////////
++
++// This file is a snapshot of an AIDL file. Do not edit it manually. There are
++// two cases:
++// 1). this is a frozen version file - do not edit this in any case.
++// 2). this is a 'current' file. If you make a backwards compatible change to
++//     the interface (from the latest frozen version), the build system will
++//     prompt you to update this file with `m <name>-update-api`.
++//
++// You must not make a backward incompatible change to any AIDL file built
++// with the aidl_interface module type with versions property set. The module
++// type is used to build AIDL files in a way that they can be used across
++// independently updatable components of the system. If a device is shipped
++// with such a backward incompatible change, it has a high risk of breaking
++// later when a module using the interface is updated, e.g., Mainline modules.
++
++package vendor.lineage.health;
++@JavaDerive(toString=true) @VintfStability
++parcelable ChargingLimitInfo {
++  int max;
++  int min;
++}
+diff --git a/health/aidl/aidl_api/vendor.lineage.health/2/vendor/lineage/health/FastChargeMode.aidl b/health/aidl/aidl_api/vendor.lineage.health/2/vendor/lineage/health/FastChargeMode.aidl
+new file mode 100644
+index 0000000..89fdbd5
+--- /dev/null
++++ b/health/aidl/aidl_api/vendor.lineage.health/2/vendor/lineage/health/FastChargeMode.aidl
+@@ -0,0 +1,30 @@
++/*
++ * Copyright (C) 2023-2025 The LineageOS Project
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++///////////////////////////////////////////////////////////////////////////////
++// THIS FILE IS IMMUTABLE. DO NOT EDIT IN ANY CASE.                          //
++///////////////////////////////////////////////////////////////////////////////
++
++// This file is a snapshot of an AIDL file. Do not edit it manually. There are
++// two cases:
++// 1). this is a frozen version file - do not edit this in any case.
++// 2). this is a 'current' file. If you make a backwards compatible change to
++//     the interface (from the latest frozen version), the build system will
++//     prompt you to update this file with `m <name>-update-api`.
++//
++// You must not make a backward incompatible change to any AIDL file built
++// with the aidl_interface module type with versions property set. The module
++// type is used to build AIDL files in a way that they can be used across
++// independently updatable components of the system. If a device is shipped
++// with such a backward incompatible change, it has a high risk of breaking
++// later when a module using the interface is updated, e.g., Mainline modules.
++
++package vendor.lineage.health;
++@Backing(type="int") @VintfStability
++enum FastChargeMode {
++  NONE = (1 << 0) /* 1 */,
++  FAST_CHARGE = (1 << 1) /* 2 */,
++  SUPER_FAST_CHARGE = (1 << 2) /* 4 */,
++}
+diff --git a/health/aidl/aidl_api/vendor.lineage.health/2/vendor/lineage/health/IChargingControl.aidl b/health/aidl/aidl_api/vendor.lineage.health/2/vendor/lineage/health/IChargingControl.aidl
+new file mode 100644
+index 0000000..3c124a3
+--- /dev/null
++++ b/health/aidl/aidl_api/vendor.lineage.health/2/vendor/lineage/health/IChargingControl.aidl
+@@ -0,0 +1,34 @@
++/*
++ * Copyright (C) 2022-2023 The LineageOS Project
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++///////////////////////////////////////////////////////////////////////////////
++// THIS FILE IS IMMUTABLE. DO NOT EDIT IN ANY CASE.                          //
++///////////////////////////////////////////////////////////////////////////////
++
++// This file is a snapshot of an AIDL file. Do not edit it manually. There are
++// two cases:
++// 1). this is a frozen version file - do not edit this in any case.
++// 2). this is a 'current' file. If you make a backwards compatible change to
++//     the interface (from the latest frozen version), the build system will
++//     prompt you to update this file with `m <name>-update-api`.
++//
++// You must not make a backward incompatible change to any AIDL file built
++// with the aidl_interface module type with versions property set. The module
++// type is used to build AIDL files in a way that they can be used across
++// independently updatable components of the system. If a device is shipped
++// with such a backward incompatible change, it has a high risk of breaking
++// later when a module using the interface is updated, e.g., Mainline modules.
++
++package vendor.lineage.health;
++@VintfStability
++interface IChargingControl {
++  boolean getChargingEnabled();
++  void setChargingEnabled(in boolean enabled);
++  void setChargingDeadline(in long deadline);
++  int getSupportedMode();
++  long getChargingDeadline();
++  vendor.lineage.health.ChargingLimitInfo getChargingLimit();
++  void setChargingLimit(in vendor.lineage.health.ChargingLimitInfo limit);
++}
+diff --git a/health/aidl/aidl_api/vendor.lineage.health/2/vendor/lineage/health/IFastCharge.aidl b/health/aidl/aidl_api/vendor.lineage.health/2/vendor/lineage/health/IFastCharge.aidl
+new file mode 100644
+index 0000000..72d7977
+--- /dev/null
++++ b/health/aidl/aidl_api/vendor.lineage.health/2/vendor/lineage/health/IFastCharge.aidl
+@@ -0,0 +1,30 @@
++/*
++ * Copyright (C) 2023-2025 The LineageOS Project
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++///////////////////////////////////////////////////////////////////////////////
++// THIS FILE IS IMMUTABLE. DO NOT EDIT IN ANY CASE.                          //
++///////////////////////////////////////////////////////////////////////////////
++
++// This file is a snapshot of an AIDL file. Do not edit it manually. There are
++// two cases:
++// 1). this is a frozen version file - do not edit this in any case.
++// 2). this is a 'current' file. If you make a backwards compatible change to
++//     the interface (from the latest frozen version), the build system will
++//     prompt you to update this file with `m <name>-update-api`.
++//
++// You must not make a backward incompatible change to any AIDL file built
++// with the aidl_interface module type with versions property set. The module
++// type is used to build AIDL files in a way that they can be used across
++// independently updatable components of the system. If a device is shipped
++// with such a backward incompatible change, it has a high risk of breaking
++// later when a module using the interface is updated, e.g., Mainline modules.
++
++package vendor.lineage.health;
++@VintfStability
++interface IFastCharge {
++  long getSupportedFastChargeModes();
++  vendor.lineage.health.FastChargeMode getFastChargeMode();
++  vendor.lineage.health.FastChargeMode setFastChargeMode(vendor.lineage.health.FastChargeMode mode);
++}
+diff --git a/health/aidl/aidl_api/vendor.lineage.health/current/vendor/lineage/health/ChargingControlSupportedMode.aidl b/health/aidl/aidl_api/vendor.lineage.health/current/vendor/lineage/health/ChargingControlSupportedMode.aidl
+new file mode 100644
+index 0000000..3d7dfe2
+--- /dev/null
++++ b/health/aidl/aidl_api/vendor.lineage.health/current/vendor/lineage/health/ChargingControlSupportedMode.aidl
+@@ -0,0 +1,31 @@
++/*
++ * Copyright (C) 2022-2025 The LineageOS Project
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++///////////////////////////////////////////////////////////////////////////////
++// THIS FILE IS IMMUTABLE. DO NOT EDIT IN ANY CASE.                          //
++///////////////////////////////////////////////////////////////////////////////
++
++// This file is a snapshot of an AIDL file. Do not edit it manually. There are
++// two cases:
++// 1). this is a frozen version file - do not edit this in any case.
++// 2). this is a 'current' file. If you make a backwards compatible change to
++//     the interface (from the latest frozen version), the build system will
++//     prompt you to update this file with `m <name>-update-api`.
++//
++// You must not make a backward incompatible change to any AIDL file built
++// with the aidl_interface module type with versions property set. The module
++// type is used to build AIDL files in a way that they can be used across
++// independently updatable components of the system. If a device is shipped
++// with such a backward incompatible change, it has a high risk of breaking
++// later when a module using the interface is updated, e.g., Mainline modules.
++
++package vendor.lineage.health;
++@Backing(type="int") @VintfStability
++enum ChargingControlSupportedMode {
++  TOGGLE = (1 << 0) /* 1 */,
++  BYPASS = (1 << 1) /* 2 */,
++  DEADLINE = (1 << 2) /* 4 */,
++  LIMIT = (1 << 3) /* 8 */,
++}
+diff --git a/health/aidl/aidl_api/vendor.lineage.health/current/vendor/lineage/health/ChargingLimitInfo.aidl b/health/aidl/aidl_api/vendor.lineage.health/current/vendor/lineage/health/ChargingLimitInfo.aidl
+new file mode 100644
+index 0000000..63d9568
+--- /dev/null
++++ b/health/aidl/aidl_api/vendor.lineage.health/current/vendor/lineage/health/ChargingLimitInfo.aidl
+@@ -0,0 +1,29 @@
++/*
++ * Copyright (C) 2023-2025 The LineageOS Project
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++///////////////////////////////////////////////////////////////////////////////
++// THIS FILE IS IMMUTABLE. DO NOT EDIT IN ANY CASE.                          //
++///////////////////////////////////////////////////////////////////////////////
++
++// This file is a snapshot of an AIDL file. Do not edit it manually. There are
++// two cases:
++// 1). this is a frozen version file - do not edit this in any case.
++// 2). this is a 'current' file. If you make a backwards compatible change to
++//     the interface (from the latest frozen version), the build system will
++//     prompt you to update this file with `m <name>-update-api`.
++//
++// You must not make a backward incompatible change to any AIDL file built
++// with the aidl_interface module type with versions property set. The module
++// type is used to build AIDL files in a way that they can be used across
++// independently updatable components of the system. If a device is shipped
++// with such a backward incompatible change, it has a high risk of breaking
++// later when a module using the interface is updated, e.g., Mainline modules.
++
++package vendor.lineage.health;
++@JavaDerive(toString=true) @VintfStability
++parcelable ChargingLimitInfo {
++  int max;
++  int min;
++}
+diff --git a/health/aidl/aidl_api/vendor.lineage.health/current/vendor/lineage/health/FastChargeMode.aidl b/health/aidl/aidl_api/vendor.lineage.health/current/vendor/lineage/health/FastChargeMode.aidl
+new file mode 100644
+index 0000000..89fdbd5
+--- /dev/null
++++ b/health/aidl/aidl_api/vendor.lineage.health/current/vendor/lineage/health/FastChargeMode.aidl
+@@ -0,0 +1,30 @@
++/*
++ * Copyright (C) 2023-2025 The LineageOS Project
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++///////////////////////////////////////////////////////////////////////////////
++// THIS FILE IS IMMUTABLE. DO NOT EDIT IN ANY CASE.                          //
++///////////////////////////////////////////////////////////////////////////////
++
++// This file is a snapshot of an AIDL file. Do not edit it manually. There are
++// two cases:
++// 1). this is a frozen version file - do not edit this in any case.
++// 2). this is a 'current' file. If you make a backwards compatible change to
++//     the interface (from the latest frozen version), the build system will
++//     prompt you to update this file with `m <name>-update-api`.
++//
++// You must not make a backward incompatible change to any AIDL file built
++// with the aidl_interface module type with versions property set. The module
++// type is used to build AIDL files in a way that they can be used across
++// independently updatable components of the system. If a device is shipped
++// with such a backward incompatible change, it has a high risk of breaking
++// later when a module using the interface is updated, e.g., Mainline modules.
++
++package vendor.lineage.health;
++@Backing(type="int") @VintfStability
++enum FastChargeMode {
++  NONE = (1 << 0) /* 1 */,
++  FAST_CHARGE = (1 << 1) /* 2 */,
++  SUPER_FAST_CHARGE = (1 << 2) /* 4 */,
++}
+diff --git a/health/aidl/aidl_api/vendor.lineage.health/current/vendor/lineage/health/IChargingControl.aidl b/health/aidl/aidl_api/vendor.lineage.health/current/vendor/lineage/health/IChargingControl.aidl
+new file mode 100644
+index 0000000..3c124a3
+--- /dev/null
++++ b/health/aidl/aidl_api/vendor.lineage.health/current/vendor/lineage/health/IChargingControl.aidl
+@@ -0,0 +1,34 @@
++/*
++ * Copyright (C) 2022-2023 The LineageOS Project
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++///////////////////////////////////////////////////////////////////////////////
++// THIS FILE IS IMMUTABLE. DO NOT EDIT IN ANY CASE.                          //
++///////////////////////////////////////////////////////////////////////////////
++
++// This file is a snapshot of an AIDL file. Do not edit it manually. There are
++// two cases:
++// 1). this is a frozen version file - do not edit this in any case.
++// 2). this is a 'current' file. If you make a backwards compatible change to
++//     the interface (from the latest frozen version), the build system will
++//     prompt you to update this file with `m <name>-update-api`.
++//
++// You must not make a backward incompatible change to any AIDL file built
++// with the aidl_interface module type with versions property set. The module
++// type is used to build AIDL files in a way that they can be used across
++// independently updatable components of the system. If a device is shipped
++// with such a backward incompatible change, it has a high risk of breaking
++// later when a module using the interface is updated, e.g., Mainline modules.
++
++package vendor.lineage.health;
++@VintfStability
++interface IChargingControl {
++  boolean getChargingEnabled();
++  void setChargingEnabled(in boolean enabled);
++  void setChargingDeadline(in long deadline);
++  int getSupportedMode();
++  long getChargingDeadline();
++  vendor.lineage.health.ChargingLimitInfo getChargingLimit();
++  void setChargingLimit(in vendor.lineage.health.ChargingLimitInfo limit);
++}
+diff --git a/health/aidl/aidl_api/vendor.lineage.health/current/vendor/lineage/health/IFastCharge.aidl b/health/aidl/aidl_api/vendor.lineage.health/current/vendor/lineage/health/IFastCharge.aidl
+new file mode 100644
+index 0000000..72d7977
+--- /dev/null
++++ b/health/aidl/aidl_api/vendor.lineage.health/current/vendor/lineage/health/IFastCharge.aidl
+@@ -0,0 +1,30 @@
++/*
++ * Copyright (C) 2023-2025 The LineageOS Project
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++///////////////////////////////////////////////////////////////////////////////
++// THIS FILE IS IMMUTABLE. DO NOT EDIT IN ANY CASE.                          //
++///////////////////////////////////////////////////////////////////////////////
++
++// This file is a snapshot of an AIDL file. Do not edit it manually. There are
++// two cases:
++// 1). this is a frozen version file - do not edit this in any case.
++// 2). this is a 'current' file. If you make a backwards compatible change to
++//     the interface (from the latest frozen version), the build system will
++//     prompt you to update this file with `m <name>-update-api`.
++//
++// You must not make a backward incompatible change to any AIDL file built
++// with the aidl_interface module type with versions property set. The module
++// type is used to build AIDL files in a way that they can be used across
++// independently updatable components of the system. If a device is shipped
++// with such a backward incompatible change, it has a high risk of breaking
++// later when a module using the interface is updated, e.g., Mainline modules.
++
++package vendor.lineage.health;
++@VintfStability
++interface IFastCharge {
++  long getSupportedFastChargeModes();
++  vendor.lineage.health.FastChargeMode getFastChargeMode();
++  vendor.lineage.health.FastChargeMode setFastChargeMode(vendor.lineage.health.FastChargeMode mode);
++}
+diff --git a/health/aidl/default/Android.bp b/health/aidl/default/Android.bp
+new file mode 100644
+index 0000000..420a196
+--- /dev/null
++++ b/health/aidl/default/Android.bp
+@@ -0,0 +1,119 @@
++/*
++ * Copyright (C) 2022-2025 The LineageOS Project
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++cc_defaults {
++    name: "android.hardware.health-service.batteryless-defaults",
++    relative_install_path: "hw",
++    vintf_fragments: ["android.hardware.health-service.batteryless.xml"],
++    vendor: true,
++    recovery_available: true,
++
++    defaults: [
++        "libhealth_aidl_impl_user",
++    ],
++
++    include_dirs: [
++        "system/core/healthd",
++        "system/core/healthd/include",
++        "system/core/healthd/include_charger"
++    ],
++
++    static_libs: [
++        "libhealth_aidl_impl",
++    ],
++
++    srcs: [
++        "service-batteryless.cpp",
++    ],
++
++    cflags: [
++        "-Wall",
++        "-Werror",
++    ],
++}
++
++cc_binary {
++    name: "android.hardware.health-service.batteryless",
++    recovery: false,
++    vendor: true,
++    defaults: ["android.hardware.health-service.batteryless-defaults"],
++    init_rc: ["android.hardware.health-service.batteryless.rc"],
++    overrides: ["charger"],
++}
++
++cc_binary {
++    name: "android.hardware.health-service.batteryless_recovery",
++    vendor: false,
++    recovery: true,
++    defaults: ["android.hardware.health-service.batteryless-defaults"],
++    init_rc: ["android.hardware.health-service.batteryless_recovery.rc"],
++    overrides: ["charger.recovery"],
++}
++
++cc_binary {
++    name: "vendor.lineage.health-service.default",
++    vendor: true,
++    relative_install_path: "hw",
++    init_rc: ["vendor.lineage.health-service.default.rc"],
++    vintf_fragments: ["vendor.lineage.health-service.default.xml"],
++    cflags: select(soong_config_variable("lineage_health", "charging_control_charging_path"), {
++        any @ flag_val: ["-DHEALTH_CHARGING_CONTROL_CHARGING_PATH=\"" + flag_val + "\""],
++        default: [],
++    }) + select(soong_config_variable("lineage_health", "charging_control_deadline_path"), {
++        any @ flag_val: ["-DHEALTH_CHARGING_CONTROL_DEADLINE_PATH=\"" + flag_val + "\""],
++        default: [],
++    }) + select(soong_config_variable("lineage_health", "charging_control_limit_start_path"), {
++        any @ flag_val: ["-DHEALTH_CHARGING_CONTROL_LIMIT_START_PATH=\"" + flag_val + "\""],
++        default: [],
++    }) + select(soong_config_variable("lineage_health", "charging_control_limit_stop_path"), {
++        any @ flag_val: ["-DHEALTH_CHARGING_CONTROL_LIMIT_STOP_PATH=\"" + flag_val + "\""],
++        default: [],
++    }) + select(soong_config_variable("lineage_health", "charging_control_charging_enabled"), {
++        any @ flag_val: ["-DHEALTH_CHARGING_CONTROL_CHARGING_ENABLED=\"" + flag_val + "\""],
++        default: ["-DHEALTH_CHARGING_CONTROL_CHARGING_ENABLED=\"1\""],
++    }) + select(soong_config_variable("lineage_health", "charging_control_charging_disabled"), {
++        any @ flag_val: ["-DHEALTH_CHARGING_CONTROL_CHARGING_DISABLED=\"" + flag_val + "\""],
++        default: ["-DHEALTH_CHARGING_CONTROL_CHARGING_DISABLED=\"0\""],
++    }) + select(soong_config_variable("lineage_health", "charging_control_supports_bypass"), {
++        true: ["-DHEALTH_CHARGING_CONTROL_SUPPORTS_BYPASS"],
++        false: [],
++        default: ["-DHEALTH_CHARGING_CONTROL_SUPPORTS_BYPASS"],
++    }) + select(soong_config_variable("lineage_health", "charging_control_supports_deadline"), {
++        true: ["-DHEALTH_CHARGING_CONTROL_SUPPORTS_DEADLINE"],
++        false: [],
++        default: [],
++    }) + select(soong_config_variable("lineage_health", "charging_control_supports_limit"), {
++        true: ["-DHEALTH_CHARGING_CONTROL_SUPPORTS_LIMIT"],
++        false: [],
++        default: [],
++    }) + select(soong_config_variable("lineage_health", "charging_control_supports_toggle"), {
++        true: ["-DHEALTH_CHARGING_CONTROL_SUPPORTS_TOGGLE"],
++        false: [],
++        default: ["-DHEALTH_CHARGING_CONTROL_SUPPORTS_TOGGLE"],
++    }) + select(soong_config_variable("lineage_health", "fast_charge_node"), {
++        any @ flag_val: ["-DHEALTH_FAST_CHARGE_NODE=\"" + flag_val + "\""],
++        default: ["-DHEALTH_FAST_CHARGE_NODE="],
++    }) + select(soong_config_variable("lineage_health", "fast_charge_value_none"), {
++        any @ flag_val: ["-DHEALTH_FAST_CHARGE_VALUE_NONE=\"" + flag_val + "\""],
++        default: ["-DHEALTH_FAST_CHARGE_VALUE_NONE="],
++    }) + select(soong_config_variable("lineage_health", "fast_charge_value_fast_charge"), {
++        any @ flag_val: ["-DHEALTH_FAST_CHARGE_VALUE_FAST_CHARGE=\"" + flag_val + "\""],
++        default: ["-DHEALTH_FAST_CHARGE_VALUE_FAST_CHARGE="],
++    }) + select(soong_config_variable("lineage_health", "fast_charge_value_super_fast_charge"), {
++        any @ flag_val: ["-DHEALTH_FAST_CHARGE_VALUE_SUPER_FAST_CHARGE=\"" + flag_val + "\""],
++        default: ["-DHEALTH_FAST_CHARGE_VALUE_SUPER_FAST_CHARGE="],
++    }),
++    srcs: [
++        "service.cpp",
++        "ChargingControl.cpp",
++        "FastCharge.cpp",
++    ],
++    shared_libs: [
++        "libbase",
++        "libbinder_ndk",
++        "vendor.lineage.health-V2-ndk",
++    ],
++}
+diff --git a/health/aidl/default/ChargingControl.cpp b/health/aidl/default/ChargingControl.cpp
+new file mode 100644
+index 0000000..6865376
+--- /dev/null
++++ b/health/aidl/default/ChargingControl.cpp
+@@ -0,0 +1,313 @@
++/*
++ * Copyright (C) 2022-2025 The LineageOS Project
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++#include "ChargingControl.h"
++
++#include <android-base/file.h>
++#include <android-base/logging.h>
++#include <android-base/strings.h>
++#include <fstream>
++
++#define LOG_TAG "vendor.lineage.health-service.default"
++
++namespace aidl {
++namespace vendor {
++namespace lineage {
++namespace health {
++
++#ifdef HEALTH_CHARGING_CONTROL_SUPPORTS_TOGGLE
++static const std::vector<ChargingEnabledNode> kChargingEnabledNodes = {
++#ifdef HEALTH_CHARGING_CONTROL_CHARGING_PATH
++        {HEALTH_CHARGING_CONTROL_CHARGING_PATH,
++         HEALTH_CHARGING_CONTROL_CHARGING_ENABLED,
++         HEALTH_CHARGING_CONTROL_CHARGING_DISABLED,
++         {}},
++#else
++        {"/sys/class/power_supply/battery/battery_charging_enabled", "1", "0",
++         static_cast<int>(ChargingControlSupportedMode::TOGGLE) |
++                 static_cast<int>(ChargingControlSupportedMode::BYPASS)},
++        {"/sys/class/power_supply/battery/charging_enabled", "1", "0",
++         static_cast<int>(ChargingControlSupportedMode::TOGGLE) |
++                 static_cast<int>(ChargingControlSupportedMode::BYPASS)},
++        {"/sys/class/power_supply/battery/input_suspend", "0", "1",
++         static_cast<int>(ChargingControlSupportedMode::TOGGLE)},
++        {"/sys/class/qcom-battery/input_suspend", "0", "1",
++         static_cast<int>(ChargingControlSupportedMode::TOGGLE)},
++#endif
++};
++#endif
++
++#ifdef HEALTH_CHARGING_CONTROL_SUPPORTS_DEADLINE
++static const std::vector<std::string> kChargingDeadlineNodes = {
++#ifdef HEALTH_CHARGING_CONTROL_DEADLINE_PATH
++        HEALTH_CHARGING_CONTROL_DEADLINE_PATH,
++#else
++        "/sys/class/power_supply/battery/charge_deadline",
++#endif
++};
++#endif
++
++#ifdef HEALTH_CHARGING_CONTROL_SUPPORTS_LIMIT
++static const std::vector<ChargingLimitNode> kChargingLimitNodes = {
++#if defined(HEALTH_CHARGING_CONTROL_LIMIT_START_PATH) && defined(HEALTH_CHARGING_CONTROL_LIMIT_STOP_PATH)
++        {HEALTH_CHARGING_CONTROL_LIMIT_START_PATH,
++         HEALTH_CHARGING_CONTROL_LIMIT_STOP_PATH},
++#else
++        {"/sys/devices/platform/google,charger/charge_start_level",
++         "/sys/devices/platform/google,charger/charge_stop_level"},
++#endif
++};
++#endif
++
++#define OPEN_RETRY_COUNT 10
++
++ChargingControl::ChargingControl()
++    : mChargingEnabledNode(nullptr), mChargingDeadlineNode(nullptr), mChargingLimitNode(nullptr) {
++#ifdef HEALTH_CHARGING_CONTROL_SUPPORTS_TOGGLE
++#ifdef HEALTH_CHARGING_CONTROL_CHARGING_PATH
++    mChargingEnabledNode = &kChargingEnabledNodes[0];
++#else
++    while (!mChargingEnabledNode) {
++        for (const auto& node : kChargingEnabledNodes) {
++            for (int retries = 0; retries < OPEN_RETRY_COUNT; retries++) {
++                if (access(node.path.c_str(), R_OK | W_OK) == 0) {
++                    mChargingEnabledNode = &node;
++                    break;
++                }
++                PLOG(WARNING) << "Failed to access() file " << node.path;
++                usleep(10000);
++            }
++            if (mChargingEnabledNode) {
++                break;
++            }
++        }
++    }
++#endif
++#endif
++
++#ifdef HEALTH_CHARGING_CONTROL_SUPPORTS_DEADLINE
++#ifdef HEALTH_CHARGING_CONTROL_DEADLINE_PATH
++    mChargingDeadlineNode = &kChargingDeadlineNodes[0];
++#else
++    while (!mChargingDeadlineNode) {
++        for (const auto& node : kChargingDeadlineNodes) {
++            for (int retries = 0; retries < OPEN_RETRY_COUNT; retries++) {
++                if (access(node.c_str(), R_OK | W_OK) == 0) {
++                    mChargingDeadlineNode = &node;
++                    break;
++                }
++                PLOG(WARNING) << "Failed to access() file " << node;
++                usleep(10000);
++            }
++            if (mChargingDeadlineNode) {
++                break;
++            }
++        }
++    }
++#endif
++#endif
++
++#ifdef HEALTH_CHARGING_CONTROL_SUPPORTS_LIMIT
++#if defined(HEALTH_CHARGING_CONTROL_LIMIT_START_PATH) && defined(HEALTH_CHARGING_CONTROL_LIMIT_STOP_PATH)
++    mChargingLimitNode = &kChargingLimitNodes[0];
++#else
++    while (!mChargingLimitNode) {
++        for (const auto& node : kChargingLimitNodes) {
++            for (int retries = 0; retries < OPEN_RETRY_COUNT; retries++) {
++                if (access(node.min_path.c_str(), R_OK | W_OK) == 0 &&
++                    access(node.max_path.c_str(), R_OK | W_OK) == 0) {
++                    mChargingLimitNode = &node;
++                    break;
++                }
++                PLOG(WARNING) << "Failed to access() file " << node.min_path << " or "
++                              << node.max_path;
++                usleep(10000);
++            }
++            if (mChargingLimitNode) {
++                break;
++            }
++        }
++    }
++#endif
++#endif
++}
++
++#ifdef HEALTH_CHARGING_CONTROL_SUPPORTS_TOGGLE
++ndk::ScopedAStatus ChargingControl::getChargingEnabled(bool* _aidl_return) {
++    std::string content;
++    if (!android::base::ReadFileToString(mChargingEnabledNode->path, &content, true)) {
++        LOG(ERROR) << "Failed to read current charging enabled value";
++        return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++    }
++
++    content = android::base::Trim(content);
++
++    if (content == mChargingEnabledNode->value_true) {
++        *_aidl_return = true;
++    } else if (content == mChargingEnabledNode->value_false) {
++        *_aidl_return = false;
++    } else {
++        LOG(ERROR) << "Unknown value " << content;
++        return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_STATE);
++    }
++
++    return ndk::ScopedAStatus::ok();
++}
++
++ndk::ScopedAStatus ChargingControl::setChargingEnabled(bool enabled) {
++    const auto& value =
++            enabled ? mChargingEnabledNode->value_true : mChargingEnabledNode->value_false;
++    if (!android::base::WriteStringToFile(value, mChargingEnabledNode->path, true)) {
++        LOG(ERROR) << "Failed to write to charging enable node: " << strerror(errno);
++        return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++    }
++
++    return ndk::ScopedAStatus::ok();
++}
++#else
++ndk::ScopedAStatus ChargingControl::getChargingEnabled(bool* /* _aidl_return */) {
++    return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++}
++
++ndk::ScopedAStatus ChargingControl::setChargingEnabled(bool /* enabled */) {
++    return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++}
++#endif
++
++#ifdef HEALTH_CHARGING_CONTROL_SUPPORTS_DEADLINE
++ndk::ScopedAStatus ChargingControl::getChargingDeadline(int64_t* _aidl_return) {
++    std::string content;
++    if (!android::base::ReadFileToString(*mChargingDeadlineNode, &content, true)) {
++        LOG(ERROR) << "Failed to read current charging deadline value";
++        return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++    }
++
++    content = android::base::Trim(content);
++
++    *_aidl_return = std::stoll(content);
++
++    return ndk::ScopedAStatus::ok();
++}
++
++ndk::ScopedAStatus ChargingControl::setChargingDeadline(int64_t deadline) {
++    std::string content = std::to_string(deadline);
++    if (!android::base::WriteStringToFile(content, *mChargingDeadlineNode, true)) {
++        LOG(ERROR) << "Failed to write to charging deadline node: " << strerror(errno);
++        return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_STATE);
++    }
++
++    return ndk::ScopedAStatus::ok();
++}
++#else
++ndk::ScopedAStatus ChargingControl::getChargingDeadline(int64_t* /* deadline */) {
++    return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++}
++
++ndk::ScopedAStatus ChargingControl::setChargingDeadline(int64_t /* deadline */) {
++    return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++}
++#endif
++
++#ifdef HEALTH_CHARGING_CONTROL_SUPPORTS_LIMIT
++ndk::ScopedAStatus ChargingControl::getChargingLimit(ChargingLimitInfo* _aidl_return) {
++    std::string content;
++    if (!android::base::ReadFileToString(mChargingLimitNode->min_path, &content, true)) {
++        LOG(ERROR) << "Failed to read current charging limit min value";
++        return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++    }
++    _aidl_return->min = std::stoll(content);
++
++    if (!android::base::ReadFileToString(mChargingLimitNode->max_path, &content, true)) {
++        LOG(ERROR) << "Failed to read current charging limit max value";
++        return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++    }
++    _aidl_return->max = std::stoll(content);
++
++    return ndk::ScopedAStatus::ok();
++}
++
++ndk::ScopedAStatus ChargingControl::setChargingLimit(const ChargingLimitInfo& limit) {
++    if (!android::base::WriteStringToFile(std::to_string(limit.max), mChargingLimitNode->max_path,
++                                          true)) {
++        LOG(ERROR) << "Failed to write to charging limit max node: " << strerror(errno);
++        return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++    }
++
++    if (!android::base::WriteStringToFile(std::to_string(limit.min), mChargingLimitNode->min_path,
++                                          true)) {
++        LOG(ERROR) << "Failed to write to charging limit min node: " << strerror(errno);
++        return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++    }
++
++    return ndk::ScopedAStatus::ok();
++}
++#else
++ndk::ScopedAStatus ChargingControl::getChargingLimit(ChargingLimitInfo* /* _aidl_return */) {
++    return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++}
++
++ndk::ScopedAStatus ChargingControl::setChargingLimit(const ChargingLimitInfo& /* limit */) {
++    return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++}
++#endif
++
++ndk::ScopedAStatus ChargingControl::getSupportedMode(int* _aidl_return) {
++    int mode = 0;
++
++#ifdef HEALTH_CHARGING_CONTROL_SUPPORTS_TOGGLE
++    mode |= static_cast<int>(ChargingControlSupportedMode::TOGGLE);
++#endif
++
++#ifdef HEALTH_CHARGING_CONTROL_SUPPORTS_BYPASS
++    mode |= static_cast<int>(ChargingControlSupportedMode::BYPASS);
++#endif
++
++#ifdef HEALTH_CHARGING_CONTROL_SUPPORTS_DEADLINE
++    mode |= static_cast<int>(ChargingControlSupportedMode::DEADLINE);
++#endif
++
++#ifdef HEALTH_CHARGING_CONTROL_SUPPORTS_LIMIT
++    mode |= static_cast<int>(ChargingControlSupportedMode::LIMIT);
++#endif
++
++#ifdef HEALTH_CHARGING_CONTROL_SUPPORTS_TOGGLE
++    *_aidl_return = mChargingEnabledNode->supported_mode.value_or(mode);
++#else
++    *_aidl_return = mode;
++#endif
++
++    return ndk::ScopedAStatus::ok();
++}
++
++binder_status_t ChargingControl::dump(int fd, const char** /* args */, uint32_t /* numArgs */) {
++    int supportedMode;
++    getSupportedMode(&supportedMode);
++
++#ifdef HEALTH_CHARGING_CONTROL_SUPPORTS_TOGGLE
++    bool isChargingEnabled;
++    getChargingEnabled(&isChargingEnabled);
++    dprintf(fd, "Charging control node selected: %s\n", mChargingEnabledNode->path.c_str());
++    dprintf(fd, "Charging enabled: %s\n", isChargingEnabled ? "true" : "false");
++#endif
++
++#ifdef HEALTH_CHARGING_CONTROL_SUPPORTS_DEADLINE
++    dprintf(fd, "Charging deadline node selected: %s\n", mChargingDeadlineNode->c_str());
++#endif
++
++#ifdef HEALTH_CHARGING_CONTROL_SUPPORTS_LIMIT
++    dprintf(fd, "Charging limit node selected: %s %s\n", mChargingLimitNode->min_path.c_str(),
++            mChargingLimitNode->max_path.c_str());
++#endif
++
++    dprintf(fd, "Charging control supported mode: %d\n", supportedMode);
++
++    return STATUS_OK;
++}
++
++}  // namespace health
++}  // namespace lineage
++}  // namespace vendor
++}  // namespace aidl
+diff --git a/health/aidl/default/ChargingControl.h b/health/aidl/default/ChargingControl.h
+new file mode 100644
+index 0000000..ca2dabf
+--- /dev/null
++++ b/health/aidl/default/ChargingControl.h
+@@ -0,0 +1,55 @@
++/*
++ * Copyright (C) 2022-2023 The LineageOS Project
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++#pragma once
++
++#include <aidl/vendor/lineage/health/BnChargingControl.h>
++#include <aidl/vendor/lineage/health/ChargingControlSupportedMode.h>
++#include <aidl/vendor/lineage/health/ChargingLimitInfo.h>
++#include <android/binder_auto_utils.h>
++#include <android/binder_status.h>
++#include <string>
++
++namespace aidl {
++namespace vendor {
++namespace lineage {
++namespace health {
++
++struct ChargingEnabledNode {
++    const std::string path;
++    const std::string value_true;
++    const std::string value_false;
++    const std::optional<int> supported_mode;
++};
++
++struct ChargingLimitNode {
++    const std::string min_path;
++    const std::string max_path;
++};
++
++struct ChargingControl : public BnChargingControl {
++    ChargingControl();
++
++    ndk::ScopedAStatus getChargingEnabled(bool* _aidl_return) override;
++    ndk::ScopedAStatus setChargingEnabled(bool enabled) override;
++    ndk::ScopedAStatus setChargingDeadline(int64_t deadline) override;
++    ndk::ScopedAStatus getSupportedMode(int* _aidl_return) override;
++    ndk::ScopedAStatus getChargingDeadline(int64_t* _aidl_return) override;
++    ndk::ScopedAStatus getChargingLimit(ChargingLimitInfo* _aidl_return) override;
++    ndk::ScopedAStatus setChargingLimit(const ChargingLimitInfo& limit) override;
++
++    binder_status_t dump(int fd, const char** args, uint32_t numArgs) override;
++
++  private:
++    [[maybe_unused]] const ChargingEnabledNode* mChargingEnabledNode;
++    [[maybe_unused]] const std::string* mChargingDeadlineNode;
++    [[maybe_unused]] const ChargingLimitNode* mChargingLimitNode;
++};
++
++}  // namespace health
++}  // namespace lineage
++}  // namespace vendor
++}  // namespace aidl
+diff --git a/health/aidl/default/FastCharge.cpp b/health/aidl/default/FastCharge.cpp
+new file mode 100644
+index 0000000..7b97f7a
+--- /dev/null
++++ b/health/aidl/default/FastCharge.cpp
+@@ -0,0 +1,83 @@
++/*
++ * Copyright (C) 2025 The LineageOS Project
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++#include "FastCharge.h"
++
++#include <android-base/file.h>
++#include <android-base/logging.h>
++#include <android-base/strings.h>
++#include <map>
++
++#define LOG_TAG "vendor.lineage.health-service.default"
++
++namespace aidl {
++namespace vendor {
++namespace lineage {
++namespace health {
++
++ndk::ScopedAStatus FastCharge::getSupportedFastChargeModes(int64_t* _aidl_return) {
++    *_aidl_return = fastChargeConfig.supportedModes;
++
++    return ndk::ScopedAStatus::ok();
++}
++
++ndk::ScopedAStatus FastCharge::getFastChargeMode(FastChargeMode* _aidl_return) {
++    if (fastChargeConfig.supportedModes == 0) {
++        LOG(ERROR) << "Fast charge not supported";
++        return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++    }
++
++    std::string content;
++    if (!android::base::ReadFileToString(*fastChargeConfig.node, &content, true)) {
++        LOG(ERROR) << "Failed to read current fast charging value";
++        return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++    }
++    content = android::base::Trim(content);
++
++    auto mode = fastChargeConfig.modeToValue(content);
++    if (!mode) {
++        LOG(ERROR) << "Failed to parse current fast charging value: " << content;
++        return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++    }
++
++    *_aidl_return = *mode;
++
++    return ndk::ScopedAStatus::ok();
++}
++
++ndk::ScopedAStatus FastCharge::setFastChargeMode(FastChargeMode in_mode,
++                                                 FastChargeMode* _aidl_return) {
++    auto value = fastChargeConfig.valueToMode(in_mode);
++    if (!value) {
++        LOG(ERROR) << "Unsupported fast charge mode: " << static_cast<int>(in_mode);
++        return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++    }
++
++    if (!android::base::WriteStringToFile(*value, *fastChargeConfig.node)) {
++        LOG(ERROR) << "Failed to write to fast charge node: " << strerror(errno);
++        return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++    }
++
++    return getFastChargeMode(_aidl_return);
++}
++
++binder_status_t FastCharge::dump(int fd, const char** args, uint32_t numArgs) {
++    int64_t supportedFastChargeModes;
++    getSupportedFastChargeModes(&supportedFastChargeModes);
++
++    FastChargeMode fastChargeMode;
++    getFastChargeMode(&fastChargeMode);
++
++    dprintf(fd, "Fast charge supported modes: %ld\n", supportedFastChargeModes);
++    dprintf(fd, "Fast charge mode: %d\n", fastChargeMode);
++
++    return STATUS_OK;
++}
++
++}  // namespace health
++}  // namespace lineage
++}  // namespace vendor
++}  // namespace aidl
+diff --git a/health/aidl/default/FastCharge.h b/health/aidl/default/FastCharge.h
+new file mode 100644
+index 0000000..de8bf7b
+--- /dev/null
++++ b/health/aidl/default/FastCharge.h
+@@ -0,0 +1,76 @@
++/*
++ * Copyright (C) 2025 The LineageOS Project
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++#pragma once
++
++#include <aidl/vendor/lineage/health/BnFastCharge.h>
++
++namespace aidl {
++namespace vendor {
++namespace lineage {
++namespace health {
++
++class FastChargeConfig {
++  public:
++    FastChargeConfig() : supportedModes(supportedModesInternal()) {}
++
++    std::optional<FastChargeMode> modeToValue(const std::string& value) const {
++        if (value == valueNone) return FastChargeMode::NONE;
++        if (value == valueFastCharge) return FastChargeMode::FAST_CHARGE;
++        if (value == valueSuperFastCharge) return FastChargeMode::SUPER_FAST_CHARGE;
++        return {};
++    }
++
++    std::optional<std::string> valueToMode(FastChargeMode mode) const {
++        switch (mode) {
++            case FastChargeMode::NONE:
++                return valueNone;
++            case FastChargeMode::FAST_CHARGE:
++                return valueFastCharge;
++            case FastChargeMode::SUPER_FAST_CHARGE:
++                return valueSuperFastCharge;
++            default:
++                return {};
++        }
++    }
++
++    std::optional<std::string> node{HEALTH_FAST_CHARGE_NODE};
++    std::optional<std::string> valueNone{HEALTH_FAST_CHARGE_VALUE_NONE};
++    std::optional<std::string> valueFastCharge{HEALTH_FAST_CHARGE_VALUE_FAST_CHARGE};
++    std::optional<std::string> valueSuperFastCharge{HEALTH_FAST_CHARGE_VALUE_SUPER_FAST_CHARGE};
++    int64_t supportedModes;
++
++  private:
++    int64_t supportedModesInternal() const {
++        int64_t ret = 0;
++
++        if (node) {
++            if (valueNone) ret |= static_cast<int>(FastChargeMode::NONE);
++            if (valueFastCharge) ret |= static_cast<int>(FastChargeMode::FAST_CHARGE);
++            if (valueSuperFastCharge) ret |= static_cast<int>(FastChargeMode::SUPER_FAST_CHARGE);
++        }
++
++        return ret;
++    }
++};
++
++class FastCharge : public BnFastCharge {
++  public:
++    ndk::ScopedAStatus getSupportedFastChargeModes(int64_t* _aidl_return) override;
++    ndk::ScopedAStatus getFastChargeMode(FastChargeMode* _aidl_return) override;
++    ndk::ScopedAStatus setFastChargeMode(FastChargeMode in_mode,
++                                         FastChargeMode* _aidl_return) override;
++
++    binder_status_t dump(int fd, const char** args, uint32_t numArgs) override;
++
++  private:
++    const FastChargeConfig fastChargeConfig;
++};
++
++}  // namespace health
++}  // namespace lineage
++}  // namespace vendor
++}  // namespace aidl
+diff --git a/health/aidl/default/android.hardware.health-service.batteryless.rc b/health/aidl/default/android.hardware.health-service.batteryless.rc
+new file mode 100644
+index 0000000..0e874f3
+--- /dev/null
++++ b/health/aidl/default/android.hardware.health-service.batteryless.rc
+@@ -0,0 +1,6 @@
++service vendor.health-default /vendor/bin/hw/android.hardware.health-service.batteryless
++    class hal
++    user system
++    group system
++    capabilities WAKE_ALARM BLOCK_SUSPEND
++    file /dev/kmsg w
+diff --git a/health/aidl/default/android.hardware.health-service.batteryless.xml b/health/aidl/default/android.hardware.health-service.batteryless.xml
+new file mode 100644
+index 0000000..e8abb3c
+--- /dev/null
++++ b/health/aidl/default/android.hardware.health-service.batteryless.xml
+@@ -0,0 +1,13 @@
++<!--
++  Copyright (c) 2022 Qualcomm Innovation Center, Inc. All rights reserved.
++  Copyright (C) 2024 The LineageOS Project
++  SPDX-License-Identifier: BSD-3-Clause-Clear
++-->
++
++<manifest version="1.0" type="device">
++    <hal format="aidl">
++        <name>android.hardware.health</name>
++        <version>1</version>
++        <fqname>IHealth/default</fqname>
++    </hal>
++</manifest>
+diff --git a/health/aidl/default/android.hardware.health-service.batteryless_recovery.rc b/health/aidl/default/android.hardware.health-service.batteryless_recovery.rc
+new file mode 100644
+index 0000000..3ed4902
+--- /dev/null
++++ b/health/aidl/default/android.hardware.health-service.batteryless_recovery.rc
+@@ -0,0 +1,7 @@
++service vendor.health-recovery /system/bin/hw/android.hardware.health-service.batteryless_recovery
++    class hal
++    seclabel u:r:hal_health_default:s0
++    user system
++    group system
++    capabilities WAKE_ALARM BLOCK_SUSPEND
++    file /dev/kmsg w
+diff --git a/health/aidl/default/service-batteryless.cpp b/health/aidl/default/service-batteryless.cpp
+new file mode 100644
+index 0000000..a8d1c92
+--- /dev/null
++++ b/health/aidl/default/service-batteryless.cpp
+@@ -0,0 +1,53 @@
++/*
++ * Copyright (c) 2022 Qualcomm Innovation Center, Inc. All rights reserved.
++ * Copyright (C) 2024 The LineageOS Project
++ * SPDX-License-Identifier: BSD-3-Clause-Clear
++ */
++
++#define LOG_TAG "android.hardware.health-service.batteryless"
++
++#include <android-base/logging.h>
++#include <android/binder_interface_utils.h>
++#include <cutils/klog.h>
++#include <health-impl/ChargerUtils.h>
++#include <health-impl/Health.h>
++#include <health/utils.h>
++
++using aidl::android::hardware::health::BatteryHealth;
++using aidl::android::hardware::health::BatteryStatus;
++using aidl::android::hardware::health::HalHealthLoop;
++using aidl::android::hardware::health::Health;
++
++namespace aidl::android::hardware::health {
++class HealthImpl : public Health {
++  public:
++    HealthImpl(std::string_view instance_name, std::unique_ptr<struct healthd_config>&& config)
++        : Health(instance_name, std::move(config)) {}
++
++  protected:
++    void UpdateHealthInfo(HealthInfo* health_info) override {
++        health_info->chargerAcOnline = true;
++        health_info->chargerUsbOnline = false;
++        health_info->chargerWirelessOnline = false;
++        health_info->chargerDockOnline = false;
++        health_info->batteryStatus = BatteryStatus::UNKNOWN;
++        health_info->batteryHealth = BatteryHealth::UNKNOWN;
++        health_info->batteryPresent = false;
++        health_info->batteryLevel = 100;
++    }
++};
++}  // namespace aidl::android::hardware::health
++
++int main() {
++#ifdef __ANDROID_RECOVERY__
++    android::base::InitLogging(NULL, android::base::KernelLogger);
++#endif
++    auto config = std::make_unique<healthd_config>();
++    ::android::hardware::health::InitHealthdConfig(config.get());
++    auto binder = ndk::SharedRefBase::make<aidl::android::hardware::health::HealthImpl>(
++            "default", std::move(config));
++
++    KLOG_INFO(LOG_TAG, "Starting health HAL.");
++    auto hal_health_loop = std::make_shared<HalHealthLoop>(binder, binder);
++    return hal_health_loop->StartLoop();
++}
+diff --git a/health/aidl/default/service.cpp b/health/aidl/default/service.cpp
+new file mode 100644
+index 0000000..a3df8f7
+--- /dev/null
++++ b/health/aidl/default/service.cpp
+@@ -0,0 +1,32 @@
++/*
++ * Copyright (C) 2022-2025 The LineageOS Project
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++#include "ChargingControl.h"
++#include "FastCharge.h"
++
++#include <android-base/logging.h>
++#include <android/binder_manager.h>
++#include <android/binder_process.h>
++
++using ::aidl::vendor::lineage::health::ChargingControl;
++using ::aidl::vendor::lineage::health::FastCharge;
++
++int main() {
++    ABinderProcess_setThreadPoolMaxThreadCount(0);
++    std::shared_ptr<ChargingControl> lh = ndk::SharedRefBase::make<ChargingControl>();
++    std::shared_ptr<FastCharge> fc = ndk::SharedRefBase::make<FastCharge>();
++
++    std::string instance = std::string() + ChargingControl::descriptor + "/default";
++    binder_status_t status = AServiceManager_addService(lh->asBinder().get(), instance.c_str());
++    CHECK_EQ(status, STATUS_OK);
++
++    instance = std::string() + FastCharge::descriptor + "/default";
++    status = AServiceManager_addService(fc->asBinder().get(), instance.c_str());
++    CHECK_EQ(status, STATUS_OK);
++
++    ABinderProcess_joinThreadPool();
++    return EXIT_FAILURE;  // should not reach
++}
+diff --git a/health/aidl/default/vendor.lineage.health-service.default.rc b/health/aidl/default/vendor.lineage.health-service.default.rc
+new file mode 100644
+index 0000000..77bd83f
+--- /dev/null
++++ b/health/aidl/default/vendor.lineage.health-service.default.rc
+@@ -0,0 +1,4 @@
++service vendor.lineage_health /vendor/bin/hw/vendor.lineage.health-service.default
++    class hal
++    user system
++    group system
+diff --git a/health/aidl/default/vendor.lineage.health-service.default.xml b/health/aidl/default/vendor.lineage.health-service.default.xml
+new file mode 100644
+index 0000000..148385b
+--- /dev/null
++++ b/health/aidl/default/vendor.lineage.health-service.default.xml
+@@ -0,0 +1,8 @@
++<manifest version="1.0" type="device">
++    <hal format="aidl">
++        <name>vendor.lineage.health</name>
++        <version>2</version>
++        <fqname>IChargingControl/default</fqname>
++        <fqname>IFastCharge/default</fqname>
++    </hal>
++</manifest>
+diff --git a/health/aidl/vendor/lineage/health/ChargingControlSupportedMode.aidl b/health/aidl/vendor/lineage/health/ChargingControlSupportedMode.aidl
+new file mode 100644
+index 0000000..0b8b56f
+--- /dev/null
++++ b/health/aidl/vendor/lineage/health/ChargingControlSupportedMode.aidl
+@@ -0,0 +1,30 @@
++/*
++ * Copyright (C) 2022-2025 The LineageOS Project
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package vendor.lineage.health;
++
++@Backing(type="int") @VintfStability
++enum ChargingControlSupportedMode {
++    /**
++     * The device supports control charging through an on/off toggle.
++     */
++    TOGGLE = 1 << 0,
++
++    /**
++     * The device allows battery bypass when charging stops.
++     */
++    BYPASS = 1 << 1,
++
++    /**
++     * The device supports control charging by specifying the deadline
++     */
++    DEADLINE = 1 << 2,
++
++    /**
++     * The device supports control charging by specifying the limit
++     */
++    LIMIT = 1 << 3,
++}
+diff --git a/health/aidl/vendor/lineage/health/ChargingLimitInfo.aidl b/health/aidl/vendor/lineage/health/ChargingLimitInfo.aidl
+new file mode 100644
+index 0000000..d40c34d
+--- /dev/null
++++ b/health/aidl/vendor/lineage/health/ChargingLimitInfo.aidl
+@@ -0,0 +1,13 @@
++/*
++ * Copyright (C) 2023-2025 The LineageOS Project
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package vendor.lineage.health;
++
++@JavaDerive(toString=true) @VintfStability
++parcelable ChargingLimitInfo {
++    int max;
++    int min;
++}
+diff --git a/health/aidl/vendor/lineage/health/FastChargeMode.aidl b/health/aidl/vendor/lineage/health/FastChargeMode.aidl
+new file mode 100644
+index 0000000..80bb726
+--- /dev/null
++++ b/health/aidl/vendor/lineage/health/FastChargeMode.aidl
+@@ -0,0 +1,25 @@
++/*
++ * Copyright (C) 2023-2025 The LineageOS Project
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package vendor.lineage.health;
++
++@Backing(type="int") @VintfStability
++enum FastChargeMode {
++    /**
++     * The device supports no fast charging.
++     */
++    NONE = 1 << 0,
++
++    /**
++     * The device supports fast charging.
++     */
++    FAST_CHARGE = 1 << 1,
++
++    /**
++     * The device supports super fast charging.
++     */
++    SUPER_FAST_CHARGE = 1 << 2,
++}
+diff --git a/health/aidl/vendor/lineage/health/IChargingControl.aidl b/health/aidl/vendor/lineage/health/IChargingControl.aidl
+new file mode 100644
+index 0000000..669a3de
+--- /dev/null
++++ b/health/aidl/vendor/lineage/health/IChargingControl.aidl
+@@ -0,0 +1,87 @@
++/*
++ * Copyright (C) 2022-2023 The LineageOS Project
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package vendor.lineage.health;
++
++import vendor.lineage.health.ChargingLimitInfo;
++
++@VintfStability
++interface IChargingControl {
++    /**
++     * Get battery charging enablement status.
++     * Note that this only returns whether charging should be enabled or not when a charger
++     * is plugged, not if the battery is actually charging.
++     *
++     * @return whether if battery charging is enabled.
++     *         If error:
++     *         - Return exception with code EX_ILLEGAL_STATE
++     *           if the value can't be determined from the driver.
++     *         - Return service specific error with code STATUS_UNKNOWN
++     *           for other errors.
++     */
++    boolean getChargingEnabled();
++
++    /**
++     * Set battery charging enabled.
++     *
++     * @return nothing if successful.
++     *         If error:
++     *         - Return service specific error with code STATUS_UNKNOWN
++     *           for other errors.
++     */
++    void setChargingEnabled(in boolean enabled);
++
++    /**
++     * Sets the charging control deadline, if deadline mode is supported.
++     *
++     * @return nothing if successful.
++     *         If error:
++     *         - Return service specific error with code STATUS_UNKNOWN
++     *            for other errors.
++     */
++    void setChargingDeadline(in long deadline);
++
++    /**
++     * Get the device's supported charging control mode.
++     *
++     * @return a bitmask of ChargingControlSupportedMode.
++     */
++    int getSupportedMode();
++
++    /**
++     * Get the charging control deadline, if deadline mode is supported.
++     *
++     * @return the deadline in seconds.
++     *         If error:
++     *         - Return exception with code EX_ILLEGAL_STATE
++     *           if the value can't be determined from the driver.
++     *         - Return service specific error with code STATUS_UNKNOWN
++     *           for other errors.
++     */
++    long getChargingDeadline();
++
++    /**
++     * Get the charging control limit, if limit mode is supported.
++     *
++     * @return the charging control limit.
++     *         If error:
++     *         - Return exception with code EX_ILLEGAL_STATE
++     *           if the value can't be determined from the driver.
++     *         - Return service specific error with code STATUS_UNKNOWN
++     *           for other errors.
++     */
++    ChargingLimitInfo getChargingLimit();
++
++    /**
++     * Set the charging control limit, if limit mode is supported.
++     *
++     * @return nothing if successful.
++     *        If error:
++     *        - Return service specific error with code STATUS_UNKNOWN
++     *          for other errors.
++     */
++    void setChargingLimit(in ChargingLimitInfo limit);
++}
+diff --git a/health/aidl/vendor/lineage/health/IFastCharge.aidl b/health/aidl/vendor/lineage/health/IFastCharge.aidl
+new file mode 100644
+index 0000000..6629231
+--- /dev/null
++++ b/health/aidl/vendor/lineage/health/IFastCharge.aidl
+@@ -0,0 +1,42 @@
++/*
++ * Copyright (C) 2023-2025 The LineageOS Project
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package vendor.lineage.health;
++
++import vendor.lineage.health.FastChargeMode;
++
++@VintfStability
++interface IFastCharge {
++    /**
++     * Get supported fast charging modes.
++     *
++     * @return A bitmap of supported fast charging modes, specified by {@link FastChargeMode}
++     *         If error:
++     *         - Return service specific error with code STATUS_UNKNOWN
++     */
++    long getSupportedFastChargeModes();
++
++    /**
++     * Get the fast charging mode.
++     *
++     * @return Current fast charging mode, specified by {@link FastChargeMode}
++     *         If error:
++     *         - Return service specific error with code STATUS_UNKNOWN
++     */
++    FastChargeMode getFastChargeMode();
++
++    /**
++     * Set the fast charging mode.
++     *
++     * @return Current fast charging mode, specified by {@link FastChargeMode}
++     *         If error:
++     *         - Return exception with code EX_ILLEGAL_STATE
++     *           if the value can't be determined from the driver.
++     *         - Return service specific error with code STATUS_UNKNOWN
++     *           for other errors.
++     */
++    FastChargeMode setFastChargeMode(FastChargeMode mode);
++}
+-- 
+2.56.1
+

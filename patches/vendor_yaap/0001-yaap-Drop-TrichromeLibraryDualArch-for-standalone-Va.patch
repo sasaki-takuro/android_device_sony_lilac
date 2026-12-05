@@ -1,0 +1,25 @@
+From cec47092e4d29a2d48582c967bafa0c233ce78e6 Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Sat, 5 Dec 2026 08:35:23 +0900
+Subject: [PATCH 1/2] yaap: Drop TrichromeLibraryDualArch for standalone
+ Vanadium 2026113000
+
+---
+ config/packages.mk | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/config/packages.mk b/config/packages.mk
+index 09706ad..44cc360 100644
+--- a/config/packages.mk
++++ b/config/packages.mk
+@@ -89,7 +89,6 @@ PRODUCT_PACKAGES += \
+     SetupWizard \
+     Talkback \
+     TrichromeChromeDualArch \
+-    TrichromeLibraryDualArch \
+     TrichromeWebViewDualArch
+ endif
+ 
+-- 
+2.56.1
+

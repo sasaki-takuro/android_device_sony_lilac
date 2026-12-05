@@ -1,0 +1,104 @@
+From a7029524eedfc17360de3252f297edc2bec67b6f Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Sat, 5 Dec 2026 12:56:34 +0900
+Subject: [PATCH] sepolicy: Add LineageOS health HAL policies for charging
+ control
+
+---
+ common/dynamic/hal_lineage_health.te        | 4 ++++
+ common/dynamic/service.te                   | 1 +
+ common/dynamic/service_contexts             | 2 ++
+ common/private/system_server.te             | 1 +
+ common/public/attributes                    | 1 +
+ common/vendor/file_contexts                 | 3 +++
+ common/vendor/hal_lineage_health_default.te | 7 +++++++
+ qcom/vendor/hal_lineage_health_default.te   | 2 ++
+ 8 files changed, 21 insertions(+)
+ create mode 100644 common/dynamic/hal_lineage_health.te
+ create mode 100644 common/vendor/hal_lineage_health_default.te
+ create mode 100644 qcom/vendor/hal_lineage_health_default.te
+
+diff --git a/common/dynamic/hal_lineage_health.te b/common/dynamic/hal_lineage_health.te
+new file mode 100644
+index 0000000..2f6ba2a
+--- /dev/null
++++ b/common/dynamic/hal_lineage_health.te
+@@ -0,0 +1,4 @@
++# HwBinder IPC from client to server
++binder_call(hal_lineage_health_client, hal_lineage_health_server)
++
++hal_attribute_service(hal_lineage_health, hal_lineage_health_service)
+diff --git a/common/dynamic/service.te b/common/dynamic/service.te
+index 0e2014b..eb5e132 100644
+--- a/common/dynamic/service.te
++++ b/common/dynamic/service.te
+@@ -1 +1,2 @@
++type hal_lineage_health_service, hal_service_type, service_manager_type;
+ type hal_lineage_powershare_service, hal_service_type, service_manager_type;
+diff --git a/common/dynamic/service_contexts b/common/dynamic/service_contexts
+index 9552e75..e8ba56a 100644
+--- a/common/dynamic/service_contexts
++++ b/common/dynamic/service_contexts
+@@ -1 +1,3 @@
++vendor.lineage.health.IChargingControl/default                 u:object_r:hal_lineage_health_service:s0
++vendor.lineage.health.IFastCharge/default                      u:object_r:hal_lineage_health_service:s0
+ vendor.lineage.powershare.IPowerShare/default         u:object_r:hal_lineage_powershare_service:s0
+diff --git a/common/private/system_server.te b/common/private/system_server.te
+index 686dcce..a4d4044 100644
+--- a/common/private/system_server.te
++++ b/common/private/system_server.te
+@@ -6,6 +6,7 @@ allow system_server pocket_judge_sysfs:dir search;
+ allow system_server pocket_judge_sysfs:file rw_file_perms;
+ 
+ # Use HALs
++hal_client_domain(system_server, hal_lineage_health)
+ hal_client_domain(system_server, hal_lineage_touch)
+ hal_client_domain(system_server, hal_lineage_powershare)
+ 
+diff --git a/common/public/attributes b/common/public/attributes
+index 186729d..ee3b6ff 100644
+--- a/common/public/attributes
++++ b/common/public/attributes
+@@ -1,3 +1,4 @@
+ # HALs
++hal_attribute_lineage(lineage_health)
+ hal_attribute_lineage(lineage_touch)
+ hal_attribute_lineage(lineage_powershare)
+diff --git a/common/vendor/file_contexts b/common/vendor/file_contexts
+index c5b87d4..d6b9e38 100644
+--- a/common/vendor/file_contexts
++++ b/common/vendor/file_contexts
+@@ -8,6 +8,9 @@
+ # GNSS HAL
+ /(vendor|system/vendor)/bin/hw/android\.hardware\.gnss@1\.0-service\.legacy u:object_r:hal_gnss_default_exec:s0
+ 
++# Health HAL
++/(vendor|system/vendor)/bin/hw/vendor\.lineage\.health-service\.default u:object_r:hal_lineage_health_default_exec:s0
++
+ # Light HAL
+ /(vendor|system/vendor)/bin/hw/android\.hardware\.light-service\.lineage u:object_r:hal_light_default_exec:s0
+ 
+diff --git a/common/vendor/hal_lineage_health_default.te b/common/vendor/hal_lineage_health_default.te
+new file mode 100644
+index 0000000..d3b7c16
+--- /dev/null
++++ b/common/vendor/hal_lineage_health_default.te
+@@ -0,0 +1,7 @@
++type hal_lineage_health_default, domain;
++hal_server_domain(hal_lineage_health_default, hal_lineage_health)
++
++type hal_lineage_health_default_exec, exec_type, vendor_file_type, file_type;
++init_daemon_domain(hal_lineage_health_default)
++
++binder_call(hal_lineage_health_default, servicemanager)
+diff --git a/qcom/vendor/hal_lineage_health_default.te b/qcom/vendor/hal_lineage_health_default.te
+new file mode 100644
+index 0000000..26de236
+--- /dev/null
++++ b/qcom/vendor/hal_lineage_health_default.te
+@@ -0,0 +1,2 @@
++rw_dir_file(hal_lineage_health_default, sysfs_battery_supply)
++rw_dir_file(hal_lineage_health_default, sysfs_usb_supply)
+-- 
+2.56.1
+

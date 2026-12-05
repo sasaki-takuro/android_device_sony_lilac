@@ -1,0 +1,169 @@
+From 6c7d30bb3753a1dbc77bf34a1d925da8ca7a23cb Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Sat, 5 Dec 2026 12:56:38 +0900
+Subject: [PATCH 6/6] BatteryService: Add LineageOS health charging control
+ limit support
+
+---
+ core/java/android/provider/Settings.java      | 14 ++++
+ services/core/Android.bp                      |  1 +
+ .../com/android/server/BatteryService.java    | 78 +++++++++++++++++++
+ 3 files changed, 93 insertions(+)
+
+diff --git a/core/java/android/provider/Settings.java b/core/java/android/provider/Settings.java
+index f35449e264e0..314bbc01fb47 100644
+--- a/core/java/android/provider/Settings.java
++++ b/core/java/android/provider/Settings.java
+@@ -7522,6 +7522,20 @@ public final class Settings {
+          */
+         public static final String BATTERY_TEXT_ONLY = "battery_text_only";
+ 
++        /**
++         * Whether charging control limit is enabled
++         * @hide
++         */
++        @Readable
++        public static final String CHARGING_CONTROL_ENABLED = "charging_control_enabled";
++
++        /**
++         * Target battery percentage limit for charging control (70-100)
++         * @hide
++         */
++        @Readable
++        public static final String CHARGING_CONTROL_LIMIT = "charging_control_limit";
++
+         /**
+          * Keys we no longer back up under the current schema, but want to continue to
+          * process when restoring historical backup datasets.
+diff --git a/services/core/Android.bp b/services/core/Android.bp
+index fab23ee1dfa7..324245233745 100644
+--- a/services/core/Android.bp
++++ b/services/core/Android.bp
+@@ -183,6 +183,7 @@ java_library_static {
+         "android.hardware.authsecret-V1.0-java",
+         "android.hardware.authsecret-V1-java",
+         "android.hardware.boot-V1.0-java", // HIDL
++        "vendor.lineage.health-V2-java",
+         "android.hardware.boot-V1.1-java", // HIDL
+         "android.hardware.boot-V1.2-java", // HIDL
+         "android.hardware.boot-V1-java", // AIDL
+diff --git a/services/core/java/com/android/server/BatteryService.java b/services/core/java/com/android/server/BatteryService.java
+index b9c129a512e1..82c137de6a59 100644
+--- a/services/core/java/com/android/server/BatteryService.java
++++ b/services/core/java/com/android/server/BatteryService.java
+@@ -69,6 +69,7 @@ import android.os.Trace;
+ import android.os.UEventObserver;
+ import android.os.UserHandle;
+ import android.provider.Settings;
++import vendor.lineage.health.IChargingControl;
+ import android.service.battery.BatteryServiceDumpProto;
+ import android.sysprop.PowerProperties;
+ import android.util.EventLog;
+@@ -274,6 +275,11 @@ public final class BatteryService extends SystemService {
+      */
+     private int mLastChargingPolicy;
+ 
++    private IChargingControl mChargingControl;
++    private boolean mChargingControlEnabled;
++    private int mChargingControlLimit = 80;
++    private boolean mChargingControlLimitReached;
++
+     private int mSequence = 1;
+ 
+     private int mInvalidCharger;
+@@ -514,6 +520,22 @@ public final class BatteryService extends SystemService {
+                         Settings.Global.LOW_POWER_MODE_TRIGGER_LEVEL),
+                         false, obs, UserHandle.USER_ALL);
+                 updateBatteryWarningLevelLocked();
++
++                ContentObserver chargingControlObs = new ContentObserver(mHandler) {
++                    @Override
++                    public void onChange(boolean selfChange) {
++                        synchronized (mLock) {
++                            updateChargingControlSettingsLocked();
++                        }
++                    }
++                };
++                resolver.registerContentObserver(Settings.System.getUriFor(
++                        Settings.System.CHARGING_CONTROL_ENABLED),
++                        false, chargingControlObs, UserHandle.USER_ALL);
++                resolver.registerContentObserver(Settings.System.getUriFor(
++                        Settings.System.CHARGING_CONTROL_LIMIT),
++                        false, chargingControlObs, UserHandle.USER_ALL);
++                updateChargingControlSettingsLocked();
+             }
+         }
+     }
+@@ -722,6 +744,60 @@ public final class BatteryService extends SystemService {
+         traceEnd();
+     }
+ 
++    private IChargingControl getChargingControlLocked() {
++        if (mChargingControl == null) {
++            IBinder binder = ServiceManager.getService(
++                    "vendor.lineage.health.IChargingControl/default");
++            if (binder != null) {
++                mChargingControl = IChargingControl.Stub.asInterface(binder);
++            }
++        }
++        return mChargingControl;
++    }
++
++    private void updateChargingControlSettingsLocked() {
++        final ContentResolver resolver = mContext.getContentResolver();
++        mChargingControlEnabled = Settings.System.getIntForUser(resolver,
++                Settings.System.CHARGING_CONTROL_ENABLED, 0, UserHandle.USER_CURRENT) != 0;
++        mChargingControlLimit = Math.max(70, Math.min(100, Settings.System.getIntForUser(
++                resolver, Settings.System.CHARGING_CONTROL_LIMIT, 80, UserHandle.USER_CURRENT)));
++        mChargingControlLimitReached = false;
++        updateChargingControlLocked();
++    }
++
++    private void updateChargingControlLocked() {
++        IChargingControl cc = getChargingControlLocked();
++        if (cc == null || mHealthInfo == null) {
++            return;
++        }
++        try {
++            if (!mChargingControlEnabled) {
++                if (mChargingControlLimitReached || !cc.getChargingEnabled()) {
++                    cc.setChargingEnabled(true);
++                }
++                mChargingControlLimitReached = false;
++                return;
++            }
++            int level = mHealthInfo.batteryLevel;
++            if (mChargingControlLimitReached) {
++                if (level < mChargingControlLimit - 1) {
++                    mChargingControlLimitReached = false;
++                }
++            } else if (level >= mChargingControlLimit) {
++                mChargingControlLimitReached = true;
++            }
++            boolean shouldCharge = !mChargingControlLimitReached;
++            if (cc.getChargingEnabled() != shouldCharge) {
++                cc.setChargingEnabled(shouldCharge);
++                Slog.i(TAG, "Charging control: level=" + level
++                        + ", limit=" + mChargingControlLimit + ", enabled=" + shouldCharge);
++            }
++        } catch (RemoteException e) {
++            Slog.e(TAG, "Failed to update charging control", e);
++            mChargingControl = null;
++        }
++    }
++
+     private static int plugType(HealthInfo healthInfo) {
+         if (healthInfo.chargerAcOnline) {
+             return BatteryManager.BATTERY_PLUGGED_AC;
+@@ -743,6 +819,8 @@ public final class BatteryService extends SystemService {
+         mBatteryLevelCritical =
+                 mHealthInfo.batteryStatus != BatteryManager.BATTERY_STATUS_UNKNOWN
+                         && mHealthInfo.batteryLevel <= mCriticalBatteryLevel;
++
++        updateChargingControlLocked();
+         mPlugType = plugType(mHealthInfo);
+ 
+         if (DEBUG) {
+-- 
+2.56.1
+
