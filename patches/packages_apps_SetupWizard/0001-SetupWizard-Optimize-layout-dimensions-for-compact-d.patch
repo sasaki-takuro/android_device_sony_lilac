@@ -1,0 +1,99 @@
+From a161080e2e8508a44aeb76c7e136553c00f3d6de Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Sat, 5 Dec 2026 16:22:44 +0900
+Subject: [PATCH] SetupWizard: Optimize layout dimensions for compact displays
+
+Change-Id: If7c1ab80e66a5120958d5854712c956784449dc3
+---
+ res/layout/setup_navigation.xml |  2 +-
+ res/layout/welcome_activity.xml |  3 ++-
+ res/values-h700dp/dimens.xml    | 16 ++++++++++++++++
+ res/values/dimens.xml           | 15 +++++++++------
+ 4 files changed, 28 insertions(+), 8 deletions(-)
+ create mode 100644 res/values-h700dp/dimens.xml
+
+diff --git a/res/layout/setup_navigation.xml b/res/layout/setup_navigation.xml
+index 459122f..7e838ae 100644
+--- a/res/layout/setup_navigation.xml
++++ b/res/layout/setup_navigation.xml
+@@ -36,7 +36,7 @@
+                     <com.airbnb.lottie.LottieAnimationView
+                         android:id="@+id/navigation_illustration"
+                         android:layout_width="match_parent"
+-                        android:layout_height="wrap_content"
++                        android:layout_height="@dimen/navigation_illustration_height"
+                         app:lottie_rawRes="@raw/lottie_system_nav_fully_gestural"
+                         app:lottie_autoPlay="true"
+                         app:lottie_loop="true" />
+diff --git a/res/layout/welcome_activity.xml b/res/layout/welcome_activity.xml
+index b5b3ef0..58f8460 100644
+--- a/res/layout/welcome_activity.xml
++++ b/res/layout/welcome_activity.xml
+@@ -32,7 +32,8 @@
+                 android:layout_width="match_parent"
+                 android:layout_height="wrap_content"
+                 android:adjustViewBounds="true"
+-                android:scaleType="centerCrop"
++                android:maxHeight="@dimen/welcome_logo_max_height"
++                android:scaleType="fitCenter"
+                 android:src="@drawable/logo" />
+ 
+             <Space
+diff --git a/res/values-h700dp/dimens.xml b/res/values-h700dp/dimens.xml
+new file mode 100644
+index 0000000..3a90501
+--- /dev/null
++++ b/res/values-h700dp/dimens.xml
+@@ -0,0 +1,16 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2013 The CyanogenMod Project
++     SPDX-FileCopyrightText: WitAqua
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <dimen name="content_margin_top">26dp</dimen>
++    <dimen name="welcome_logo_max_height">240dp</dimen>
++    <dimen name="welcome_content_container_padding_bottom">30dp</dimen>
++    <dimen name="welcome_title_text_size">56sp</dimen>
++    <dimen name="welcome_title_padding_bottom">16dp</dimen>
++    <dimen name="welcome_title_line_height">64dp</dimen>
++    <dimen name="welcome_accessibility_text_size">20sp</dimen>
++    <dimen name="navigation_illustration_height">240dp</dimen>
++</resources>
+diff --git a/res/values/dimens.xml b/res/values/dimens.xml
+index 9fc50f9..7eb0b4d 100644
+--- a/res/values/dimens.xml
++++ b/res/values/dimens.xml
+@@ -5,7 +5,7 @@
+      SPDX-License-Identifier: Apache-2.0
+ -->
+ <resources>
+-    <dimen name="content_margin_top">26dp</dimen>
++    <dimen name="content_margin_top">16dp</dimen>
+     <dimen name="content_margin_left">26dp</dimen>
+     <dimen name="content_margin_right">14dp</dimen>
+     <dimen name="location_margin_left">20dp</dimen>
+@@ -13,11 +13,14 @@
+     <dimen name="location_text_margin_right">30dp</dimen>
+     <dimen name="base_margin_top">0dp</dimen>
+ 
+-    <dimen name="welcome_content_container_padding_bottom">30dp</dimen>
++    <dimen name="welcome_logo_max_height">130dp</dimen>
++    <dimen name="welcome_content_container_padding_bottom">12dp</dimen>
+     <dimen name="welcome_content_container_padding_end">24dp</dimen>
+     <dimen name="welcome_content_container_padding_start">40dp</dimen>
+-    <dimen name="welcome_title_text_size">56sp</dimen>
+-    <dimen name="welcome_title_padding_bottom">16dp</dimen>
+-    <dimen name="welcome_title_line_height">64dp</dimen>
+-    <dimen name="welcome_accessibility_text_size">20sp</dimen>
++    <dimen name="welcome_title_text_size">34sp</dimen>
++    <dimen name="welcome_title_padding_bottom">10dp</dimen>
++    <dimen name="welcome_title_line_height">40dp</dimen>
++    <dimen name="welcome_accessibility_text_size">16sp</dimen>
++
++    <dimen name="navigation_illustration_height">115dp</dimen>
+ </resources>
+-- 
+2.56.1
+

@@ -90,6 +90,8 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 16 (WitAqua 16.2 / Lin
 11. **WitAquaMagic・XperiaParts の日本語（`values-ja`）ローカライズおよび Android 16 Edge-to-Edge 表示崩れ修正**:
   - `packages/apps/WitAquaMagic` の未翻訳項目および `XperiaParts` の各種設定項目を日本語化。
   - `XperiaParts`（`DeviceSettingsActivity`）に `WindowInsets`（`systemBars` / `displayCutout`）のパディング適用を追加し、Android 16 でのステータスバー・ナビゲーションバーとの重なり（表示崩れ）を解消。
+12. **初期セットアップウィザード（`SetupWizard`）のコンパクト画面向けレイアウト最適化**:
+  - SO-02K の論理画面高さ（640dp）でようこそ画面やジェスチャー設定が1画面に収まるよう、ロゴ・アニメーション表示上限と文字・余白寸法を最適化。
 
 ---
 
@@ -115,7 +117,7 @@ repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 ```
 
 ### 4. ビルドシステムおよびフレームワークへのパッチ適用
-`device/sony/lilac/patches/` 配下に格納されている 17 個のパッチを適用します。
+`device/sony/lilac/patches/` 配下に格納されている 18 個のパッチを適用します。
 ```bash
 # build/make
 git -C build/make am ${PWD}/device/sony/lilac/patches/build_make/*.patch
@@ -134,6 +136,9 @@ git -C hardware/qcom-caf/msm8998/media am ${PWD}/device/sony/lilac/patches/hardw
 
 # packages/apps/WitAquaMagic
 git -C packages/apps/WitAquaMagic am ${PWD}/device/sony/lilac/patches/packages_apps_WitAquaMagic/*.patch
+
+# packages/apps/SetupWizard
+git -C packages/apps/SetupWizard am ${PWD}/device/sony/lilac/patches/packages_apps_SetupWizard/*.patch
 
 # packages/modules/Connectivity
 git -C packages/modules/Connectivity am ${PWD}/device/sony/lilac/patches/packages_modules_Connectivity/*.patch
@@ -167,6 +172,8 @@ m bacon
   - レガシー HAL（HAL 1.0 / 1.4+）との互換性維持のための `RadioState` マッピング修正。
 - **`hardware_qcom-caf_msm8998_media`**:
   - `yoshino-common` の `qcom-caf` 名前空間をインポートする `soong_namespace` 定義を追加。
+- **`packages_apps_SetupWizard`**:
+  - 高さ 640dp クラスのコンパクト画面向けにようこそ画面のロゴ・タイトルサイズおよびジェスチャー設定アニメーションの高さを最適化。
 - **`packages_apps_WitAquaMagic`**:
   - `WitAquaMagic`（スプーフィング・開発者向けオプション等）の日本語翻訳リソース（`values-ja`）を追加。
 - **`packages_modules_Connectivity`**:
