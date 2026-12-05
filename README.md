@@ -1,10 +1,10 @@
-# [Unofficial] Sony Xperia XZ1 Compact (SO-02K) を Android 16 化するビルド設定・手順書（LineageOS 23.2 ベース / 国内VoLTE対応）
+# [Unofficial] Sony Xperia XZ1 Compact (SO-02K) を Android 16 化するビルド設定・手順書（AxionOS ベース / 国内VoLTE対応）
 
 ## これは何？
-NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 16 (LineageOS 23.2 / 非公式・Unofficial)** を導入し、日本国内の **VoLTE 通話やデータ通信を正常に利用可能とするための非公式デバイスツリー・ビルド手順書** です。
+NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 16 (AxionOS / 非公式・Unofficial)** を導入し、日本国内の **VoLTE 通話やデータ通信を正常に利用可能とするための非公式デバイスツリー・ビルド手順書** です。
 
 * **対象端末**: Xperia XZ1 Compact（NTTドコモ SO-02K）
-* **ベースOS**: LineageOS 23.2（Android 16）
+* **ベースOS**: AxionOS（Android 16 / `axion-16-dcm` ブランチ）
 * **主な特徴**: ドコモ回線・au回線での国内 VoLTE 通話およびデータ通信の動作を維持、SO-02K 固有プロパティ群（`ro.semc.*` 等）の完全復元
 
 ---
@@ -76,23 +76,28 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 16 (LineageOS 23.2 / �
    * 不意のベースバンド書き換えや競合を防ぐため、`sony-modem-switcher` サービスの自動起動停止および `OpenCustomizationSelector`（モデム切り替え機能）をオミット・無効化。
 5. **KernelSU（KernelSU Next）のデフォルト非搭載**:
    * ビルド時に `WITH_KSU=true` を明示しない限りカーネル組み込みを行わない構成とし、標準リリースではオミット（標準のクリーンなカーネル状態を維持）。
+6. **AxionOS 固有構成・XperiaParts・libsensorfix・APN 配置の最適化**:
+   * `lineage_lilac_dcm.mk` に AxionOS 固有フラグ・メタデータを設定し、ROM 標準の `fonts_customization.xml` との配置競合を解消。
+   * カスタム `apns-conf.xml` を `prebuilt_etc_xml`（`product/etc`・`overrides` 指定）で配置。
+   * `yoshino-common` の `XperiaParts` に日本語リソース（`values-ja`）および Android 16 エッジツーエッジ表示向け `WindowInsets` を適用。
+   * `libsensorfix` の HIDL 戻り値検証および `DEAD_OBJECT` 発生時の `ISensorManager` 再取得対応と、AxionOS 共通互換 SELinux 型定義を追加。
 
 ---
 
-## LineageOS 23.2 ビルド再現手順
+## AxionOS（Android 16）ビルド再現手順
 
 ### 1. ワークスペースの初期化
 ```bash
-mkdir -p ~/lineage-23.2
-cd ~/lineage-23.2
-repo init -u https://github.com/LineageOS/android.git -b lineage-23.2 --git-lfs
+mkdir -p ~/axion-16
+cd ~/axion-16
+repo init -u https://github.com/AxionAOSP/android.git -b lineage-23.2 --git-lfs
 ```
 
 ### 2. ローカルマニフェストの配置
 本リポジトリに含まれる再現用マニフェストを取得して配置します。
 ```bash
 mkdir -p .repo/local_manifests
-curl -sL https://raw.githubusercontent.com/sasaki-takuro/android_device_sony_lilac/lineage-23.2-dcm/lilac_manifest.xml -o .repo/local_manifests/lilac.xml
+curl -sL https://raw.githubusercontent.com/sasaki-takuro/android_device_sony_lilac/axion-16-dcm/lilac_manifest.xml -o .repo/local_manifests/lilac.xml
 ```
 
 ### 3. ソースコードの同期
@@ -131,8 +136,8 @@ git -C packages/modules/Wifi am ${PWD}/device/sony/lilac/patches/packages_module
 ### 5. ビルド実行
 ```bash
 source build/envsetup.sh
-lunch lineage_lilac_dcm-bp4a-userdebug
-m bacon
+axion lilac_dcm userdebug va
+ax -b
 ```
 
 ---
@@ -155,7 +160,7 @@ m bacon
 * **`packages_apps_SetupWizard`**:
   * 高さ 640dp クラスのコンパクト画面向けにようこそ画面のロゴ・タイトルサイズおよびジェスチャー設定アニメーションの高さを最適化。
 * **`packages_modules_Connectivity`**:
-  * レガシー Linux 4.4 カーネル向けに BPF の 4.14+ バージョンチェックをバイパス。
+  * レガシー Linux 4.4 カーネル向けにルート権限での BPF プログラム/マップ ID チェックをカーネルバージョン条件でガード。
   * `dump()` 内の `sLocalNetAccessMap` に対する null チェックを修正。
   * レガシー環境で存在しない `local_net` BPF マップを安全にスキップする修正。
   * バックポート済み環境向けに `NetBpfLoad` での `BPF_MAP_TYPE_LPM_TRIE` の 4.14+ 制限を解除。
@@ -170,6 +175,8 @@ m bacon
 
 Special thanks to all the upstream developers and communities whose dedicated work made this project possible:
 
+- **[AxionAOSP Project](https://github.com/AxionAOSP)**
+  - 高機能かつ洗練された Android 16 カスタムROM基盤の提供 / Providing a feature-rich and refined Android 16 custom ROM base
 * **[LineageOS Project](https://github.com/LineageOS)**
   * Android オープンソースカスタムROMの強固な基盤システムの提供 / Providing the solid foundation of the open-source Android platform
 * **[LineageOS-UL](https://github.com/LineageOS-UL)**
