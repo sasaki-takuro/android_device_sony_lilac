@@ -68,6 +68,4 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     DeskClockWidgetColorFix
 
-PRODUCT_COPY_FILES += \
-    device/sony/lilac/fonts/fonts_customization.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/fonts_customization.xml
 
