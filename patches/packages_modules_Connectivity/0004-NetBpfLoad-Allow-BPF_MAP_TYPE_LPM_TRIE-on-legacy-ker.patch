@@ -1,0 +1,30 @@
+From 0dca4b565afe462cd5dce5e0f8beafc96557f744 Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Sat, 5 Dec 2026 23:33:03 +0900
+Subject: [PATCH 4/5] NetBpfLoad: Allow BPF_MAP_TYPE_LPM_TRIE on legacy kernels
+ with backported support
+
+Change-Id: I917c82ebe16c0128c50677884b91c16d86540b4e
+---
+ bpf/loader/NetBpfLoad.cpp | 5 +----
+ 1 file changed, 1 insertion(+), 4 deletions(-)
+
+diff --git a/bpf/loader/NetBpfLoad.cpp b/bpf/loader/NetBpfLoad.cpp
+index 293f44510a..789e2acacc 100644
+--- a/bpf/loader/NetBpfLoad.cpp
++++ b/bpf/loader/NetBpfLoad.cpp
+@@ -787,10 +787,7 @@ static int pinMap(const borrowed_fd& fd, const struct bpf_map_def& mapDef) {
+ }
+ 
+ static bool isMapTypeSupported(enum bpf_map_type type) {
+-    if (type == BPF_MAP_TYPE_LPM_TRIE && !isAtLeastKernelVersion(4, 14)) {
+-        // On Linux Kernels older than 4.14 this map type doesn't exist - autoskip.
+-        return false;
+-    }
++    (void)type;
+     return true;
+ }
+ 
+-- 
+2.56.1
+
