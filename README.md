@@ -92,6 +92,9 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 16 (WitAqua 16.2 / Lin
   - `XperiaParts`（`DeviceSettingsActivity`）に `WindowInsets`（`systemBars` / `displayCutout`）のパディング適用を追加し、Android 16 でのステータスバー・ナビゲーションバーとの重なり（表示崩れ）を解消。
 12. **初期セットアップウィザード（`SetupWizard`）のコンパクト画面向けレイアウト最適化**:
   - SO-02K の論理画面高さ（640dp）でようこそ画面やジェスチャー設定が1画面に収まるよう、ロゴ・アニメーション表示上限と文字・余白寸法を最適化。
+13. **Linux 4.4 カーネル向け eBPF 4.19 相当バックポートおよび `ro.bpf.kver_override=4.19.0` 対応**:
+  - `kernel/sony/msm8998` に `BPF_PROG_TYPE_CGROUP_SOCK_ADDR`（`bind` / `connect` / `sendmsg` / `recvmsg` フック）、`BPF_PROG_QUERY`、`BPF_OBJ_GET_NEXT_ID`、`BPF_OBJ_GET_INFO_BY_FD`、`bpf_skb_adjust_room` / `bpf_skb_load_bytes_relative` ヘルパー等をバックポート。
+  - `NetBpfLoad` での BTF 読み込みバイパスと合わせて `ro.bpf.kver_override=4.19.0` を有効化し、4.19 相当の `clatd`・テザリングオフロード・cgroup ソケット制御 BPF を動作可能にした。
 
 ---
 
