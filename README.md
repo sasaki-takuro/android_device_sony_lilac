@@ -74,6 +74,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 16 (Project Sakura 16.
 7. **Project Sakura 16.3 向け UI・構成調整**:
   - Project Sakura 16.3 向けにブラーおよび顔認証（Face Unlock）設定を無効化。
   - Sakura 固有設定メニュー（`Settings` / `SakuraSettings`）および Sony 拡張設定（`XperiaParts`）の日本語リソース（`values-ja`）を追加。
+  - Android 16 の Edge-to-Edge 表示に対応するため、`XperiaParts` にシステムバー（ステータスバー・ナビゲーションバー）領域の `WindowInsets` パディング適用を追加。
 
 ---
 
