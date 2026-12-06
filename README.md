@@ -81,6 +81,10 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 16 (AxionOS / 非公�
    * カスタム `apns-conf.xml` を `prebuilt_etc_xml`（`product/etc`・`overrides` 指定）で配置。
    * `yoshino-common` の `XperiaParts` に日本語リソース（`values-ja`）および Android 16 エッジツーエッジ表示向け `WindowInsets` を適用。
    * `libsensorfix` の HIDL 戻り値検証および `DEAD_OBJECT` 発生時の `ISensorManager` 再取得対応と、AxionOS 共通互換 SELinux 型定義を追加。
+7. **SELinux Enforcing 化および USB 初期設定・プロパティの整理**:
+   * カーネル引数から `androidboot.selinux=permissive` を削除し、SELinux **Enforcing** モードで起動・動作するようポリシー（`system_app` の `cgroup` 検索権限など）を整備。
+   * `vendor.prop` から `system.prop` と重複していた `default_prop` 書き込みプロパティを削除して起動時の `avc: denied` を解消。
+   * デフォルト USB 構成を `mtp`（`persist.sys.usb.config=mtp`）に設定し、初回起動時に ADB が自動で有効にならない構成へ変更。
 
 ---
 
