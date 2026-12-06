@@ -64,14 +64,16 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 16 (DerpFest 16.2 / �
   - `vendor_init.te`、`hal_camera_somc.te`、`lilac_enforcing.te` 等を整備し、Enforcing 運用に必要な権限を付与。
   - `AT_SECURE` 環境下で `LD_PRELOAD` / `LD_LIBRARY_PATH` が無効化されてもカメラ HAL および `cacaoserver` が正常動作するよう、プロプライエタリ ELF バイナリ群へ `RUNPATH=/vendor/lib/cama15` および `NEEDED`（`libsensorfix.so` / `libsonypiecompat.so`）を `patchelf` で埋め込み。
 3. **初期ブート時の ADB 無効化**:
-  - `yoshino-common` の `system.prop` におけるデフォルトブート時 ADB 有効化プロパティ（`persist.service.adb.enable=1` 等）をコメントアウトし、開発者向けオプションから明示的に有効化するまで ADB が立ち上がらない構成に変更。
-4. **アサートおよびターゲット名正規化**:
+  - `yoshino-common` の `system.prop` にて `persist.sys.usb.config=mtp` を指定し、初期起動時のデフォルト USB 構成を MTP のみに設定。開発者向けオプションから明示的に有効化するまで ADB が立ち上がらない構成に変更。
+4. **XperiaParts の日本語化および Android 16 Edge-to-Edge 表示対応**:
+  - `XperiaParts` の各種設定項目に日本語リソース（`values-ja`）を追加するとともに、`DeviceSettingsActivity` にシステムバー／ディスプレイカットアウト用の `WindowInsets` パディングを適用し、上下端の画面見切れを解消。
+5. **アサートおよびターゲット名正規化**:
   - 機種判定から `G8441` を排除し、`SO-02K` 向けターゲットとして統一。
-5. **モデム書き換え機能・サービスのオミット**:
+6. **モデム書き換え機能・サービスのオミット**:
   - 不意のベースバンド書き換えや競合を防ぐため、`sony-modem-switcher` サービスの自動起動停止および `OpenCustomizationSelector`（モデム切り替え機能）をオミット・無効化。
-6. **KernelSU（KernelSU Next）のデフォルト非搭載**:
+7. **KernelSU（KernelSU Next）のデフォルト非搭載**:
   - ビルド時に `WITH_KSU=true` を明示しない限りカーネル組み込みを行わない構成とし、標準リリースではオミット（標準のクリーンなカーネル状態を維持）。
-7. **DerpFest 16.2 Vanilla ビルド構成調整**:
+8. **DerpFest 16.2 Vanilla ビルド構成調整**:
   - GMS 依存を排除した Vanilla 構成でビルドするため、`vendor/lineage` 側のデフォルト GMS 同梱設定を無効化。
 
 ---
@@ -151,7 +153,7 @@ git -C vendor/lineage am ${PWD}/device/sony/lilac/patches/vendor_lineage/*.patch
 ```bash
 source build/envsetup.sh
 lunch lineage_lilac_dcm-bp4a-userdebug
-m bacon
+m derp
 ```
 ---
 
