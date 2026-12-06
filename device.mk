@@ -36,10 +36,8 @@ PRODUCT_PACKAGES += \
 
 # Sony Prebuilts (Framework and Permissions)
 PRODUCT_PACKAGES += \
-    com.sony.device \
     com.sonymobile.album \
     com.sonymobile.album.internal \
-    com.sony.device.xml \
     com.sonymobile.album.xml \
     com.sonymobile.album.internal.xml \
     privapp-permissions-sony.xml
