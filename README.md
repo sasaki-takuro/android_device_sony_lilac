@@ -92,11 +92,11 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 16 (WitAqua 16.2 / Lin
   - `XperiaParts`（`DeviceSettingsActivity`）に `WindowInsets`（`systemBars` / `displayCutout`）のパディング適用を追加し、Android 16 でのステータスバー・ナビゲーションバーとの重なり（表示崩れ）を解消。
 12. **初期セットアップウィザード（`SetupWizard`）のコンパクト画面向けレイアウト最適化**:
   - SO-02K の論理画面高さ（640dp）でようこそ画面やジェスチャー設定が1画面に収まるよう、ロゴ・アニメーション表示上限と文字・余白寸法を最適化。
-13. **Linux 4.4 カーネル向け eBPF 4.19 相当バックポートおよび `ro.bpf.kver_override=4.19.0` 対応**:
-   - `kernel/sony/msm8998` に `BPF_PROG_TYPE_CGROUP_SOCK_ADDR`（`bind` / `connect` / `sendmsg` / `recvmsg` フック・8バイトコンテキストアクセス対応）、`BPF_PROG_QUERY`、`BPF_OBJ_GET_NEXT_ID`、`BPF_OBJ_GET_INFO_BY_FD`、`BPF_PROG_GET_FD_BY_ID` / `BPF_MAP_GET_FD_BY_ID`、`bpf_skb_adjust_room` / `bpf_skb_load_bytes_relative` ヘルパー等をバックポート。
-   - `NetBpfLoad` での BTF 読み込みバイパスと合わせて `ro.bpf.kver_override=4.19.0` を有効化し、4.19 相当の `clatd`・テザリングオフロード・cgroup ソケット制御 BPF を動作可能にした。
-14. **Linux 4.4 カーネル向け `cgroup v2 freezer`・PSI・TCP BBR のバックポート**:
-   - Android 16 のアプリ凍結機構向けに `cgroup.freeze` および `BINDER_FREEZE` をバックポート。
+13. **Linux 4.4 カーネル向け eBPF 4.19 相当バックポート・カーネル BTF 公開および `ro.bpf.kver_override=4.19.0` 対応**:
+   - `kernel/sony/msm8998` に `BPF_PROG_TYPE_CGROUP_SOCK_ADDR`（`bind` / `connect` / `sendmsg` / `recvmsg` フック・8バイトコンテキストアクセス対応）、`BPF_MAP_TYPE_RINGBUF`、`BPF_MAP_FREEZE` / `BPF_F_{RDONLY,WRONLY}_PROG`、`BPF_PROG_QUERY`、`BPF_OBJ_GET_NEXT_ID`、`BPF_OBJ_GET_INFO_BY_FD`、`BPF_PROG_GET_FD_BY_ID` / `BPF_MAP_GET_FD_BY_ID`、`bpf_skb_adjust_room` / `bpf_skb_load_bytes_relative` ヘルパー等をバックポート。
+   - `CONFIG_DEBUG_INFO_BTF` 有効化およびビルド時生成したスタンドアロン `vmlinux.btf` を `/sys/kernel/btf/vmlinux` へ公開（`yoshino-common` 側のバインドマウント設定を含む）し、`ro.bpf.kver_override=4.19.0` と合わせて 4.19 相当の `clatd`・テザリングオフロード・cgroup ソケット制御 BPF を動作可能にした。
+14. **Linux 4.4 カーネル向け `cgroup v2 freezer`・Binder 拡張・PSI・TCP BBR のバックポート**:
+   - Android 16 のアプリ凍結機構向けに `cgroup.freeze`、`BINDER_FREEZE` / `BINDER_GET_FROZEN_INFO`、`BR_TRANSACTION_PENDING_FROZEN` 整合修正、および `oneway` スパム検知（`BR_ONEWAY_SPAM_SUSPECT`）をバックポート。
    - あわせてメモリ・I/O 負荷計測用の Pressure Stall Information（PSI）および TCP BBR 輻輳制御（既定 qdisc: FQ）をバックポート・有効化。
 15. **TA（Trim Area）パーティション権限設定による `tad` / `miscta` 正常稼働（`yoshino-common` 側）**:
    - `ueventd.rc` にて `/dev/block/platform/soc/1da4000.ufshc/by-name/TA` に `0770`（`oem_2997`）を設定し、SELinux `Enforcing` 環境下で `tad` および `miscta` HAL が正常稼働するよう修正。
