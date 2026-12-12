@@ -46,7 +46,6 @@ ifneq ($(filter lineage_lilac lineage_lilac_dcm,$(TARGET_PRODUCT)),)
     BOARD_KERNEL_CMDLINE := $(filter-out androidboot.selinux=permissive,$(BOARD_KERNEL_CMDLINE))
     # aconfig initializes before userdata is available on legacy lilac.
     BOARD_ROOT_EXTRA_FOLDERS += metadata/aconfig
-    BOARD_KERNEL_CMDLINE += androidboot.lilac_aconfig_tmpfs=1
     PRODUCT_PRIVATE_SEPOLICY_DIRS += device/sony/lilac/sepolicy/private
     BOARD_VENDOR_SEPOLICY_DIRS += device/sony/lilac/sepolicy/vendor
 endif

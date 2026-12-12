@@ -25,6 +25,10 @@ PRODUCT_BRAND := Sony
 PRODUCT_MODEL := G8441
 PRODUCT_MANUFACTURER := Sony
 
+# This early mount must run in init's system context.
+PRODUCT_COPY_FILES += \
+    device/sony/lilac/rootdir/etc/init/lilac-aconfig.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/lilac-aconfig.rc
+
 #PRODUCT_BUILD_PROP_OVERRIDES += \
 #    PRODUCT_NAME=lilac \
 #    PRIVATE_BUILD_DESC="G8441-user 9 47.2.A.11.228 3311891731 release-keys"
