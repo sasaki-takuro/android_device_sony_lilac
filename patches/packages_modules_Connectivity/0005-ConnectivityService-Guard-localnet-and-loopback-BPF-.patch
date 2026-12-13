@@ -1,0 +1,62 @@
+From c7d64f7ce7a12030493ec1a65d6a463ffe87d644 Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Sun, 13 Dec 2026 21:08:35 +0900
+Subject: [PATCH 5/5] ConnectivityService: Guard localnet and loopback BPF
+ ringbuf consumers when maps are absent
+
+Change-Id: Ia8a714dcbee7a01c13d7bd0682534f3c327af956
+---
+ .../android/server/ConnectivityService.java   | 23 +++++++++++++++++--
+ 1 file changed, 21 insertions(+), 2 deletions(-)
+
+diff --git a/service/src/com/android/server/ConnectivityService.java b/service/src/com/android/server/ConnectivityService.java
+index 7682d50826..0bf5b04f8a 100644
+--- a/service/src/com/android/server/ConnectivityService.java
++++ b/service/src/com/android/server/ConnectivityService.java
+@@ -1966,6 +1966,24 @@ public class ConnectivityService extends IConnectivityManager.Stub
+             return SdkLevel.isAtLeastB();
+         }
+ 
++        public boolean isLocalNetNoteOpRingbufAvailable() {
++            try {
++                return Os.access("/sys/fs/bpf/netd_shared/map_netd_local_net_note_op_ringbuf",
++                        OsConstants.F_OK);
++            } catch (ErrnoException e) {
++                return false;
++            }
++        }
++
++        public boolean isLoopbackAccessRingbufAvailable() {
++            try {
++                return Os.access("/sys/fs/bpf/netd_shared/map_netd_loopback_access_ringbuf",
++                        OsConstants.F_OK);
++            } catch (ErrnoException e) {
++                return false;
++            }
++        }
++
+         public boolean isAtLeast25Q4() {
+             return SdkUtil.isAtLeast25Q4();
+         }
+@@ -2655,7 +2673,7 @@ public class ConnectivityService extends IConnectivityManager.Stub
+                 ? mDeps.makeMultiProxyTracker(mContext, mHandler)
+                 : mDeps.makeProxyTracker(mContext, mHandler);
+ 
+-        if (mDeps.isAtLeastB()) {
++        if (mDeps.isAtLeastB() && mDeps.isLocalNetNoteOpRingbufAvailable()) {
+             mLocalNetEventListener = mDeps.getLocalNetEventListener(
+                     mContext,
+                     mHandler.getLooper(),
+@@ -5082,7 +5100,8 @@ public class ConnectivityService extends IConnectivityManager.Stub
+             mSatisfiedByLocalNetworkMetrics.start();
+         }
+ 
+-        if (mBpfNetMaps.isLoopbackAccessMetricsEnabled()) {
++        if (mBpfNetMaps.isLoopbackAccessMetricsEnabled()
++                && mDeps.isLoopbackAccessRingbufAvailable()) {
+             BpfEventPoller.nativeInitLoopbackEventConsumer();
+         }
+ 
+-- 
+2.56.1
+

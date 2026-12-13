@@ -1,0 +1,35 @@
+From e033816a48b76954a97151a8155bc5fb28fe627e Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Sun, 13 Dec 2026 14:34:45 +0900
+Subject: [PATCH 4/5] bpf: Extend 4.19 ingress/egress stats programs to MAXAPI
+
+Change-Id: I7db909b748b8df07706eb98afccb18458293ee4e
+---
+ bpf/progs/netd.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/bpf/progs/netd.c b/bpf/progs/netd.c
+index e4cd7c93b4..28809c62ce 100644
+--- a/bpf/progs/netd.c
++++ b/bpf/progs/netd.c
+@@ -1020,7 +1020,7 @@ DEFINE_NETD_BPF_PROG_RANGES(ingress, stats, 5_4, INF, T, 25Q4)
+ }
+ 
+ // Android T/U/V 4.19
+-DEFINE_NETD_BPF_PROG_RANGES(ingress, stats, 4_19, 5_4, T, 25Q2)
++DEFINE_NETD_BPF_PROG_RANGES(ingress, stats, 4_19, 5_4, T, MAXAPI)
+ (struct __sk_buff* skb) {
+ return bpf_traffic_account(skb, INGRESS, KVER_4_19, API(T));
+ }
+@@ -1076,7 +1076,7 @@ DEFINE_NETD_BPF_PROG_RANGES(egress, stats, 5_4, INF, T, 25Q4)
+ }
+ 
+ // Android T/U/V 4.19
+-DEFINE_NETD_BPF_PROG_RANGES(egress, stats, 4_19, 5_4, T, 25Q2)
++DEFINE_NETD_BPF_PROG_RANGES(egress, stats, 4_19, 5_4, T, MAXAPI)
+ (struct __sk_buff* skb) {
+ return bpf_traffic_account(skb, EGRESS, KVER_4_19, API(T));
+ }
+-- 
+2.56.1
+

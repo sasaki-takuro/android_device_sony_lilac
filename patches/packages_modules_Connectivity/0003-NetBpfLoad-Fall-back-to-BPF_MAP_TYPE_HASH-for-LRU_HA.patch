@@ -1,0 +1,30 @@
+From 1a7ffc41b6726fbbb9969352738535db0deb0670 Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Sun, 13 Dec 2026 08:56:49 +0900
+Subject: [PATCH 3/5] NetBpfLoad: Fall back to BPF_MAP_TYPE_HASH for LRU_HASH
+ on legacy kernels
+
+Change-Id: Ibffb343d5560351c1bef21aaad4fdd863eefcaf9
+---
+ bpf/loader/NetBpfLoad.cpp | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/bpf/loader/NetBpfLoad.cpp b/bpf/loader/NetBpfLoad.cpp
+index c7c3e6eae7..08a47ae96e 100644
+--- a/bpf/loader/NetBpfLoad.cpp
++++ b/bpf/loader/NetBpfLoad.cpp
+@@ -760,6 +760,11 @@ static enum bpf_map_type sanitizeMapType(enum bpf_map_type type) {
+         // programs as being 5.4+...
+         return  BPF_MAP_TYPE_HASH;
+     }
++    if (type == BPF_MAP_TYPE_LRU_HASH && !isAtLeastKernelVersion(5, 4)) {
++        // Legacy kernels without backported LRU_HASH support can fall back to standard HASH
++        // when the maps are only referenced by skipped 5.10+ programs.
++        return BPF_MAP_TYPE_HASH;
++    }
+     // No sanitization is required.
+     return type;
+ }
+-- 
+2.56.1
+
