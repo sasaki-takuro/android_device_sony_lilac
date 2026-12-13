@@ -55,6 +55,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けに、**LineageO
 ## 適用パッチ一覧（`patches/`）
 レガシー Linux 4.4 カーネル環境で LineageOS 24.0（Android 17）を起動させるための最小限の互換パッチを `patches/` 配下に格納しています。
 
+- **`build_make`**: `sign_target_files_apks` 実行時に `avb_avbtool` が未定義の場合に `avbtool` へフォールバックする修正。
 - **`hardware_interfaces`**: `libhealthloop` の `filterPowerSupplyEvents` BPF プログラムから `CRITICAL` フラグを除外。
 - **`packages_modules_Connectivity`**: Linux 4.4 カーネル向けに BPF バージョンチェック・BTF ロード・`LRU_HASH` および不在の BPF マップ／リングバッファ参照をバイパス・フォールバックする修正（5 パッチ）。
 - **`system_core`**: `init` のレガシーカーネル向けセッションキーリング処理を復元。
