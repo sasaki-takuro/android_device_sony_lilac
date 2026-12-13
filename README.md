@@ -1,7 +1,7 @@
-# [EXPERIMENTAL / WIP] Sony Xperia XZ1 Compact (SO-02K) LineageOS 24.0 (Android 17) 実験開発テストビルド
+# [Unofficial] [EXPERIMENTAL / WIP] Sony Xperia XZ1 Compact (SO-02K) LineageOS 24.0 (Android 17) 実験開発テストビルド
 
 ## これは何？
-NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けに、**LineageOS 24.0 (Android 17) の立ち上げ（Boot Milestone）を目的として作成した実験開発テストビルド用のデバイスツリー・パッチ集** です。
+NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けに、**LineageOS 24.0 (Android 17 / 非公式・Unofficial) の立ち上げ（Boot Milestone）を目的として作成した実験開発テストビルド用の非公式デバイスツリー・パッチ集** です。
 
 - **対象端末**: Xperia XZ1 Compact（NTTドコモ SO-02K / `lilac_dcm`）
 - **ベースOS**: LineageOS 24.0（Android 17 / 非公式・Unofficial）
