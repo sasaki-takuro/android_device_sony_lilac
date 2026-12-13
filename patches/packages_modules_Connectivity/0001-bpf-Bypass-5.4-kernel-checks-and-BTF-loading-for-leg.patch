@@ -1,0 +1,117 @@
+From 4b80298c0301b1742a2b7b8ed4f5a708912bb736 Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Sun, 13 Dec 2026 07:30:15 +0900
+Subject: [PATCH 1/5] bpf: Bypass 5.4+ kernel checks and BTF loading for legacy
+ kernels
+
+Change-Id: Ib7f93ca85a78dd3777bc2af31808daccd780bd3f
+---
+ bpf/loader/NetBpfLoad.cpp | 47 ++++++++-------------------------------
+ bpf/netd/BpfHandler.cpp   |  5 +----
+ 2 files changed, 10 insertions(+), 42 deletions(-)
+
+diff --git a/bpf/loader/NetBpfLoad.cpp b/bpf/loader/NetBpfLoad.cpp
+index 7ba3247dcc..c7c3e6eae7 100644
+--- a/bpf/loader/NetBpfLoad.cpp
++++ b/bpf/loader/NetBpfLoad.cpp
+@@ -735,10 +735,7 @@ static int pinMap(const borrowed_fd& fd, const struct bpf_map_def& mapDef) {
+ }
+ 
+ static bool isMapTypeSupported(enum bpf_map_type type) {
+-    if (type == BPF_MAP_TYPE_LPM_TRIE && !isAtLeastKernelVersion(4, 14)) {
+-        // On Linux Kernels older than 4.14 this map type doesn't exist - autoskip.
+-        return false;
+-    }
++    (void)type;
+     return true;
+ }
+ 
+@@ -773,7 +770,8 @@ static int createMaps(const ElfObject& elfObj, const span<const struct bpf_map_d
+     span<const char> btfData;
+     struct btf *btf = NULL;
+     auto btfGuard = base::make_scope_guard([&btf] { if (btf) btf__free(btf); });
+-    if (isAtLeastKernelVersion(4, 19)) {
++    // Bypassed BTF loading on legacy kernel without BPF_BTF_LOAD
++    if (false && isAtLeastKernelVersion(4, 19)) {
+         // On Linux Kernels older than 4.18 BPF_BTF_LOAD command doesn't exist.
+         ret = elfObj.readSectionByName(".BTF", btfData);
+         if (ret) {
+@@ -1275,7 +1273,7 @@ static int loadProgByLibbpf(const char* const elfPath) {
+     ret = bpf_object__load(obj);
+     if (ret) return ret;
+     // On Linux Kernels older than 4.18 BPF_BTF_LOAD command doesn't exist.
+-    if (isAtLeastKernelVersion(4, 19) && bpf_object__btf_fd(obj) < 0) return -1;
++    if (false && isAtLeastKernelVersion(4, 19) && bpf_object__btf_fd(obj) < 0) return -1;
+ 
+     ret = pinMaps(obj, md);
+     if (ret) return ret;
+@@ -1553,37 +1551,10 @@ static int doLoad(char** argv, char * const envp[]) {
+         return 3;
+     }
+ 
+-    // U bumps the kernel requirement up to 4.14
+-    if (isAtLeastU && !isAtLeastKernelVersion(4, 14)) {
+-        ALOGE("Android U requires kernel 4.14.");
+-        return 4;
+-    }
+-
+-    // V bumps the kernel requirement up to 4.19
+-    // see also: //system/netd/tests/kernel_test.cpp TestKernel419
+-    if (isAtLeastV && !isAtLeastKernelVersion(4, 19)) {
+-        ALOGE("Android V requires kernel 4.19.");
+-        return 5;
+-    }
+-
+-    // 25Q2 bumps the kernel requirement up to 5.4
+-    // see also: //system/netd/tests/kernel_test.cpp TestKernel54
+-    if (isAtLeast25Q2 && !isAtLeastKernelVersion(5, 4)) {
+-        ALOGE("Android 25Q2 requires kernel 5.4.");
+-        return 6;
+-    }
+-
+-    // 25Q4 bumps the kernel requirement up to 5.10
+-    // see also: //system/netd/tests/kernel_test.cpp TestKernel510
+-    if (isAtLeast25Q4 && !isAtLeastKernelVersion(5, 10)) {
+-        ALOGE("Android 25Q4 requires kernel 5.10.");
+-        return 7;
+-    }
+-
+-    // 26Q4 bumps the kernel requirement up to 5.15
+-    if (isAtLeast26Q4 && !isAtLeastKernelVersion(5, 15)) {
+-        ALOGE("Android 26Q4 requires kernel 5.15.");
+-        return 7;
++    // Bypassed 4.14+ kernel requirements for legacy kernels with backported features via ro.bpf.kver_override
++    if (!isAtLeastKernelVersion(4, 9)) {
++        ALOGE("Kernel version < 4.9 is unsupported.");
++        return 3;
+     }
+ 
+     // Technically already required by U, but only enforce on V+
+@@ -1624,7 +1595,7 @@ static int doLoad(char** argv, char * const envp[]) {
+             bad = true; \
+         }
+ 
+-        REQUIRE(4, 19, 236)
++        REQUIRE(4, 19, 0)
+         REQUIRE(5, 4, 186)
+         REQUIRE(5, 10, 199)
+         REQUIRE(5, 15, 136)
+diff --git a/bpf/netd/BpfHandler.cpp b/bpf/netd/BpfHandler.cpp
+index 9b57548b54..d8715ec6ee 100644
+--- a/bpf/netd/BpfHandler.cpp
++++ b/bpf/netd/BpfHandler.cpp
+@@ -134,10 +134,7 @@ static Result<void> initPrograms(const char* cg2_path) {
+         return Error() << "V+ platform with kernel version < 4.19.0 is unsupported";
+     }
+ 
+-    // 25Q2 bumps the kernel requirement up to 5.4
+-    if (isAtLeast25Q2 && !isAtLeastKernelVersion(5, 4)) {
+-        return Error() << "25Q2+ platform with kernel version < 5.4.0 is unsupported";
+-    }
++    // Bypassed 5.4+ kernel requirement for legacy kernels with backported features via ro.bpf.kver_override
+ 
+     unique_fd cg_fd(open(cg2_path, O_DIRECTORY | O_RDONLY | O_CLOEXEC));
+     if (!cg_fd.ok()) return Error(errno) << "Opening cgroup dir failed";
+-- 
+2.56.1
+

@@ -1,0 +1,24 @@
+From 440c6795453c7d17d89f0bbf50228817cb8f3305 Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Sun, 13 Dec 2026 09:12:21 +0900
+Subject: [PATCH] libhealthloop: Drop CRITICAL flag from
+ filterPowerSupplyEvents BPF program
+
+Change-Id: I1df064f8f98c90b8b212cd09be0a50d50f7b3d0d
+---
+ health/utils/libhealthloop/filterPowerSupplyEvents.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/health/utils/libhealthloop/filterPowerSupplyEvents.c b/health/utils/libhealthloop/filterPowerSupplyEvents.c
+index 6f295c7098..84ddec7e86 100644
+--- a/health/utils/libhealthloop/filterPowerSupplyEvents.c
++++ b/health/utils/libhealthloop/filterPowerSupplyEvents.c
+@@ -76,4 +76,4 @@ DEFINE_BPF_PROG("skfilter/power_supply", AID_ROOT, AID_SYSTEM, skfilter_power_su
+ }
+ 
+ LICENSE("Apache 2.0");
+-CRITICAL("healthd");
++// CRITICAL("healthd"); // Disabled for legacy Linux 4.4 kernel without bounded loop verifier
+-- 
+2.56.1
+
