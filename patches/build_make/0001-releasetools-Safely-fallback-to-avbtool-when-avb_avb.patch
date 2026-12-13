@@ -1,0 +1,67 @@
+From 9d9d9851705613dc5841aad66a21d9ac2bad5e85 Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Sun, 13 Dec 2026 21:44:48 +0900
+Subject: [PATCH] releasetools: Safely fallback to avbtool when avb_avbtool is
+ missing
+
+Change-Id: I49a6ea5ea61e32c8a96d0edb13f05443ef2c029a
+---
+ tools/releasetools/sign_target_files_apks.py | 12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/tools/releasetools/sign_target_files_apks.py b/tools/releasetools/sign_target_files_apks.py
+index 32e3208ae4..57711b142c 100755
+--- a/tools/releasetools/sign_target_files_apks.py
++++ b/tools/releasetools/sign_target_files_apks.py
+@@ -796,7 +796,7 @@ def ProcessTargetFileEntries(input_tf_zip: zipfile.ZipFile, output_tf_dir: str,
+             maxsize, name, payload_key))
+ 
+         signed_apex = apex_utils.SignApex(
+-            misc_info['avb_avbtool'],
++            misc_info.get('avb_avbtool', 'avbtool'),
+             data,
+             payload_key,
+             container_key,
+@@ -891,7 +891,7 @@ def ProcessTargetFileEntries(input_tf_zip: zipfile.ZipFile, output_tf_dir: str,
+       signing_key = OPTIONS.avb_keys.get("system_other")
+       if signing_key:
+         public_key = common.ExtractAvbPublicKey(
+-            misc_info['avb_avbtool'], signing_key)
++            misc_info.get('avb_avbtool', 'avbtool'), signing_key)
+         print("    Rewriting AVB public key of system_other in /product")
+         WriteOutputFile(output_tf_dir, public_key, filename)
+ 
+@@ -917,10 +917,10 @@ def ProcessTargetFileEntries(input_tf_zip: zipfile.ZipFile, output_tf_dir: str,
+             virt_apex_temp_file.write(input_tf_zip.read(virt_apex_path))
+             virt_apex_temp_file.flush()
+             new_pubkey = GetMicrodroidVbmetaKey(virt_apex_temp_file.name,
+-                                                misc_info['avb_avbtool'])
++                                                misc_info.get('avb_avbtool', 'avbtool'))
+         else:
+           new_pubkey_path = common.ExtractAvbPublicKey(
+-              misc_info['avb_avbtool'], payload_key)
++              misc_info.get('avb_avbtool', 'avbtool'), payload_key)
+           with open(new_pubkey_path, 'rb') as f:
+             new_pubkey = f.read()
+ 
+@@ -1115,7 +1115,7 @@ def ProcessTargetFiles(input_tf_zip: zipfile.ZipFile, output_tf_dir: str, misc_i
+   ReplaceMiscInfoTxt(input_tf_zip, output_tf_dir, misc_info)
+ 
+ def ResignTrustyVM(image, new_key, new_algorithm, misc_info, extra_args=None):
+-    avbtool = misc_info["avb_avbtool"]
++    avbtool = misc_info.get('avb_avbtool', 'avbtool')
+     cmd = ["trusty_vm_signing_tool",
+       "--avbtool", avbtool,
+       "--key", new_key,
+@@ -1145,7 +1145,7 @@ def ReplaceKeyInAvbHashtreeFooter(image, new_key, new_algorithm, misc_info):
+     return hashtree_descriptors[0]["Hashtree descriptor"]
+ 
+   # Get avb info
+-  avbtool = misc_info['avb_avbtool']
++  avbtool = misc_info.get('avb_avbtool', 'avbtool')
+   info = GetAvbInfo(avbtool, image.name)
+   hashtree_descriptor = GetAvbHashtreeDescriptor(info)
+ 
+-- 
+2.56.1
+
