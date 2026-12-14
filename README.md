@@ -127,7 +127,7 @@ repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 ```
 
 ### 4. ビルドシステムおよびフレームワークへのパッチ適用
-`device/sony/lilac/patches/` 配下に格納されている 20 個のパッチを適用します。
+`device/sony/lilac/patches/` 配下に格納されている 21 個のパッチを適用します。
 ```bash
 # build/make
 git -C build/make am ${PWD}/device/sony/lilac/patches/build_make/*.patch
@@ -155,6 +155,9 @@ git -C packages/modules/Connectivity am ${PWD}/device/sony/lilac/patches/package
 
 # packages/modules/Wifi
 git -C packages/modules/Wifi am ${PWD}/device/sony/lilac/patches/packages_modules_Wifi/*.patch
+
+# system/memory/libmeminfo
+git -C system/memory/libmeminfo am ${PWD}/device/sony/lilac/patches/system_memory_libmeminfo/*.patch
 ```
 
 ### 5. ビルド実行
@@ -194,6 +197,8 @@ m bacon
   - `BPF_BTF_LOAD` 非対応のレガシーカーネル向けに BTF ロードをバイパス。
 - **`packages_modules_Wifi`**:
   - レガシー Wi-Fi チップセット非対応による `getCachedScanData` の `ERROR_NOT_SUPPORTED` ログ出力を抑止。
+- **`system_memory_libmeminfo`**:
+  - `CONFIG_TRACE_GPU_MEM`（`gpu_mem_total` BPF マップ）が存在しないレガシーカーネル環境でマップ参照を安全にスキップする修正。
 
 ---
 
