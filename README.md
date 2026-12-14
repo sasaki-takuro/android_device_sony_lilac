@@ -95,8 +95,9 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 16 (WitAqua 16.2 / Lin
 13. **Linux 4.4 カーネル向け eBPF 4.19 相当バックポート・カーネル BTF 公開および `ro.bpf.kver_override=4.19.0` 対応**:
    - `kernel/sony/msm8998` に `BPF_PROG_TYPE_CGROUP_SOCK_ADDR`（`bind` / `connect` / `sendmsg` / `recvmsg` フック・`BPF_CGROUP_RUN_SA_PROG` 統一・8バイトコンテキストアクセス対応）、`BPF_MAP_TYPE_RINGBUF`、`BPF_MAP_FREEZE` / `BPF_F_{RDONLY,WRONLY}_PROG`、`BPF_PROG_QUERY`、`BPF_OBJ_GET_NEXT_ID`、`BPF_OBJ_GET_INFO_BY_FD`、`BPF_PROG_GET_FD_BY_ID` / `BPF_MAP_GET_FD_BY_ID`、`bpf_skb_adjust_room` / `bpf_skb_load_bytes_relative` ヘルパー等をバックポート。
    - `CONFIG_DEBUG_INFO_BTF` 有効化およびビルド時生成したスタンドアロン `vmlinux.btf` を `/sys/kernel/btf/vmlinux` へ公開（`yoshino-common` 側のバインドマウント設定を含む）し、`ro.bpf.kver_override=4.19.0` と合わせて 4.19 相当の `clatd`・テザリングオフロード・cgroup ソケット制御 BPF を動作可能にした。
-14. **Linux 4.4 カーネル向け `cgroup v2 freezer`・Binder 拡張・PSI・TCP BBR のバックポート**:
+14. **Linux 4.4 カーネル向け `cgroup v2 freezer`・`binderfs`・Binder 拡張・PSI・TCP BBR のバックポート**:
    - Android 16 のアプリ凍結機構向けに `cgroup.freeze`、`BINDER_FREEZE` / `BINDER_GET_FROZEN_INFO`、`BR_TRANSACTION_PENDING_FROZEN` 整合修正、および `oneway` スパム検知（`BR_ONEWAY_SPAM_SUSPECT`）をバックポート。
+   - `CONFIG_ANDROID_BINDERFS`（`/dev/binderfs/binder_logs/stats` 出力）および SELinux `genfs`（`binder`）サポートをバックポートし、`CachedAppOptimizer` による凍結プロセスの非同期バッファ監視・事前回収を有効化（`msm8998` カーネルテキストサイズ制限内に収めるため `CONFIG_FTRACE` は無効化）。
    - あわせてメモリ・I/O 負荷計測用の Pressure Stall Information（PSI）および TCP BBR 輻輳制御（既定 qdisc: FQ）をバックポート・有効化。
 15. **TA（Trim Area）パーティション権限設定による `tad` / `miscta` 正常稼働（`yoshino-common` 側）**:
    - `ueventd.rc` にて `/dev/block/platform/soc/1da4000.ufshc/by-name/TA` に `0770`（`oem_2997`）を設定し、SELinux `Enforcing` 環境下で `tad` および `miscta` HAL が正常稼働するよう修正。
