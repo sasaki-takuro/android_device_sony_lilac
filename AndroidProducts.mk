@@ -3,4 +3,4 @@ PRODUCT_MAKEFILES := \
     $(LOCAL_DIR)/lineage_lilac_dcm.mk
 
 COMMON_LUNCH_CHOICES := \
-    lineage_lilac_dcm-bp4a-userdebug
+    lineage_lilac_dcm-cp2a-userdebug
