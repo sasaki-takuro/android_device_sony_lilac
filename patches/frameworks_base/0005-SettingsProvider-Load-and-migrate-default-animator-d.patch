@@ -1,0 +1,54 @@
+From 78322a4c52e09e2a0326380f967f1ad46c046694 Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Wed, 16 Dec 2026 04:15:59 +0900
+Subject: [PATCH 5/6] SettingsProvider: Load and migrate default animator
+ duration scale
+
+Change-Id: Iab48528d64069f1901504bd9842c02878ef32e55
+---
+ .../providers/settings/SettingsProvider.java  | 22 ++++++++++++++++++-
+ 1 file changed, 21 insertions(+), 1 deletion(-)
+
+diff --git a/packages/SettingsProvider/src/com/android/providers/settings/SettingsProvider.java b/packages/SettingsProvider/src/com/android/providers/settings/SettingsProvider.java
+index 8ddd1673ea15..a6d99bc05ec2 100644
+--- a/packages/SettingsProvider/src/com/android/providers/settings/SettingsProvider.java
++++ b/packages/SettingsProvider/src/com/android/providers/settings/SettingsProvider.java
+@@ -4403,7 +4403,7 @@ public class SettingsProvider extends ContentProvider {
+ 
+         @VisibleForTesting
+         final class UpgradeController {
+-            private static final int SETTINGS_VERSION = 236;
++            private static final int SETTINGS_VERSION = 237;
+ 
+             private final int mUserId;
+             private final int mDeviceId;
+@@ -7085,6 +7085,26 @@ public class SettingsProvider extends ContentProvider {
+                     currentVersion = 236;
+                 }
+ 
++                if (currentVersion == 236) {
++                    if (globalSettings.getSettingLocked(
++                            Settings.Global.ANIMATOR_DURATION_SCALE).isNull()) {
++                        try {
++                            float defAnimatorScale = resources.getFraction(
++                                    R.fraction.def_animator_duration_scale, 1, 1);
++                            globalSettings.insertSettingOverrideableByRestoreLocked(
++                                    Settings.Global.ANIMATOR_DURATION_SCALE,
++                                    Float.toString(defAnimatorScale),
++                                    null /* tag */,
++                                    true /* makeDefault */,
++                                    SettingsState.SYSTEM_PACKAGE_NAME);
++                        } catch (Resources.NotFoundException e) {
++                            // Do nothing
++                        }
++                    }
++
++                    currentVersion = 237;
++                }
++
+                 // vXXX: Add new settings above this point.
+ 
+                 if (currentVersion != newVersion) {
+-- 
+2.56.1
+
