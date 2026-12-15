@@ -1,0 +1,70 @@
+From 7b59a2d75bfbbb69c5e63b2c8cbab9e40d516450 Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Wed, 16 Dec 2026 04:15:58 +0900
+Subject: [PATCH 2/6] hwui: Fallback to ashmem when memfd sealing fails on
+ legacy kernels
+
+Change-Id: Ia386506fbe891e000235cf7ec394a7ce91bd0933
+---
+ libs/hwui/jni/Bitmap.cpp | 43 ++++++++++++++++++++++------------------
+ 1 file changed, 24 insertions(+), 19 deletions(-)
+
+diff --git a/libs/hwui/jni/Bitmap.cpp b/libs/hwui/jni/Bitmap.cpp
+index e01c42fadf7f..2174c8ba9c09 100644
+--- a/libs/hwui/jni/Bitmap.cpp
++++ b/libs/hwui/jni/Bitmap.cpp
+@@ -797,27 +797,32 @@ static binder_status_t writeBlob(AParcel* parcel, uint64_t bitmapId, const SkBit
+                                             bitmap.width(), bitmap.height(), size);
+         base::unique_fd fd;
+ 
++        bool memfdOk = false;
+         fd.reset(syscall(__NR_memfd_create, ashmemId.c_str(), MFD_CLOEXEC | MFD_ALLOW_SEALING));
+-        if (fd.get() < 0) {
+-            return STATUS_NO_MEMORY;
+-        }
+-
+-        ssize_t written = write(fd.get(), data, size);
+-        if (written != size) {
+-            return STATUS_NO_MEMORY;
++        if (fd.get() >= 0) {
++            ssize_t written = write(fd.get(), data, size);
++            if (written == size &&
++                fcntl(fd, F_ADD_SEALS,
++                      F_SEAL_GROW | F_SEAL_SHRINK | (immutable ? F_SEAL_FUTURE_WRITE : 0)) == 0) {
++                memfdOk = true;
++            } else {
++                fd.reset();
++            }
+         }
+-
+-        if (fcntl(fd, F_ADD_SEALS,
+-                    // Disallow growing / shrinking.
+-                    F_SEAL_GROW | F_SEAL_SHRINK
+-                    // If immutable, disallow writing.
+-                    // Use F_SEAL_FUTURE_WRITE instead of F_SEAL_WRITE to work around a bug in
+-                    // pre-6.7 kernels.
+-                    // There are no writable mappings made prior to this, so both seals are
+-                    // functionally equivalent.
+-                    // See: b/409846908#comment39
+-                    | (immutable ? F_SEAL_FUTURE_WRITE : 0))) {
+-            return STATUS_UNKNOWN_ERROR;
++        if (!memfdOk) {
++            fd.reset(ashmem_create_region(ashmemId.c_str(), size));
++            if (fd.get() < 0) {
++                return STATUS_NO_MEMORY;
++            }
++            void* ptr = mmap(nullptr, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd.get(), 0);
++            if (ptr == MAP_FAILED) {
++                return STATUS_NO_MEMORY;
++            }
++            memcpy(ptr, data, size);
++            munmap(ptr, size);
++            if (immutable) {
++                ashmem_set_prot_region(fd.get(), PROT_READ);
++            }
+         }
+ 
+         // Workaround b/149851140 in AParcel_writeParcelFileDescriptor
+-- 
+2.56.1
+

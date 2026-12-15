@@ -1,0 +1,25 @@
+From 1a43f86b7cfd508a146a752d9eb379d57fe40e9d Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Sun, 15 Nov 2026 11:06:46 +0900
+Subject: [PATCH 1/6] hwui: Read debug.hwui.wait_for_gpu_completion property
+
+Change-Id: I07fa590f6e830dec350221b6b6a83f0e5345c79d
+---
+ libs/hwui/Properties.cpp | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/libs/hwui/Properties.cpp b/libs/hwui/Properties.cpp
+index 9cd7871dbab8..3ac7b4b4e90d 100644
+--- a/libs/hwui/Properties.cpp
++++ b/libs/hwui/Properties.cpp
+@@ -136,6 +136,7 @@ bool Properties::load() {
+     enablePartialUpdates = base::GetBoolProperty(PROPERTY_ENABLE_PARTIAL_UPDATES, true);
+ 
+     filterOutTestOverhead = base::GetBoolProperty(PROPERTY_FILTER_TEST_OVERHEAD, false);
++    waitForGpuCompletion = base::GetBoolProperty("debug.hwui.wait_for_gpu_completion", false);
+ 
+     skpCaptureEnabled = debuggingEnabled && base::GetBoolProperty(PROPERTY_CAPTURE_SKP_ENABLED, false);
+ 
+-- 
+2.56.1
+
