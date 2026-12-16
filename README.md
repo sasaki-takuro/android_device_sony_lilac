@@ -5,9 +5,9 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けに、**LineageO
 
 - **対象端末**: Xperia XZ1 Compact（NTTドコモ SO-02K / `lilac_dcm`）
 - **ベースOS**: LineageOS 24.0（Android 17 / 非公式・Unofficial）
-- **開発ステータス**: **実験開発中のテストビルド（常用不可 / Boot Milestone）**
-  - OS の起動およびカメラの基本動作まで確認した段階であり、**日常使用（Daily Driver）には適していません**。
-  - 立ち上げ検証のため、現時点では **SELinux `Permissive`** モードで動作しています（`Enforcing` 化および各機能の網羅的な検証は未完了です）。
+- **開発ステータス**: **実験開発中のテストビルド（常用不可 / Experimental）**
+  - OS の起動・基本動作および **SELinux `Enforcing`** モードでの動作、`binderfs`・eBPF 4.19 基盤の稼働まで確認した段階です。
+  - 各機能の網羅的な実機検証は完了していないため、**日常使用（Daily Driver）には適していません**。
 
 ---
 
