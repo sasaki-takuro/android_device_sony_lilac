@@ -1,13 +1,13 @@
-# [Unofficial] [EXPERIMENTAL / WIP] Sony Xperia XZ1 Compact (SO-02K) LineageOS 24.0 (Android 17) 実験開発テストビルド
+# [Unofficial] [BETA] Sony Xperia XZ1 Compact (SO-02K) LineageOS 24.0 (Android 17)
 
 ## これは何？
-NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けに、**LineageOS 24.0 (Android 17 / 非公式・Unofficial) の立ち上げ（Boot Milestone）を目的として作成した実験開発テストビルド用の非公式デバイスツリー・パッチ集** です。
+NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageOS 24.0 (Android 17 / Unofficial) デバイスツリー・パッチ集** です。
 
 - **対象端末**: Xperia XZ1 Compact（NTTドコモ SO-02K / `lilac_dcm`）
 - **ベースOS**: LineageOS 24.0（Android 17 / 非公式・Unofficial）
-- **開発ステータス**: **実験開発中のテストビルド（常用不可 / Experimental）**
-  - OS の起動・基本動作および **SELinux `Enforcing`** モードでの動作、`binderfs`・eBPF 4.19 基盤の稼働まで確認した段階です。
-  - 各機能の網羅的な実機検証は完了していないため、**日常使用（Daily Driver）には適していません**。
+- **開発ステータス**: **Beta（未検証項目あり / 常用非推奨）**
+  - SELinux `Enforcing` での起動、`binderfs`・eBPF 4.19 基盤の稼働、主要機能の実機確認まで進んでいます。
+  - 未確認項目や長期安定性の検証が残っているため、**日常使用（Daily Driver）前の検証ビルド** として扱ってください。
 
 ---
 
@@ -24,7 +24,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けに、**LineageO
 - `/oem` パーティションは使用しません。Sony 公式の SODP OEM バイナリのフラッシュは不要です（必要なバイナリは全てベンダーツリーに含まれます）。
 
 ### 2. モデム・通信周りの検証メモと動作確認条件
-※以下はベース環境（Android 16 検証時）の前提条件メモです。LineageOS 24.0（Android 17）実験ビルドでの各種通信・通話動作は未検証です。
+※以下はベース環境（Android 16 検証時）の前提条件メモです。LineageOS 24.0（Android 17）での確認状況は後述の「動作確認状況（Beta）」を参照してください。
 
 - **ベースファームウェア**: `SO-02K_47.1.F.1.105_1311-8845_R14B`（初期 Oreo）
 - **アンロック前の事前バックアップ（強く推奨）**:
@@ -64,6 +64,14 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けに、**LineageO
 - **`system_memory_libmeminfo`**: GPU BPF マップ（`map_gpuMem_gpu_mem_total_map`）不在時の存在チェックガードを追加。
 - **`system_vold`**: `is_metadata_wrapped_key_supported` の null チェック追加およびレガシーカーネル向けセッションキーリング処理を復元（2 パッチ）。
 - **`system_zygote`**: レガシーカーネルで未対応の capability 境界チェック（`cap_within_bound`）が `EINVAL` を返した際にスキップする修正。
+
+---
+
+## 動作確認状況（Beta）
+- **動作確認済み**: 起動（SELinux `Enforcing`）、テレフォニー、Wi-Fi、Bluetooth、カメラ、オーディオ、センサー、GPS（許容範囲）、USB、充電・ディープスリープ
+- **未確認**: USB テザリング、有線イヤホン、microSD、通知 LED 点滅、長期安定性
+- **対象外**: IPv6 テザリング
+- **既知の制限**: Linux 4.4 非対応・カーネル構成のため、統計系 BPF の一部はロードされません（`critical: false` のため通常利用への影響はありません）。
 
 ---
 
