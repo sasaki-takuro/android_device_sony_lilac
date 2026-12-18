@@ -1,16 +1,32 @@
 # The 4.4 kernel still uses ION for legacy gralloc and media buffers.
 allow {
     cameraserver
+    device_as_webcam
+    ephemeral_app
+    gmscore_app
     hal_fingerprint
     hal_graphics_allocator
     hal_graphics_composer
+    mediaprovider
+    mediaprovider_app
     mediaserver
     mediaswcodec
+    permissioncontroller_app
     platform_app
+    platform_app_36
     priv_app
+    priv_app_36
     surfaceflinger
     system_app
     system_server
+    traceur_app
+    untrusted_app
+    untrusted_app_25
+    untrusted_app_27
+    untrusted_app_29
+    untrusted_app_30
+    untrusted_app_32
     untrusted_app_34
+    vmlauncher_app
 } ion_device:chr_file r_file_perms;
 allow bootanim ion_device:chr_file rw_file_perms;
