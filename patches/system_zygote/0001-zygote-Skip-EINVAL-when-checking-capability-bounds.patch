@@ -1,0 +1,40 @@
+From e1ee5c69b2131a28e1d4bee9eea6c99a646f625a Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Fri, 18 Dec 2026 22:13:57 +0900
+Subject: [PATCH] zygote: Skip EINVAL when checking capability bounds
+
+Change-Id: I237ad7ae111e93054289d9facc6eb745e4472dc1
+---
+ zygote/src/child_process.rs | 16 ++++++++++++++--
+ 1 file changed, 14 insertions(+), 2 deletions(-)
+
+diff --git a/zygote/src/child_process.rs b/zygote/src/child_process.rs
+index f6ec741..609b340 100644
+--- a/zygote/src/child_process.rs
++++ b/zygote/src/child_process.rs
+@@ -83,8 +83,20 @@ pub(crate) fn re_initialize(
+     if let Some(cap_bound) = spawn_params.cap_bound {
+         for flag in cap_bound.complement().iter() {
+             let cap = Capability::try_from(flag.bits().trailing_zeros()).unwrap();
+-            if cap::cap_within_bound(cap).expect("Failed to check capability bound") {
+-                cap::cap_drop_bound(cap).expect("Failed to drop capability bound");
++            match cap::cap_within_bound(cap) {
++                Ok(true) => {
++                    cap::cap_drop_bound(cap).expect("Failed to drop capability bound");
++                }
++                Ok(false) => {}
++                Err(cap::CapabilityError::GetCapBoundFailure(errno))
++                    if errno as i32 == libc::EINVAL =>
++                {
++                    // Kernel does not support this capability (e.g., older kernel).
++                    continue;
++                }
++                Err(err) => {
++                    panic!("Failed to check capability bound: {err}");
++                }
+             }
+         }
+     }
+-- 
+2.56.1
+
