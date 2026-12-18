@@ -5,7 +5,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 16 (WitAqua 16.2 / Lin
 
 - **対象端末**: Xperia XZ1 Compact（NTTドコモ SO-02K）
 - **ベースOS**: WitAqua 16.2（LineageOS 23.2 / Android 16 ベース）
-- **主な特徴**: ドコモ回線・au回線での国内 VoLTE 通話およびデータ通信の動作を維持、SO-02K 固有プロパティ群（`ro.semc.*` 等）の完全復元、SELinux Enforcing 完全対応
+- **主な特徴**: ドコモ回線・au回線での国内 VoLTE 通話およびデータ通信の動作を維持、SO-02K 固有プロパティ群（`ro.semc.*` 等）の適用、SELinux Enforcing 対応
 
 ---
 
@@ -54,10 +54,10 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 16 (WitAqua 16.2 / Lin
     unlocked: yes
     ```
   - Android 起動時のプロパティ値:
-    - `ro.boot.flash.locked`: `0`
-    - `ro.boot.verifiedbootstate`: `orange`
+    - カーネル引数（`/proc/cmdline`）: `androidboot.verifiedbootstate=orange`
+    - 起動時 `getprop`（`system/core/init/property_service.cpp` の `SetSafetyNetProps()` により上書き）: `ro.boot.flash.locked=1`、`ro.boot.verifiedbootstate=green`（`ro.debuggable=0` 等も同様）
 - **プロダクト判定とアサート正規化**:
-  - グローバル共通ツリーに引きずられた `G8441` の誤認を排除するため、`TARGET_BOOTLOADER_BOARD_NAME := lilac` に正規化し、インストールアサート対象を `SO-02K`, `lilac`, `lilac_dcm` に統一しています。
+  - `lineage_lilac_dcm`（および `aicp_lilac_dcm`）分岐にて `TARGET_BOOTLOADER_BOARD_NAME := SO-02K`、`TARGET_OTA_ASSERT_DEVICE := lilac,SO-02K,so-02k,lilac_dcm,lilac_docomo` に設定しています（非 `_dcm` 分岐および `lineage_lilac.mk` の `BUILD_FINGERPRINT` には `G8441` が残存）。
 - **起動時警告画面の描画乱れ対策（xfl 書き戻し）**:
   - アンロック作業時に流し込んだ改変イメージ（`xfl-o77.mbn` 等）をそのまま残していると、起動時のアンロック警告（鍵アイコン）の表示が化けて乱れます。アンロック完了後はバックアップしておいた元の純正 `xfl` を書き戻す必要があります。
 
@@ -66,39 +66,39 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 16 (WitAqua 16.2 / Lin
 ## 主な改修・適用内容
 
 1. **ドコモ（SO-02K）固有プロパティの分離と適用**:
-   - グローバル用プロパティ（`system.prop`）を汚さず、ドコモ専用定義として `system_dcm.prop` を分離。
-   - `ro.semc.version.*`、`ro.semc.product.*`、`ro.somc.*` などの実機パラメータを正確に投入。また、Kernel 4.4 互換プロパティ（`ro.bpf.kver_override`, `ro.incremental.enable`）を `system` 側へ正規配置。
-2. **SELinux `Enforcing` モードでのカメラ完全動作対応**:
-   - `AT_SECURE` 環境下で `LD_PRELOAD` / `LD_LIBRARY_PATH` が無効化されてもカメラ HAL および `cacaoserver` が正常動作するよう、プロプライエタリ ELF バイナリ群へ `RUNPATH=/vendor/lib/cama15` および `NEEDED`（`libsensorfix.so` / `libsonypiecompat.so`）を `patchelf` で埋め込み。
-   - `hal_camera_somc.te` / `lilac_enforcing.te` へ必要な権限（`fwk_sensor_service`、`hal_graphics_allocator` 等）を追加し、`avc: denied` なしでカメラ動作を実現。
+   - `lineage_lilac_dcm` では `system_dcm.prop` を使用し、`ro.semc.version.*`、`ro.semc.product.*` および Kernel 4.4 互換プロパティ（`ro.bpf.kver_override`, `ro.incremental.enable`）等を配置。
+   - `ro.somc.customerid`、`ro.cst.prm`、`ro.semc.version.cust*`、`ro.semc.spn.*`、`ro.com.nttdocomo.videocall` は共通の `vendor.prop` に配置。また `system.prop` にも Kernel 4.4 / RenderEngine 互換プロパティを追記済み。
+2. **SELinux `Enforcing` モードでのカメラ動作対応**:
+   - `AT_SECURE` 環境下で `LD_PRELOAD` / `LD_LIBRARY_PATH` が無効化されても動作するよう、`vendor.somc.hardware.camera.provider@1.0-service` に `RUNPATH=/vendor/lib/cama15` と `NEEDED`（`libsensorfix.so`）、`libcacao_process_ctrl_gateway.so` に `NEEDED`（`libsonypiecompat.so`）を `patchelf` で埋め込み（`cacaoserver` 本体バイナリには `RUNPATH` / `libsonypiecompat.so` なし）。
+   - `hal_camera_somc.te` / `lilac_enforcing.te` へ必要な権限（`fwk_sensor_service`、`hal_graphics_allocator` 等）を追加。
 3. **SELinux ポリシーの修正（yoshino-common 側）**:
    - `vendor_init.te` を改修し、`/vendor/build.prop` からのプロパティ読み込み時に `semc_version_prop`、`semc_product_prop`、`somc_oem_prop` への `set_prop` 権限を付与して拒否（denial）を解消。
 4. **初期ブート時の ADB 無効化**:
    - `yoshino-common` の `system.prop` におけるデフォルトブート時 ADB 有効化プロパティ（`persist.service.adb.enable=1` 等）をコメントアウトし、開発者向けオプションから明示的に有効化するまで ADB が立ち上がらない構成に変更。
 5. **アサートおよびターゲット名正規化**:
-   - 機種判定から `G8441` を排除し、`SO-02K` 向けターゲットとして統一。
+   - `lineage_lilac_dcm`（および `aicp_lilac_dcm`）分岐を `SO-02K` 向けターゲット・アサート 5 項目（`lilac`, `SO-02K`, `so-02k`, `lilac_dcm`, `lilac_docomo`）に設定（非 `_dcm` 分岐および `BUILD_FINGERPRINT` には `G8441` が残存）。
 6. **モデム書き換え機能・サービスのオミット**:
-   - 不意のベースバンド書き換えや競合を防ぐため、`sony-modem-switcher` サービスの自動起動停止および `OpenCustomizationSelector`（モデム切り替え機能）をオミット・無効化。
+   - 不意のベースバンド書き換えや競合を防ぐため、`sony-modem-switcher` サービスの自動起動停止および `OpenCustomizationSelector`（モデム切り替え機能）をオミット・無効化（※`XperiaParts` 側の `DeviceSettingsFragment.java` には `com.sonymobile.customizationselector` を参照する設定 UI の記述が残存）。
 7. **KernelSU の非搭載**:
-   - カーネルツリーから `drivers/kernelsu` の組み込みを削除し、標準のクリーンなカーネル状態を維持。
+   - カーネルツリーから `drivers/kernelsu` の組み込みを削除し、標準のクリーンなカーネル状態を維持（※`BoardConfig.mk` 等に `WITH_KSU=true` 時の条件分岐は残存、既定は無効）。
 8. **カメラ HAL (`libsensorfix.so`) の HIDL 通信耐性強化（初回黒画面・SIGABRT 修正）**:
-   - すべての HIDL 呼び出し戻り値（`.isOk()`）を検証し、センサーサービス再起動等で `DEAD_OBJECT` が発生した際に `ISensorManager` を自動再取得するよう修正。初回起動時の黒画面や `vendor.somc.hardware.camera.provider@1.0-service` の `SIGABRT` を解消。
+   - HIDL 呼び出し戻り値（`.isOk()`）を検証し、`getDefaultSensor` 等ではトランスポートエラー（`!ret.isOk()`）時に `ISensorManager` を再取得して再試行するよう修正（`enableSensor` では `!r.isOk()` 時に `-EIO` を返却）。初回起動時の黒画面や `vendor.somc.hardware.camera.provider@1.0-service` の `SIGABRT` 対策として適用。
 9. **Adreno 540（MSM8998）向け Android 16 RenderEngine 描画安定化**:
-   - `debug.renderengine.threaded=false`、`debug.renderengine.graphite=false`、`persist.sys.sf.disable_blurs=1`、`debug.hwui.use_gpu_pixel_buffers=false` および `SettingsProvider` でのアニメーションスケール 3 項目初期値 `0%` 固定により、`kgsl-3d0` の GPU フォールトや画面乱れを防止。
+   - `debug.renderengine.threaded=false`、`debug.renderengine.graphite=false`、`persist.sys.sf.disable_blurs=1`、`debug.hwui.use_gpu_pixel_buffers=false` および `SettingsProvider` でのアニメーションスケール 3 項目初期値 `0%` 固定により、`kgsl-3d0` の GPU フォールトや画面乱れの抑止・安定化を図る（※`init` の `SetSafetyNetProps()` により実機 `getprop ro.debuggable` は `0` となる一方、上記 `debug.*` の値自体は実機へ反映済み）。
 10. **Linux 4.4 カーネル向け `epoll_pwait2` システムコールバックポート**:
    - Android 16 ユーザー空間（ART / bionic 等）が要求する `epoll_pwait2`（システムコール番号 441）を `kernel/sony/msm8998` へバックポート。
 11. **WitAquaMagic・XperiaParts の日本語（`values-ja`）ローカライズおよび Android 16 Edge-to-Edge 表示崩れ修正**:
-  - `packages/apps/WitAquaMagic` の未翻訳項目および `XperiaParts` の各種設定項目を日本語化。
+  - `packages/apps/WitAquaMagic`（`values` 72 件中 49 件）および `XperiaParts`（`values` 25 件中 23 件）に日本語リソース（`values-ja`）を追加（一部未翻訳・英語表記あり）。
   - `XperiaParts`（`DeviceSettingsActivity`）に `WindowInsets`（`systemBars` / `displayCutout`）のパディング適用を追加し、Android 16 でのステータスバー・ナビゲーションバーとの重なり（表示崩れ）を解消。
 12. **初期セットアップウィザード（`SetupWizard`）のコンパクト画面向けレイアウト最適化**:
   - SO-02K の論理画面高さ（640dp）でようこそ画面やジェスチャー設定が1画面に収まるよう、ロゴ・アニメーション表示上限と文字・余白寸法を最適化。
 13. **Linux 4.4 カーネル向け eBPF 4.19 相当バックポート・カーネル BTF 公開および `ro.bpf.kver_override=4.19.0` 対応**:
-   - `kernel/sony/msm8998` に `BPF_PROG_TYPE_CGROUP_SOCK_ADDR`（`bind` / `connect` / `sendmsg` / `recvmsg` フック・`BPF_CGROUP_RUN_SA_PROG` 統一・8バイトコンテキストアクセス対応）、`BPF_MAP_TYPE_RINGBUF`、`BPF_MAP_FREEZE` / `BPF_F_{RDONLY,WRONLY}_PROG`、`BPF_PROG_QUERY`、`BPF_OBJ_GET_NEXT_ID`、`BPF_OBJ_GET_INFO_BY_FD`、`BPF_PROG_GET_FD_BY_ID` / `BPF_MAP_GET_FD_BY_ID`、`bpf_skb_adjust_room` / `bpf_skb_load_bytes_relative` ヘルパー等をバックポート。
-   - `CONFIG_DEBUG_INFO_BTF` 有効化およびビルド時生成したスタンドアロン `vmlinux.btf` を `/sys/kernel/btf/vmlinux` へ公開（`yoshino-common` 側のバインドマウント設定を含む）し、`ro.bpf.kver_override=4.19.0` と合わせて 4.19 相当の `clatd`・テザリングオフロード・cgroup ソケット制御 BPF を動作可能にした。
+   - `kernel/sony/msm8998` に `BPF_PROG_TYPE_CGROUP_SOCK_ADDR`（`bind` / `connect` / `sendmsg` / `recvmsg` フック・`BPF_CGROUP_RUN_SA_PROG` 統一・8バイトコンテキストアクセス対応）、`BPF_MAP_TYPE_RINGBUF`、`BPF_MAP_FREEZE` / `BPF_F_{RDONLY,WRONLY}_PROG`、`BPF_PROG_QUERY`、`BPF_PROG_GET_NEXT_ID` / `BPF_MAP_GET_NEXT_ID`、`BPF_OBJ_GET_INFO_BY_FD`、`BPF_PROG_GET_FD_BY_ID` / `BPF_MAP_GET_FD_BY_ID`、`bpf_skb_adjust_room` / `bpf_skb_load_bytes_relative` ヘルパー等をバックポート。
+   - `CONFIG_DEBUG_INFO_BTF` 有効化およびビルド時生成したスタンドアロン `vmlinux.btf` を `/sys/kernel/btf/vmlinux` へ公開（`yoshino-common` 側のバインドマウント設定を含む）し、`ro.bpf.kver_override=4.19.0` と合わせて `clatd`・テザリングオフロード・cgroup ソケット制御 BPF オブジェクトの `/sys/fs/bpf/` へのロード成功を確認済み（`clatd`・テザリングの実通信は未確認。また `packages_modules_Connectivity` の `0005` パッチにより `NetBpfLoad` 側の `BPF_BTF_LOAD` 自体はバイパス）。
 14. **Linux 4.4 カーネル向け `cgroup v2 freezer`・`binderfs`・Binder 拡張・PSI・TCP BBR のバックポート**:
    - Android 16 のアプリ凍結機構向けに `cgroup.freeze`、`BINDER_FREEZE` / `BINDER_GET_FROZEN_INFO`、`BR_TRANSACTION_PENDING_FROZEN` 整合修正、および `oneway` スパム検知（`BR_ONEWAY_SPAM_SUSPECT`）をバックポート。
-   - `CONFIG_ANDROID_BINDERFS`（`/dev/binderfs/binder_logs/stats` 出力）および SELinux `genfs`（`binder`）サポートをバックポートし、`CachedAppOptimizer` による凍結プロセスの非同期バッファ監視・事前回収を有効化（`msm8998` カーネルテキストサイズ制限内に収めるため `CONFIG_FTRACE` は無効化）。
-   - あわせてメモリ・I/O 負荷計測用の Pressure Stall Information（PSI）および TCP BBR 輻輳制御（既定 qdisc: FQ）をバックポート・有効化。
+   - `CONFIG_ANDROID_BINDERFS`（`/dev/binderfs/binder_logs/stats` 出力）および SELinux `genfs`（`binder`）サポートをバックポートし、`CachedAppOptimizer` による凍結プロセスの非同期バッファ監視・不足時の事前終了（`kill`）機能に対応（`stats` の `free async space` 出力と `BinderfsStatsReader` の想定形式の一致および `system_server` の読取許可は確認済み、実機での発火実績は未確認。`msm8998` カーネルテキストサイズ制限内に収めるため `CONFIG_FTRACE` は無効化）。
+   - あわせて CPU・メモリ・I/O 負荷計測用の Pressure Stall Information（PSI）および TCP BBR 輻輳制御（既定 qdisc: FQ）をバックポート・有効化。
 15. **TA（Trim Area）パーティション権限設定による `tad` / `miscta` 正常稼働（`yoshino-common` 側）**:
    - `ueventd.rc` にて `/dev/block/platform/soc/1da4000.ufshc/by-name/TA` に `0770`（`oem_2997`）を設定し、SELinux `Enforcing` 環境下で `tad` および `miscta` HAL が正常稼働するよう修正。
 16. **上流移植ツリー（sunplex07 氏）からのカーネル改善コミット取り込み**:
@@ -178,7 +178,7 @@ m bacon
   - `debug.hwui.wait_for_gpu_completion` プロパティの読み込みをサポート（描画完了同期待ちによる競合回避）。
   - ウィンドウ、トランジション、および Animator アニメーションスケールの初期値を 0 倍（無効化）に設定。
   - `SettingsProvider` にて `def_animator_duration_scale` を含むアニメーションスケール 3 項目すべての初期値を `0%` に固定。
-  - `SettingsProvider` のマイグレーション処理にて既存プロファイルからの移行時もアニメーションスケール 3 項目の既定値を `0%` に統一。
+  - `SettingsProvider` のマイグレーション処理（バージョン 231 → 232）にて、`ANIMATOR_DURATION_SCALE` が未設定（`isNull()`）の場合に `def_animator_duration_scale`（`0%`）を投入する修正（1 項目のみ）。
   - SystemUI における音量ダイアログ（ボリュームオーバーレイ）のセンタリング表示対応。
   - レガシーカーネルで `memfd` シーリング失敗時に `ashmem` へフォールバックする `Bitmap` 修正。
 - **`frameworks_opt_telephony`**:
