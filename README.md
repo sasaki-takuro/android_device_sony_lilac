@@ -101,7 +101,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
    ```
 2. **ローカルマニフェスト配置・同期**:
    - `https://github.com/sasaki-takuro/android_device_sony_lilac`（`lineage-24.0-dcm` ブランチ）の `lilac_manifest.xml` を `.repo/local_manifests/lilac.xml` として配置してから `repo sync` を実行します（`github-sony` リモート・5 リポジトリすべて `revision="lineage-24.0-dcm"`）。
-   - ※`device/sony/lilac/lineage.dependencies` には旧 `whatawurst` 参照が残存しているため、`lilac_manifest.xml` を使用してください。
+   - ※LineageOS 24.0 の `roomservice.py` では `aosp-` 以外の `remote` が無視され `LineageOS/` 固定となるため、`lineage.dependencies` は削除済みです。`lilac_manifest.xml` を使用してください。
    ```bash
    mkdir -p .repo/local_manifests
    # lilac_manifest.xml を .repo/local_manifests/lilac.xml に配置
@@ -136,7 +136,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
   - `BpfLoader-rs`（9 件）: `timeInState.bpf`、`fuseMedia.bpf`、`gpuMem.bpf`、`gpuWork.bpf`、`memevents/bpfMemEvents.bpf`、`memevents/bpfMemEventsTest.bpf`、`kernelWakelockDuration.bpf`、`kernelWakelockDurationTest.bpf`、`dmabuf/dmabufIter.bpf`（統計・計測系以外に FUSE-BPF やメモリイベント通知系も含む）
   - Platform `BpfLoader`（1 件）: `/vendor/etc/bpf/filterPowerSupplyEvents.o`（`back-edge from insn 7 to 8`、`hardware_interfaces/0001` で `CRITICAL` 指定を除外済み。`HealthLoop` 側にも読込失敗の警告あり）
   - `UprobeStatsBpfLoad`: ログ確認範囲で `BitmapAllocation.o`、`Binder.o`、`Accessibility.o` が失敗（カーネルバージョン要件による `output_buf` スキップおよび `BPF_PROG_LOAD` 失敗）
-  - 注記: 実機取得時の `init.svc.bpfloader` は `stopped`、`getprop bpf.progs_loaded` は空出力でした。
+  - 注記: 実機取得時の `init.svc.bpfloader` は `stopped` でした。非 root `shell` からの `getprop bpf.progs_loaded` は SELinux 拒否により空出力になりますが、`init` ログ上では `"1"` がセット済みです（`ro.fuse.bpf.is_running=false`）。
 
 ---
 
