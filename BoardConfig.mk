@@ -70,6 +70,6 @@ TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop
 
 # KernelSU Next Implementation
 ifeq ($(WITH_KSU),true)
-	TARGET_KERNEL_ADDITIONAL_FLAGS := \
+	TARGET_KERNEL_ADDITIONAL_FLAGS += \
 		CONFIG_KSU=y
 endif
