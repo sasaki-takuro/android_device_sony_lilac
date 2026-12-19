@@ -50,16 +50,26 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 - **追記（Pie下層での動作）**:
   - ドコモ純正 Pie（`47.2.B.5.38` / ベースバンド `8998-8998.gen.prodQ-00278-47`）の下層ファームウェア環境でも、ROM側の修正なしに同様に動作（LTE通信・VoLTE通話・Wi-Fi・BT・Camera・NFC）することを確認済み。
 
+### 3. ターゲット定義・プロパティメモ
+- **`BoardConfig.mk`（`lineage_lilac_dcm` / `aicp_lilac_dcm` 分岐）**:
+  - `TARGET_BOOTLOADER_BOARD_NAME := SO-02K`
+  - `TARGET_OTA_ASSERT_DEVICE := lilac,SO-02K,so-02k,lilac_dcm,lilac_docomo`
+  - ※非 `_dcm` の `else` 分岐には `G8441`（`TARGET_BOOTLOADER_BOARD_NAME := G8441`、`TARGET_OTA_ASSERT_DEVICE := lilac,G8441`）が残存。
+- **`BUILD_FINGERPRINT`**:
+  - `device/sony/lilac/lineage_lilac.mk` の `Sony/G8441/G8441:9/47.2.A.11.228/3311891731:user/release-keys` をそのまま継承（実機 `BH901UJ89G` の `ro.build.fingerprint` でも同値を確認済み）。
+- **`system_dcm.prop`**:
+  - `ro.bpf.kver_override=4.19.0` を設定（実機 `BH901UJ89G` の `getprop ro.bpf.kver_override` でも同値を確認済み）。
+
 ---
 
 ## 適用パッチ一覧（`patches/`）
-レガシー Linux 4.4 カーネル環境で LineageOS 24.0（Android 17）を起動させるための最小限の互換パッチを `patches/` 配下に格納しています。
+レガシー Linux 4.4 カーネル環境で LineageOS 24.0（Android 17）を起動させるための最小限の互換パッチを `device/sony/lilac/patches/` 配下に格納しています（9 ディレクトリ・計 21 ファイル）。
 
 - **`build_make`**: `sign_target_files_apks` 実行時に `avb_avbtool` が未定義の場合に `avbtool` へフォールバックする修正。
 - **`frameworks_base`**: `hwui` の `debug.hwui.wait_for_gpu_completion` 読み込み・レガシーカーネル向け `ashmem` フォールバック、デフォルトアニメーション無効化（`SettingsProvider` 移行含む）、および `SystemUI` 中央音量オーバーレイ表示を追加（6 パッチ）。
 - **`frameworks_opt_telephony`**: シングル SIM 端末での `setPreferredDataModem` スキップおよび HAL 1.0 / 1.4+ QCRIL 両対応の `RadioState` マッピング修正（2 パッチ）。
-- **`hardware_interfaces`**: `libhealthloop` の `filterPowerSupplyEvents` BPF プログラムから `CRITICAL` フラグを除外。
-- **`packages_modules_Connectivity`**: Linux 4.4 カーネル向けに BPF バージョンチェック・BTF ロード・`LRU_HASH` および不在の BPF マップ／リングバッファ参照をバイパス・フォールバックする修正（5 パッチ）。
+- **`hardware_interfaces`**: `libhealthloop` の `filterPowerSupplyEvents` BPF プログラムから `CRITICAL` フラグを除外、および `StreamIn`（`#if MAJOR_VERSION >= 5`）の `setMicrophoneDirection` / `setMicrophoneFieldDimension` を `Result::NOT_SUPPORTED` 固定に変更（2 パッチ）。
+- **`packages_modules_Connectivity`**: Linux 4.4 カーネル向けに、5.4+ カーネルチェックおよび `NetBpfLoad` での BTF ロードのバイパス、不在の `local_net` / `localnet`・`loopback` BPF マップ参照等のガード・スキップ、`LRU_HASH` の `BPF_MAP_TYPE_HASH` フォールバック、および 4.19 向け ingress/egress stats プログラムの上限 API の `MAXAPI` 拡張（5 パッチ）。
 - **`system_core`**: `init` のレガシーカーネル向けセッションキーリング処理を復元。
 - **`system_memory_libmeminfo`**: GPU BPF マップ（`map_gpuMem_gpu_mem_total_map`）不在時の存在チェックガードを追加。
 - **`system_vold`**: `is_metadata_wrapped_key_supported` の null チェック追加およびレガシーカーネル向けセッションキーリング処理を復元（2 パッチ）。
@@ -67,11 +77,66 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 
 ---
 
+## カーネルバックポート・互換実装の詳細（Linux 4.4 / msm8998）
+- **eBPF 4.19 相当バックポート・BTF 公開**:
+  - `kernel/sony/msm8998/include/uapi/linux/bpf.h`: `BPF_PROG_GET_NEXT_ID` / `BPF_MAP_GET_NEXT_ID`、`BPF_PROG_GET_FD_BY_ID` / `BPF_MAP_GET_FD_BY_ID`、`BPF_OBJ_GET_INFO_BY_FD`、`BPF_PROG_QUERY`、`BPF_MAP_FREEZE`、`BPF_MAP_TYPE_RINGBUF`、`BPF_F_RDONLY_PROG` / `BPF_F_WRONLY_PROG`、`BPF_CGROUP_INET4_BIND` / `BPF_CGROUP_INET4_CONNECT` / `BPF_CGROUP_UDP4_SENDMSG` / `BPF_CGROUP_UDP4_RECVMSG` を確認済み（`BPF_BTF_LOAD` は未定義）。
+  - `kernel/sony/msm8998/arch/arm64/configs/lineage-msm8998-yoshino-lilac_dcm_defconfig` で `CONFIG_DEBUG_INFO_BTF=y` を有効化し、`device/sony/yoshino-common/config/init/init.yoshino.rc` で `/system/etc/btf/vmlinux.btf` を `/sys/kernel/btf/vmlinux` へ bind マウント。一方、`NetBpfLoad` 側の 4.19 以降向け BTF ロード・チェックは `packages_modules_Connectivity/0001` パッチ（`if (false && ...)`）でバイパス。
+  - `device/sony/lilac/system_dcm.prop` にて `ro.bpf.kver_override=4.19.0` を設定。
+- **`cgroup v2 freezer`・Binder 拡張・`binderfs`**:
+  - `CONFIG_CGROUP_FREEZER=y`、`cgroup.freeze`（`kernel/sony/msm8998/kernel/cgroup.c`）。
+  - `BINDER_FREEZE`、`BINDER_GET_FROZEN_INFO`、`BR_ONEWAY_SPAM_SUSPECT`、`BR_TRANSACTION_PENDING_FROZEN`（`kernel/sony/msm8998/include/uapi/linux/android/binder.h`）。
+  - `CONFIG_ANDROID_BINDERFS=y`、`kernel/sony/msm8998/security/selinux/hooks.c` で `"binder"` に `SE_SBGENFS` を付与、`system/sepolicy/private/system_server.te` で `binderfs_logs` / `binderfs_logs_stats` の読取許可を確認済み。`CachedAppOptimizer.java` では `mBinderMonitorEnabled` が `false` の場合に `BINDER_ERROR_MSG` → `binderErrorInternal()` 経路へ入る分岐（実機での発火実績は未確認）。
+  - `defconfig` で `# CONFIG_FTRACE is not set`（無効化）。
+- **PSI・TCP BBR・`epoll_pwait2`**:
+  - `CONFIG_PSI=y`。
+  - `CONFIG_TCP_CONG_BBR=y`、`CONFIG_DEFAULT_BBR=y`、`CONFIG_DEFAULT_TCP_CONG="bbr"`、`CONFIG_NET_SCH_FQ=y`（実機 `BH901UJ89G` で `tcp_congestion_control=bbr` / `default_qdisc=fq` を確認済み）。
+  - `__NR_epoll_pwait2`（441、`kernel/sony/msm8998/include/uapi/asm-generic/unistd.h`）。
+
+---
+
+## 再現手順（ソース取得・パッチ適用・ビルド）
+1. **ベースソースの初期化**（確認時点の `.repo/manifests` `HEAD`: `a2588e7`）:
+   ```bash
+   repo init -u https://github.com/LineageOS/android.git -b lineage-24.0
+   ```
+2. **ローカルマニフェスト配置・同期**:
+   - `https://github.com/sasaki-takuro/android_device_sony_lilac`（`lineage-24.0-dcm` ブランチ）の `lilac_manifest.xml` を `.repo/local_manifests/lilac.xml` として配置してから `repo sync` を実行します（`github-sony` リモート・5 リポジトリすべて `revision="lineage-24.0-dcm"`）。
+   - ※`device/sony/lilac/lineage.dependencies` には旧 `whatawurst` 参照が残存しているため、`lilac_manifest.xml` を使用してください。
+   ```bash
+   mkdir -p .repo/local_manifests
+   # lilac_manifest.xml を .repo/local_manifests/lilac.xml に配置
+   repo sync
+   ```
+3. **パッチ適用（9 ディレクトリ・計 21 ファイル）**:
+   ```bash
+   git -C build/make am "$PWD"/device/sony/lilac/patches/build_make/*.patch
+   git -C frameworks/base am "$PWD"/device/sony/lilac/patches/frameworks_base/*.patch
+   git -C frameworks/opt/telephony am "$PWD"/device/sony/lilac/patches/frameworks_opt_telephony/*.patch
+   git -C hardware/interfaces am "$PWD"/device/sony/lilac/patches/hardware_interfaces/*.patch
+   git -C packages/modules/Connectivity am "$PWD"/device/sony/lilac/patches/packages_modules_Connectivity/*.patch
+   git -C system/core am "$PWD"/device/sony/lilac/patches/system_core/*.patch
+   git -C system/memory/libmeminfo am "$PWD"/device/sony/lilac/patches/system_memory_libmeminfo/*.patch
+   git -C system/vold am "$PWD"/device/sony/lilac/patches/system_vold/*.patch
+   git -C system/zygote am "$PWD"/device/sony/lilac/patches/system_zygote/*.patch
+   ```
+4. **ビルド（例）**:
+   ```bash
+   source build/envsetup.sh
+   lunch lineage_lilac_dcm-cp2a-userdebug
+   m bacon
+   ```
+
+---
+
 ## 動作確認状況（Beta）
 - **動作確認済み**: 起動（SELinux `Enforcing`）、テレフォニー、Wi-Fi、Bluetooth、カメラ、オーディオ、センサー、GPS（許容範囲）、USB、充電・ディープスリープ
 - **未確認**: USB テザリング、有線イヤホン、microSD、通知 LED 点滅、長期安定性
 - **対象外**: IPv6 テザリング
-- **既知の制限**: Linux 4.4 非対応・カーネル構成のため、統計系 BPF の一部はロードされません（`critical: false` のため通常利用への影響はありません）。
+- **既知の制限**: Linux 4.4 非対応・カーネル構成のため、実機（`BH901UJ89G`）のログで以下の BPF オブジェクトのロード失敗を確認しています（各機能への実測影響は未確認）。
+  - `BpfLoader-rs`（9 件）: `timeInState.bpf`、`fuseMedia.bpf`、`gpuMem.bpf`、`gpuWork.bpf`、`memevents/bpfMemEvents.bpf`、`memevents/bpfMemEventsTest.bpf`、`kernelWakelockDuration.bpf`、`kernelWakelockDurationTest.bpf`、`dmabuf/dmabufIter.bpf`（統計・計測系以外に FUSE-BPF やメモリイベント通知系も含む）
+  - Platform `BpfLoader`（1 件）: `/vendor/etc/bpf/filterPowerSupplyEvents.o`（`back-edge from insn 7 to 8`、`hardware_interfaces/0001` で `CRITICAL` 指定を除外済み。`HealthLoop` 側にも読込失敗の警告あり）
+  - `UprobeStatsBpfLoad`: ログ確認範囲で `BitmapAllocation.o`、`Binder.o`、`Accessibility.o` が失敗（カーネルバージョン要件による `output_buf` スキップおよび `BPF_PROG_LOAD` 失敗）
+  - 注記: 実機取得時の `init.svc.bpfloader` は `stopped`、`getprop bpf.progs_loaded` は空出力でした。
 
 ---
 
