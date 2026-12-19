@@ -56,9 +56,9 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
   - `TARGET_OTA_ASSERT_DEVICE := lilac,SO-02K,so-02k,lilac_dcm,lilac_docomo`
   - ※非 `_dcm` の `else` 分岐には `G8441`（`TARGET_BOOTLOADER_BOARD_NAME := G8441`、`TARGET_OTA_ASSERT_DEVICE := lilac,G8441`）が残存。
 - **`BUILD_FINGERPRINT`**:
-  - `device/sony/lilac/lineage_lilac.mk` の `Sony/G8441/G8441:9/47.2.A.11.228/3311891731:user/release-keys` をそのまま継承（実機 `BH901UJ89G` の `ro.build.fingerprint` でも同値を確認済み）。
+  - `device/sony/lilac/lineage_lilac.mk` の `Sony/G8441/G8441:9/47.2.A.11.228/3311891731:user/release-keys` をそのまま継承（実機 `SO-02K` の `ro.build.fingerprint` でも同値を確認済み）。
 - **`system_dcm.prop`**:
-  - `ro.bpf.kver_override=4.19.0` を設定（実機 `BH901UJ89G` の `getprop ro.bpf.kver_override` でも同値を確認済み）。
+  - `ro.bpf.kver_override=4.19.0` を設定（実機 `SO-02K` の `getprop ro.bpf.kver_override` でも同値を確認済み）。
 
 ---
 
@@ -89,7 +89,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
   - `defconfig` で `# CONFIG_FTRACE is not set`（無効化）。
 - **PSI・TCP BBR・`epoll_pwait2`**:
   - `CONFIG_PSI=y`。
-  - `CONFIG_TCP_CONG_BBR=y`、`CONFIG_DEFAULT_BBR=y`、`CONFIG_DEFAULT_TCP_CONG="bbr"`、`CONFIG_NET_SCH_FQ=y`（実機 `BH901UJ89G` で `tcp_congestion_control=bbr` / `default_qdisc=fq` を確認済み）。
+  - `CONFIG_TCP_CONG_BBR=y`、`CONFIG_DEFAULT_BBR=y`、`CONFIG_DEFAULT_TCP_CONG="bbr"`、`CONFIG_NET_SCH_FQ=y`（実機 `SO-02K` で `tcp_congestion_control=bbr` / `default_qdisc=fq` を確認済み）。
   - `__NR_epoll_pwait2`（441、`kernel/sony/msm8998/include/uapi/asm-generic/unistd.h`）。
 
 ---
@@ -132,11 +132,19 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 - **動作確認済み**: 起動（SELinux `Enforcing`）、テレフォニー、Wi-Fi、Bluetooth、カメラ、オーディオ、センサー、GPS（許容範囲）、USB、充電・ディープスリープ
 - **未確認**: USB テザリング、有線イヤホン、microSD、通知 LED 点滅、長期安定性
 - **対象外**: IPv6 テザリング
-- **既知の制限**: Linux 4.4 非対応・カーネル構成のため、実機（`BH901UJ89G`）のログで以下の BPF オブジェクトのロード失敗を確認しています（各機能への実測影響は未確認）。
-  - `BpfLoader-rs`（9 件）: `timeInState.bpf`、`fuseMedia.bpf`、`gpuMem.bpf`、`gpuWork.bpf`、`memevents/bpfMemEvents.bpf`、`memevents/bpfMemEventsTest.bpf`、`kernelWakelockDuration.bpf`、`kernelWakelockDurationTest.bpf`、`dmabuf/dmabufIter.bpf`（統計・計測系以外に FUSE-BPF やメモリイベント通知系も含む）
-  - Platform `BpfLoader`（1 件）: `/vendor/etc/bpf/filterPowerSupplyEvents.o`（`back-edge from insn 7 to 8`、`hardware_interfaces/0001` で `CRITICAL` 指定を除外済み。`HealthLoop` 側にも読込失敗の警告あり）
-  - `UprobeStatsBpfLoad`: ログ確認範囲で `BitmapAllocation.o`、`Binder.o`、`Accessibility.o` が失敗（カーネルバージョン要件による `output_buf` スキップおよび `BPF_PROG_LOAD` 失敗）
-  - 注記: 実機取得時の `init.svc.bpfloader` は `stopped` でした。非 root `shell` からの `getprop bpf.progs_loaded` は SELinux 拒否により空出力になりますが、`init` ログ上では `"1"` がセット済みです（`ro.fuse.bpf.is_running=false`）。
+- **既知の制限（BPF/eBPF 監査結果・全項目現状維持）**: Linux 4.4 非対応・カーネル構成のため、実機（`SO-02K`）のログで以下の BPF オブジェクトのロード失敗を確認しています。監査時点ではいずれもクラッシュ・再起動ループ・高頻度ログスパムは確認されておらず、フォールバックや安全終了で収束しているため、緊急修正なし（現状維持）としています。
+  - `BpfLoader-rs`（9 件）: いずれも `os error 22` / `3` / `2` でロード失敗（統計・計測系以外に FUSE-BPF やメモリイベント通知系を含む）。
+    - `kernelWakelockDuration.bpf`（`os error 22`、`kernel_wakelock_duration` は `enabled (read-only)`）: 4.4 カーネルに `BPF_PROG_TYPE_RAW_TRACEPOINT` や `bpf_ktime_get_boot_ns` 等が不在。`StatsPullAtomService` 側は `RemoteException` のみ捕捉していますが、実機では `Atom 10253` の pull 実績は 0 回です（将来 pull された場合も `oneway` Binder 側で捕捉されるためクラッシュには至りにくく、警告スタックトレースと `statsd` の 1.5 秒タイムアウト待ちが発生する可能性あり）。
+    - `dmabuf/dmabufIter.bpf`（`os error 3`）: sysfs フォールバック先の `/sys/kernel/dmabuf` も不在。各呼び出し元は `false` / `-1` / `nullptr` で安全復帰し、直近ログのエラーは 0 件です（高メモリ負荷で圧縮が多発した場合、`CachedAppOptimizer` 経路でログが増える可能性あり）。
+    - `gpuWork.bpf`（`os error 22`）: 初期化失敗時に警告 1 回で終了し、`gpuservice` は通常稼働（`GPU work information is not available.` 表示のみ）。
+    - `timeInState.bpf`（`os error 22`）: 未対応時はログ出力なしで `false` を返し、`procfs`/`sysfs` 経路へフォールバック。
+    - `memevents/bpfMemEvents.bpf`（`os error 22`）: `lmkd` は `vmstats` 経路へフォールバック、`OomConnection` は例外捕捉後にスレッド終了。
+    - `fuseMedia.bpf`（`os error 2`、`/sys/fs/fuse/bpf_prog_type_fuse` 不在）: `ro.fuse.bpf.is_running=false`、通常 FUSE で稼働。
+    - `gpuMem.bpf`（`os error 22`）: `system_memory_libmeminfo` パッチで不在時ガードを適用済み。
+    - テスト用 2 件（`memevents/bpfMemEventsTest.bpf`、`kernelWakelockDurationTest.bpf`、`os error 22`）: テスト専用参照のみで実運用への影響なし。
+  - Platform `BpfLoader`（1 件）: `/vendor/etc/bpf/filterPowerSupplyEvents.o`（`back-edge from insn 7 to 8`、`hardware_interfaces/0001` で `CRITICAL` 指定を除外済み）。`HealthLoop::AttachFilter()` 失敗時は `KLOG_WARNING` 1 回のみで続行し、`RecvUevents()` のユーザー空間 `SUBSYSTEM=power_supply` フィルタで継続します（監査時点では起動遅延・負荷とも軽微）。
+  - `UprobeStatsBpfLoad`（7 件）: `/apex/com.android.uprobestats/etc/bpf/uprobestats/` 配下の全 7 件（`BitmapAllocation.o`、`Binder.o`、`Accessibility.o`、`ArtTest.o`、`GenericInstrumentation.o`、`ProcessManagement.o`、`DisruptiveApp.o`）が `optional` として試行後に失敗。カーネルバージョン要件（`0x4130000 >= 0x5080000`）で計 13 マップがスキップ（`map_Binder_interfaces`・`map_BitmapAllocation_active_bitmaps` の 2 件のみ作成、`prog_*` は 0 件）され、`BPF_PROG_LOAD` は `-1 (Invalid argument)` を返します（末尾の `Operation not permitted` 表示は `strerror(-(-1))` 由来）。主因は `kern_version` 不一致と Linux 4.4 `arm64` における `ARCH_SUPPORTS_UPROBES` 不在です。失敗時も `/system/bin/bpfloader` へ継続し、サービス定義（`.rc`）も `disabled` / `oneshot`（`critical` なし）、`statsd` からの呼出も Alert 発火時のみ（リトライなし）です。
+  - 注記: 実機確認時点の `init.svc.bpfloader` は `stopped`、`bpf.progs_loaded` は `1`（非 root `shell` では SELinux 拒否で空出力、`adb root` 下で確認）、`ro.fuse.bpf.is_running=false` です。今後の運用で `Atom 10253` のタイムアウトや `dmabuf` エラーの連発が確認された場合のみ、個別対処（`StatsPullAtomService.java` での `ServiceSpecificException` 捕捉など）を再検討します。
 
 ---
 
