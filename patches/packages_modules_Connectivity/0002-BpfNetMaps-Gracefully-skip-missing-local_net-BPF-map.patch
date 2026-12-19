@@ -1,7 +1,7 @@
 From acacd88e5fd02f6870d2a6f34349393f809751a0 Mon Sep 17 00:00:00 2001
 From: Takuro <ssk.ktai@gmail.com>
 Date: Sun, 13 Dec 2026 07:31:14 +0900
-Subject: [PATCH 2/5] BpfNetMaps: Gracefully skip missing local_net BPF maps on
+Subject: [PATCH 2/4] BpfNetMaps: Gracefully skip missing local_net BPF maps on
  legacy kernels
 
 Change-Id: I48b02f876911731fe2cbaaf47a1b621ca068c483

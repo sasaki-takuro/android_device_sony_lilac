@@ -1,7 +1,7 @@
 From 4b80298c0301b1742a2b7b8ed4f5a708912bb736 Mon Sep 17 00:00:00 2001
 From: Takuro <ssk.ktai@gmail.com>
 Date: Sun, 13 Dec 2026 07:30:15 +0900
-Subject: [PATCH 1/5] bpf: Bypass 5.4+ kernel checks and BTF loading for legacy
+Subject: [PATCH 1/4] bpf: Bypass 5.4+ kernel checks and BTF loading for legacy
  kernels
 
 Change-Id: Ib7f93ca85a78dd3777bc2af31808daccd780bd3f

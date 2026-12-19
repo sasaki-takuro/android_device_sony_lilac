@@ -1,7 +1,7 @@
 From c7d64f7ce7a12030493ec1a65d6a463ffe87d644 Mon Sep 17 00:00:00 2001
 From: Takuro <ssk.ktai@gmail.com>
 Date: Sun, 13 Dec 2026 21:08:35 +0900
-Subject: [PATCH 5/5] ConnectivityService: Guard localnet and loopback BPF
+Subject: [PATCH 4/4] ConnectivityService: Guard localnet and loopback BPF
  ringbuf consumers when maps are absent
 
 Change-Id: Ia8a714dcbee7a01c13d7bd0682534f3c327af956
