@@ -38,3 +38,6 @@ debug.renderengine.threaded=false
 debug.renderengine.graphite=false
 persist.sys.sf.disable_blurs=1
 debug.hwui.use_gpu_pixel_buffers=false
+
+# Default USB config (ADB disabled on boot)
+persist.sys.usb.config=mtp
