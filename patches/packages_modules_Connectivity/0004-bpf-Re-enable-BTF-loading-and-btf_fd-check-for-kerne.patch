@@ -1,0 +1,46 @@
+From 4c3950eea7e804621b9597cd3fec676973c7c932 Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Sun, 20 Dec 2026 14:54:30 +0900
+Subject: [PATCH] bpf: Re-enable BTF loading and btf_fd check for kernel 4.19+
+
+Re-enable .BTF loading in createMaps() and the bpf_object__btf_fd(obj)
+check in loadProgByLibbpf(), and remove the obsolete bypass comment
+introduced by commit 5ec66926d6.
+
+Verified on SO-02K (kernel 4.4.302-JustinLin099,
+ro.bpf.kver_override=4.19.0):
+- NetBpfLoad succeeded with offload.o maps (id 1..9) attached to btf_id 1
+- bpftool btf dump id 1 exited with rc 0
+- No BPF/BTF warnings, Oops, or AVC denials in dmesg
+
+Change-Id: Ief5938844c814d703e41554342a8c74c12c0292e
+---
+ bpf/loader/NetBpfLoad.cpp | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/bpf/loader/NetBpfLoad.cpp b/bpf/loader/NetBpfLoad.cpp
+index c7c3e6eae7..5a473c98c3 100644
+--- a/bpf/loader/NetBpfLoad.cpp
++++ b/bpf/loader/NetBpfLoad.cpp
+@@ -770,8 +770,7 @@ static int createMaps(const ElfObject& elfObj, const span<const struct bpf_map_d
+     span<const char> btfData;
+     struct btf *btf = NULL;
+     auto btfGuard = base::make_scope_guard([&btf] { if (btf) btf__free(btf); });
+-    // Bypassed BTF loading on legacy kernel without BPF_BTF_LOAD
+-    if (false && isAtLeastKernelVersion(4, 19)) {
++    if (isAtLeastKernelVersion(4, 19)) {
+         // On Linux Kernels older than 4.18 BPF_BTF_LOAD command doesn't exist.
+         ret = elfObj.readSectionByName(".BTF", btfData);
+         if (ret) {
+@@ -1273,7 +1272,7 @@ static int loadProgByLibbpf(const char* const elfPath) {
+     ret = bpf_object__load(obj);
+     if (ret) return ret;
+     // On Linux Kernels older than 4.18 BPF_BTF_LOAD command doesn't exist.
+-    if (false && isAtLeastKernelVersion(4, 19) && bpf_object__btf_fd(obj) < 0) return -1;
++    if (isAtLeastKernelVersion(4, 19) && bpf_object__btf_fd(obj) < 0) return -1;
+ 
+     ret = pinMaps(obj, md);
+     if (ret) return ret;
+-- 
+2.56.1
+

@@ -63,13 +63,13 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 ---
 
 ## 適用パッチ一覧（`patches/`）
-レガシー Linux 4.4 カーネル環境で LineageOS 24.0（Android 17）を起動させるための最小限の互換パッチを `device/sony/lilac/patches/` 配下に格納しています（9 ディレクトリ・計 21 ファイル）。
+レガシー Linux 4.4 カーネル環境で LineageOS 24.0（Android 17）を起動させるための最小限の互換パッチを `device/sony/lilac/patches/` 配下に格納しています（9 ディレクトリ・計 20 ファイル）。
 
 - **`build_make`**: `sign_target_files_apks` 実行時に `avb_avbtool` が未定義の場合に `avbtool` へフォールバックする修正。
 - **`frameworks_base`**: `hwui` の `debug.hwui.wait_for_gpu_completion` 読み込み・レガシーカーネル向け `ashmem` フォールバック、デフォルトアニメーション無効化（`SettingsProvider` 移行含む）、および `SystemUI` 中央音量オーバーレイ表示を追加（6 パッチ）。
 - **`frameworks_opt_telephony`**: シングル SIM 端末での `setPreferredDataModem` スキップおよび HAL 1.0 / 1.4+ QCRIL 両対応の `RadioState` マッピング修正（2 パッチ）。
 - **`hardware_interfaces`**: `libhealthloop` の `filterPowerSupplyEvents` BPF プログラムから `CRITICAL` フラグを除外、および `StreamIn`（`#if MAJOR_VERSION >= 5`）の `setMicrophoneDirection` / `setMicrophoneFieldDimension` を `Result::NOT_SUPPORTED` 固定に変更（2 パッチ）。
-- **`packages_modules_Connectivity`**: Linux 4.4 カーネル向けに、5.4+ カーネルチェックおよび `NetBpfLoad` での BTF ロードのバイパス、不在の `local_net` / `localnet`・`loopback` BPF マップ参照等のガード・スキップ、`LRU_HASH` の `BPF_MAP_TYPE_HASH` フォールバック、および 4.19 向け ingress/egress stats プログラムの上限 API の `MAXAPI` 拡張（5 パッチ）。
+- **`packages_modules_Connectivity`**: Linux 4.4 カーネル向けに、5.4+ カーネルチェックおよび BTF ロードの初期バイパス（`0001`）、4.19 向け ingress/egress stats プログラムの上限 API の `MAXAPI` 拡張（`0002`）、不在の `localnet`・`loopback` BPF ringbuf コンシューマのガード（`0003`）、および `NetBpfLoad` の 4.19+ 向け BTF ロード・`btf_fd` チェックの再有効化（`0004`、`0001` の BTF バイパス解除）を適用（4 パッチ）。
 - **`system_core`**: `init` のレガシーカーネル向けセッションキーリング処理を復元。
 - **`system_memory_libmeminfo`**: GPU BPF マップ（`map_gpuMem_gpu_mem_total_map`）不在時の存在チェックガードを追加。
 - **`system_vold`**: `is_metadata_wrapped_key_supported` の null チェック追加およびレガシーカーネル向けセッションキーリング処理を復元（2 パッチ）。
@@ -79,9 +79,10 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 
 ## カーネルバックポート・互換実装の詳細（Linux 4.4 / msm8998）
 - **eBPF 4.19 相当バックポート・BTF 公開**:
-  - `kernel/sony/msm8998/include/uapi/linux/bpf.h`: `BPF_PROG_GET_NEXT_ID` / `BPF_MAP_GET_NEXT_ID`、`BPF_PROG_GET_FD_BY_ID` / `BPF_MAP_GET_FD_BY_ID`、`BPF_OBJ_GET_INFO_BY_FD`、`BPF_PROG_QUERY`、`BPF_MAP_FREEZE`、`BPF_MAP_TYPE_RINGBUF`、`BPF_F_RDONLY_PROG` / `BPF_F_WRONLY_PROG`、`BPF_CGROUP_INET4_BIND` / `BPF_CGROUP_INET4_CONNECT` / `BPF_CGROUP_UDP4_SENDMSG` / `BPF_CGROUP_UDP4_RECVMSG` を確認済み（`BPF_BTF_LOAD` は未定義）。
-  - `kernel/sony/msm8998/arch/arm64/configs/lineage-msm8998-yoshino-lilac_dcm_defconfig` で `CONFIG_DEBUG_INFO_BTF=y` を有効化し、`device/sony/yoshino-common/config/init/init.yoshino.rc` で `/system/etc/btf/vmlinux.btf` を `/sys/kernel/btf/vmlinux` へ bind マウント。一方、`NetBpfLoad` 側の 4.19 以降向け BTF ロード・チェックは `packages_modules_Connectivity/0001` パッチ（`if (false && ...)`）でバイパス。
-  - `device/sony/lilac/system_dcm.prop` にて `ro.bpf.kver_override=4.19.0` を設定。
+  - `kernel/sony/msm8998/include/uapi/linux/bpf.h`: `BPF_PROG_GET_NEXT_ID` / `BPF_MAP_GET_NEXT_ID`、`BPF_PROG_GET_FD_BY_ID` / `BPF_MAP_GET_FD_BY_ID`、`BPF_OBJ_GET_INFO_BY_FD`、`BPF_PROG_QUERY`、`BPF_BTF_LOAD`（18）、`BPF_BTF_GET_FD_BY_ID`（19）、`BPF_MAP_FREEZE`（22、`23` から是正）、`BPF_BTF_GET_NEXT_ID`（23）、`BPF_MAP_TYPE_RINGBUF`、`BPF_F_RDONLY_PROG` / `BPF_F_WRONLY_PROG`、`BPF_CGROUP_INET4_BIND` / `BPF_CGROUP_INET4_CONNECT` / `BPF_CGROUP_UDP4_SENDMSG` / `BPF_CGROUP_UDP4_RECVMSG` を実装・確認済み（`BPF_RAW_TRACEPOINT_OPEN`=17 と `BPF_MAP_LOOKUP_AND_DELETE_ELEM`=21 は enum 定義のみでハンドラ未実装）。
+  - 追加のカーネル修正・バックポート（`kernel/sony/msm8998` `lineage-24.0-dcm`）: preallocated `BPF_MAP_TYPE_LRU_HASH`（`4885e56c7f67`）、`bpf_ktime_get_boot_ns` ヘルパ ID `125`（`d0098e9985da`）、`clsact` qdisc・`NET_EGRESS` フック（`2a59f0627014`）、`ringbuf.c` の `struct bpf_ringbuf` vmap 先頭配置と 0 バイトレコード拒否（`45e5293217e6`）、最小 BTF ロード・照会（`kernel/bpf/btf.c`、`BTF_KIND_INT(1)..BTF_KIND_DATASEC(15)`）と `BPF_MAP_FREEZE` 採番是正（`fdcc2d34217c`）、および `struct bpf_btf_info` 32 バイト化と `bpf_map_get_info_by_fd()` / `bpf_prog_get_info_by_fd()` の未使用フィールドクリア（`5198ec6d8378`）。
+  - `kernel/sony/msm8998/arch/arm64/configs/lineage-msm8998-yoshino-lilac_dcm_defconfig` で `CONFIG_DEBUG_INFO_BTF=y` を有効化し、`device/sony/yoshino-common/config/init/init.yoshino.rc` で `/system/etc/btf/vmlinux.btf` を `/sys/kernel/btf/vmlinux` へ bind マウント。`NetBpfLoad` 側の 4.19 以降向け BTF ロード・`btf_fd` チェックは `packages_modules_Connectivity/0004` パッチで再有効化済み（実機 `SO-02K` で `NetBpfLoad` 成功、`offload.o` マップ ID `1..9` の `btf_id 1` 付与、`bpftool btf dump id 1` の `rc: 0`、`dmesg` の BPF/BTF 異常なしを確認済み）。
+  - `device/sony/lilac/system.prop`（L35）および `device/sony/lilac/system_dcm.prop`（L30）にて `ro.bpf.kver_override=4.19.0` を設定。
 - **`cgroup v2 freezer`・Binder 拡張・`binderfs`**:
   - `CONFIG_CGROUP_FREEZER=y`、`cgroup.freeze`（`kernel/sony/msm8998/kernel/cgroup.c`）。
   - `BINDER_FREEZE`、`BINDER_GET_FROZEN_INFO`、`BR_ONEWAY_SPAM_SUSPECT`、`BR_TRANSACTION_PENDING_FROZEN`（`kernel/sony/msm8998/include/uapi/linux/android/binder.h`）。
@@ -107,7 +108,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
    # lilac_manifest.xml を .repo/local_manifests/lilac.xml に配置
    repo sync
    ```
-3. **パッチ適用（9 ディレクトリ・計 21 ファイル）**:
+3. **パッチ適用（9 ディレクトリ・計 20 ファイル）**:
    ```bash
    git -C build/make am "$PWD"/device/sony/lilac/patches/build_make/*.patch
    git -C frameworks/base am "$PWD"/device/sony/lilac/patches/frameworks_base/*.patch
@@ -129,12 +130,12 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 ---
 
 ## 動作確認状況（Beta）
-- **動作確認済み**: 起動（SELinux `Enforcing`）、テレフォニー、Wi-Fi、Bluetooth、カメラ、オーディオ、センサー、GPS（許容範囲）、USB、充電・ディープスリープ
+- **動作確認済み**: 起動（SELinux `Enforcing`）、テレフォニー、Wi-Fi、Wi-Fi テザリング（IPv4）、Bluetooth、カメラ、オーディオ、センサー、GPS（許容範囲）、USB、充電・ディープスリープ
 - **未確認**: USB テザリング、有線イヤホン、microSD、通知 LED 点滅、長期安定性
 - **対象外**: IPv6 テザリング
 - **既知の制限（BPF/eBPF 監査結果・全項目現状維持）**: Linux 4.4 非対応・カーネル構成のため、実機（`SO-02K`）のログで以下の BPF オブジェクトのロード失敗を確認しています。監査時点ではいずれもクラッシュ・再起動ループ・高頻度ログスパムは確認されておらず、フォールバックや安全終了で収束しているため、緊急修正なし（現状維持）としています。
   - `BpfLoader-rs`（9 件）: いずれも `os error 22` / `3` / `2` でロード失敗（統計・計測系以外に FUSE-BPF やメモリイベント通知系を含む）。
-    - `kernelWakelockDuration.bpf`（`os error 22`、`kernel_wakelock_duration` は `enabled (read-only)`）: 4.4 カーネルに `BPF_PROG_TYPE_RAW_TRACEPOINT` や `bpf_ktime_get_boot_ns` 等が不在。`StatsPullAtomService` 側は `RemoteException` のみ捕捉していますが、実機では `Atom 10253` の pull 実績は 0 回です（将来 pull された場合も `oneway` Binder 側で捕捉されるためクラッシュには至りにくく、警告スタックトレースと `statsd` の 1.5 秒タイムアウト待ちが発生する可能性あり）。
+    - `kernelWakelockDuration.bpf`（`os error 22`、`kernel_wakelock_duration` は `enabled (read-only)`）: 4.4 カーネルでは `BPF_RAW_TRACEPOINT_OPEN` / `BPF_PROG_TYPE_RAW_TRACEPOINT` が enum 定義のみでハンドラ未実装（`bpf_ktime_get_boot_ns` ID `125` は `d0098e9985da` でバックポート済み。本オブジェクトの最新カーネル上での再実測は未実施）。`StatsPullAtomService` 側は `RemoteException` のみ捕捉していますが、実機では `Atom 10253` の pull 実績は 0 回です（将来 pull された場合も `oneway` Binder 側で捕捉されるためクラッシュには至りにくく、警告スタックトレースと `statsd` の 1.5 秒タイムアウト待ちが発生する可能性あり）。
     - `dmabuf/dmabufIter.bpf`（`os error 3`）: sysfs フォールバック先の `/sys/kernel/dmabuf` も不在。各呼び出し元は `false` / `-1` / `nullptr` で安全復帰し、直近ログのエラーは 0 件です（高メモリ負荷で圧縮が多発した場合、`CachedAppOptimizer` 経路でログが増える可能性あり）。
     - `gpuWork.bpf`（`os error 22`）: 初期化失敗時に警告 1 回で終了し、`gpuservice` は通常稼働（`GPU work information is not available.` 表示のみ）。
     - `timeInState.bpf`（`os error 22`）: 未対応時はログ出力なしで `false` を返し、`procfs`/`sysfs` 経路へフォールバック。
