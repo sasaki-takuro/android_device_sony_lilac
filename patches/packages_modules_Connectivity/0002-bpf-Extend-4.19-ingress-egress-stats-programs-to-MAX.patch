@@ -1,7 +1,7 @@
 From e033816a48b76954a97151a8155bc5fb28fe627e Mon Sep 17 00:00:00 2001
 From: Takuro <ssk.ktai@gmail.com>
 Date: Sun, 13 Dec 2026 14:34:45 +0900
-Subject: [PATCH 3/4] bpf: Extend 4.19 ingress/egress stats programs to MAXAPI
+Subject: [PATCH 2/3] bpf: Extend 4.19 ingress/egress stats programs to MAXAPI
 
 Change-Id: I7db909b748b8df07706eb98afccb18458293ee4e
 ---
