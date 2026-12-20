@@ -50,5 +50,5 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     apns-conf-lilac
 
-# Ensure userdebug builds remain debuggable (ro.debuggable=1) so Adreno 540 debug.* workarounds take effect
-PRODUCT_NOT_DEBUGGABLE_IN_USERDEBUG :=
+# Build pure Vanilla ROM without pre-bundled GApps
+TARGET_BUILD_VANILLA := true
