@@ -82,6 +82,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 - **eBPF 4.19 相当バックポート・`clsact` qdisc・BTF 無効化**:
   - `kernel/sony/msm8998/include/uapi/linux/bpf.h`: `BPF_PROG_GET_NEXT_ID` / `BPF_MAP_GET_NEXT_ID`、`BPF_PROG_GET_FD_BY_ID` / `BPF_MAP_GET_FD_BY_ID`、`BPF_OBJ_GET_INFO_BY_FD`、`BPF_PROG_QUERY`、`BPF_MAP_FREEZE`、`BPF_MAP_TYPE_RINGBUF`、`BPF_F_RDONLY_PROG` / `BPF_F_WRONLY_PROG`、`BPF_CGROUP_INET4_BIND` / `BPF_CGROUP_INET4_CONNECT` / `BPF_CGROUP_UDP4_SENDMSG` / `BPF_CGROUP_UDP4_RECVMSG` を確認済み（`BPF_BTF_LOAD` は未定義）。
   - `clsact` qdisc / `NET_EGRESS` フック（`CONFIG_NET_SCH_INGRESS=y` / `CONFIG_NET_CLS_ACT=y`）、`bpf_ktime_get_boot_ns` ヘルパー（ID 125）、`bpf_ringbuf` の vmap・ゼロサイズ拒否修正、`rmnet_data` の `mac_header` オフセット修正、`ctnetlink` の `IPS_DYING` 設定を適用。
+  - 追加修正（`SO-02K` 実機確認済み、`0c1f5bd58fe8`）: `bpf_helper_changes_skb_data()` に `bpf_skb_adjust_room` を追加、`BPF_PROG_TYPE_CGROUP_SOCK` 専用の `cg_sock_func_proto()` を分離して `sk_buff` 前提ヘルパーを除外、`__cgroup_bpf_run_filter_sk()` を `BPF_PROG_RUN_ARRAY` へ統一。`BPF_F_RDONLY_PROG` の verifier 強制および `BPF_MAP_TYPE_LRU_HASH` 実実装（LNP / Loopback 用）は現状 4.19.0 運用で支障がないため様子見。
   - `CONFIG_DEBUG_INFO_BTF` は無効化し、`device/sony/yoshino-common` 側の `/system/etc/btf/vmlinux.btf` コピーおよび `/sys/kernel/btf/vmlinux` bind マウントも削除済み。`NetBpfLoad` 側の 4.19 以降向け BTF ロード・チェックは `packages_modules_Connectivity/0001` パッチ（`if (false && ...)`）でバイパス。
   - `device/sony/lilac/system_dcm.prop` にて `ro.bpf.kver_override=4.19.0` を設定。
 - **`cgroup v2 freezer`・Binder 拡張・`binderfs`**:
