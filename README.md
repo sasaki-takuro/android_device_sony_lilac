@@ -5,6 +5,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 
 - **対象端末**: Xperia XZ1 Compact（NTTドコモ SO-02K / `lilac_dcm`）
 - **ベースOS**: LineageOS 24.0（Android 17 / 非公式・Unofficial）
+- **構成ライン**: `[Unofficial] [BETA] LineageOS 24.0 Android 17 for SO-02K (lilac_dcm) - 20261219` をベースに、検証用の `lineage-24.0-dcm` から分離して立ち上げた安定版ライン（`lineage-24.0-dcm-stable` / 不要機能の削減・最小構成）
 - **開発ステータス**: **Beta（未検証項目あり / 常用非推奨）**
   - SELinux `Enforcing` での起動、`binderfs`・eBPF 4.19 基盤の稼働、主要機能の実機確認まで進んでいます。
   - 未確認項目や長期安定性の検証が残っているため、**日常使用（Daily Driver）前の検証ビルド** として扱ってください。
@@ -56,20 +57,20 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
   - `TARGET_OTA_ASSERT_DEVICE := lilac,SO-02K,so-02k,lilac_dcm,lilac_docomo`
   - ※非 `_dcm` の `else` 分岐には `G8441`（`TARGET_BOOTLOADER_BOARD_NAME := G8441`、`TARGET_OTA_ASSERT_DEVICE := lilac,G8441`）が残存。
 - **`BUILD_FINGERPRINT`**:
-  - `device/sony/lilac/lineage_lilac.mk` の `Sony/G8441/G8441:9/47.2.A.11.228/3311891731:user/release-keys` をそのまま継承（実機 `BH901UJ89G` の `ro.build.fingerprint` でも同値を確認済み）。
+  - `device/sony/lilac/lineage_lilac.mk` の `Sony/G8441/G8441:9/47.2.A.11.228/3311891731:user/release-keys` をそのまま継承（実機 `SO-02K` の `ro.build.fingerprint` でも同値を確認済み）。
 - **`system_dcm.prop`**:
-  - `ro.bpf.kver_override=4.19.0` を設定（実機 `BH901UJ89G` の `getprop ro.bpf.kver_override` でも同値を確認済み）。
+  - `ro.bpf.kver_override=4.19.0` を設定（実機 `SO-02K` の `getprop ro.bpf.kver_override` でも同値を確認済み）。
 
 ---
 
 ## 適用パッチ一覧（`patches/`）
-レガシー Linux 4.4 カーネル環境で LineageOS 24.0（Android 17）を起動させるための最小限の互換パッチを `device/sony/lilac/patches/` 配下に格納しています（9 ディレクトリ・計 21 ファイル）。
+レガシー Linux 4.4 カーネル環境で LineageOS 24.0（Android 17）を起動させるための最小限の互換パッチを `device/sony/lilac/patches/` 配下に格納しています（9 ディレクトリ・計 23 ファイル）。
 
 - **`build_make`**: `sign_target_files_apks` 実行時に `avb_avbtool` が未定義の場合に `avbtool` へフォールバックする修正。
-- **`frameworks_base`**: `hwui` の `debug.hwui.wait_for_gpu_completion` 読み込み・レガシーカーネル向け `ashmem` フォールバック、デフォルトアニメーション無効化（`SettingsProvider` 移行含む）、および `SystemUI` 中央音量オーバーレイ表示を追加（6 パッチ）。
+- **`frameworks_base`**: `hwui` の `debug.hwui.wait_for_gpu_completion` 読み込み・レガシーカーネル向け `ashmem` フォールバック、デフォルトアニメーション無効化（`SettingsProvider` 移行含む）、`SystemUI` 中央音量オーバーレイ表示、および `CachedAppOptimizer` の `use_compaction` デフォルト無効化を追加（7 パッチ）。
 - **`frameworks_opt_telephony`**: シングル SIM 端末での `setPreferredDataModem` スキップおよび HAL 1.0 / 1.4+ QCRIL 両対応の `RadioState` マッピング修正（2 パッチ）。
 - **`hardware_interfaces`**: `libhealthloop` の `filterPowerSupplyEvents` BPF プログラムから `CRITICAL` フラグを除外、および `StreamIn`（`#if MAJOR_VERSION >= 5`）の `setMicrophoneDirection` / `setMicrophoneFieldDimension` を `Result::NOT_SUPPORTED` 固定に変更（2 パッチ）。
-- **`packages_modules_Connectivity`**: Linux 4.4 カーネル向けに、5.4+ カーネルチェックおよび `NetBpfLoad` での BTF ロードのバイパス、不在の `local_net` / `localnet`・`loopback` BPF マップ参照等のガード・スキップ、`LRU_HASH` の `BPF_MAP_TYPE_HASH` フォールバック、および 4.19 向け ingress/egress stats プログラムの上限 API の `MAXAPI` 拡張（5 パッチ）。
+- **`packages_modules_Connectivity`**: Linux 4.4 カーネル向けに、5.4+ カーネルチェックおよび `NetBpfLoad` での BTF ロードのバイパス、`LRU_HASH` の `BPF_MAP_TYPE_HASH` フォールバック、4.19 向け ingress/egress stats プログラムの上限 API の `MAXAPI` 拡張、`localnet` / `loopback` BPF ringbuf マップ不在時のガード（`0005`）、および不在の `local_net` BPF マップ参照スキップ（`0002`）を元に戻す revert パッチ（`0006`）を格納（6 パッチ）。
 - **`system_core`**: `init` のレガシーカーネル向けセッションキーリング処理を復元。
 - **`system_memory_libmeminfo`**: GPU BPF マップ（`map_gpuMem_gpu_mem_total_map`）不在時の存在チェックガードを追加。
 - **`system_vold`**: `is_metadata_wrapped_key_supported` の null チェック追加およびレガシーカーネル向けセッションキーリング処理を復元（2 パッチ）。
@@ -78,18 +79,19 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 ---
 
 ## カーネルバックポート・互換実装の詳細（Linux 4.4 / msm8998）
-- **eBPF 4.19 相当バックポート・BTF 公開**:
+- **eBPF 4.19 相当バックポート・`clsact` qdisc・BTF 無効化**:
   - `kernel/sony/msm8998/include/uapi/linux/bpf.h`: `BPF_PROG_GET_NEXT_ID` / `BPF_MAP_GET_NEXT_ID`、`BPF_PROG_GET_FD_BY_ID` / `BPF_MAP_GET_FD_BY_ID`、`BPF_OBJ_GET_INFO_BY_FD`、`BPF_PROG_QUERY`、`BPF_MAP_FREEZE`、`BPF_MAP_TYPE_RINGBUF`、`BPF_F_RDONLY_PROG` / `BPF_F_WRONLY_PROG`、`BPF_CGROUP_INET4_BIND` / `BPF_CGROUP_INET4_CONNECT` / `BPF_CGROUP_UDP4_SENDMSG` / `BPF_CGROUP_UDP4_RECVMSG` を確認済み（`BPF_BTF_LOAD` は未定義）。
-  - `kernel/sony/msm8998/arch/arm64/configs/lineage-msm8998-yoshino-lilac_dcm_defconfig` で `CONFIG_DEBUG_INFO_BTF=y` を有効化し、`device/sony/yoshino-common/config/init/init.yoshino.rc` で `/system/etc/btf/vmlinux.btf` を `/sys/kernel/btf/vmlinux` へ bind マウント。一方、`NetBpfLoad` 側の 4.19 以降向け BTF ロード・チェックは `packages_modules_Connectivity/0001` パッチ（`if (false && ...)`）でバイパス。
+  - `clsact` qdisc / `NET_EGRESS` フック（`CONFIG_NET_SCH_INGRESS=y` / `CONFIG_NET_CLS_ACT=y`）、`bpf_ktime_get_boot_ns` ヘルパー（ID 125）、`bpf_ringbuf` の vmap・ゼロサイズ拒否修正、`rmnet_data` の `mac_header` オフセット修正、`ctnetlink` の `IPS_DYING` 設定を適用。
+  - `CONFIG_DEBUG_INFO_BTF` は無効化し、`device/sony/yoshino-common` 側の `/system/etc/btf/vmlinux.btf` コピーおよび `/sys/kernel/btf/vmlinux` bind マウントも削除済み。`NetBpfLoad` 側の 4.19 以降向け BTF ロード・チェックは `packages_modules_Connectivity/0001` パッチ（`if (false && ...)`）でバイパス。
   - `device/sony/lilac/system_dcm.prop` にて `ro.bpf.kver_override=4.19.0` を設定。
 - **`cgroup v2 freezer`・Binder 拡張・`binderfs`**:
   - `CONFIG_CGROUP_FREEZER=y`、`cgroup.freeze`（`kernel/sony/msm8998/kernel/cgroup.c`）。
   - `BINDER_FREEZE`、`BINDER_GET_FROZEN_INFO`、`BR_ONEWAY_SPAM_SUSPECT`、`BR_TRANSACTION_PENDING_FROZEN`（`kernel/sony/msm8998/include/uapi/linux/android/binder.h`）。
   - `CONFIG_ANDROID_BINDERFS=y`、`kernel/sony/msm8998/security/selinux/hooks.c` で `"binder"` に `SE_SBGENFS` を付与、`system/sepolicy/private/system_server.te` で `binderfs_logs` / `binderfs_logs_stats` の読取許可を確認済み。`CachedAppOptimizer.java` では `mBinderMonitorEnabled` が `false` の場合に `BINDER_ERROR_MSG` → `binderErrorInternal()` 経路へ入る分岐（実機での発火実績は未確認）。
-  - `defconfig` で `# CONFIG_FTRACE is not set`（無効化）。
+  - `defconfig` で `# CONFIG_FTRACE is not set` のほか、`CONFIG_DEBUG_ALIGN_RODATA`、`CONFIG_KSM`、`CONFIG_F2FS_FS`、`CONFIG_IOSCHED_MAPLE` 等の不要・デバッグ系設定を無効化。
 - **PSI・TCP BBR・`epoll_pwait2`**:
-  - `CONFIG_PSI=y`。
-  - `CONFIG_TCP_CONG_BBR=y`、`CONFIG_DEFAULT_BBR=y`、`CONFIG_DEFAULT_TCP_CONG="bbr"`、`CONFIG_NET_SCH_FQ=y`（実機 `BH901UJ89G` で `tcp_congestion_control=bbr` / `default_qdisc=fq` を確認済み）。
+  - `CONFIG_PSI=y`（`psi_poll_work` 等の修正を含む）を有効化し、in-kernel LMK（`CONFIG_ANDROID_LOW_MEMORY_KILLER`）を無効化。`mm/vmstat` の合算カウンタ（`pgrefill`・`pgscan_*`）および `/proc/<pid>/status` の `RssAnon`・`RssFile`・`RssShmem` 出力を追加。
+  - `CONFIG_TCP_CONG_BBR=y`、`CONFIG_DEFAULT_BBR=y`、`CONFIG_DEFAULT_TCP_CONG="bbr"`、`CONFIG_NET_SCH_FQ=y`（実機 `SO-02K` で `tcp_congestion_control=bbr` / `default_qdisc=fq` を確認済み）。重複 `CONFIG_TCP_CONG_ADVANCED` 指定と未使用の `BIC` / `HTCP` を削除・無効化し、BBR / `tcp_info` 互換修正を適用。
   - `__NR_epoll_pwait2`（441、`kernel/sony/msm8998/include/uapi/asm-generic/unistd.h`）。
 
 ---
@@ -107,7 +109,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
    # lilac_manifest.xml を .repo/local_manifests/lilac.xml に配置
    repo sync
    ```
-3. **パッチ適用（9 ディレクトリ・計 21 ファイル）**:
+3. **パッチ適用（9 ディレクトリ・計 23 ファイル）**:
    ```bash
    git -C build/make am "$PWD"/device/sony/lilac/patches/build_make/*.patch
    git -C frameworks/base am "$PWD"/device/sony/lilac/patches/frameworks_base/*.patch
@@ -130,13 +132,21 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 
 ## 動作確認状況（Beta）
 - **動作確認済み**: 起動（SELinux `Enforcing`）、テレフォニー、Wi-Fi、Bluetooth、カメラ、オーディオ、センサー、GPS（許容範囲）、USB、充電・ディープスリープ
-- **未確認**: USB テザリング、有線イヤホン、microSD、通知 LED 点滅、長期安定性
+- **未確認**: USB テザリング、Wi-Fi テザリング（安定版での実通信）、有線イヤホン、microSD、通知 LED 点滅、長期安定性
 - **対象外**: IPv6 テザリング
-- **既知の制限**: Linux 4.4 非対応・カーネル構成のため、実機（`BH901UJ89G`）のログで以下の BPF オブジェクトのロード失敗を確認しています（各機能への実測影響は未確認）。
-  - `BpfLoader-rs`（9 件）: `timeInState.bpf`、`fuseMedia.bpf`、`gpuMem.bpf`、`gpuWork.bpf`、`memevents/bpfMemEvents.bpf`、`memevents/bpfMemEventsTest.bpf`、`kernelWakelockDuration.bpf`、`kernelWakelockDurationTest.bpf`、`dmabuf/dmabufIter.bpf`（統計・計測系以外に FUSE-BPF やメモリイベント通知系も含む）
-  - Platform `BpfLoader`（1 件）: `/vendor/etc/bpf/filterPowerSupplyEvents.o`（`back-edge from insn 7 to 8`、`hardware_interfaces/0001` で `CRITICAL` 指定を除外済み。`HealthLoop` 側にも読込失敗の警告あり）
-  - `UprobeStatsBpfLoad`: ログ確認範囲で `BitmapAllocation.o`、`Binder.o`、`Accessibility.o` が失敗（カーネルバージョン要件による `output_buf` スキップおよび `BPF_PROG_LOAD` 失敗）
-  - 注記: 実機取得時の `init.svc.bpfloader` は `stopped` でした。非 root `shell` からの `getprop bpf.progs_loaded` は SELinux 拒否により空出力になりますが、`init` ログ上では `"1"` がセット済みです（`ro.fuse.bpf.is_running=false`）。
+- **既知の制限（BPF/eBPF 監査結果・全項目現状維持）**: Linux 4.4 非対応・カーネル構成のため、`SO-02K` のコールドブート直後ログで、以下の BPF オブジェクトのロード失敗を確認しています（`NetBpfLoad` は `btf:0` で成功、`local_net` 系 11 プログラムのアタッチ・`lmkd` の PSI 監視登録・`vmstats` フォールバックも確認済み）。いずれもクラッシュ・再起動ループ・高頻度ログスパムは確認されておらず、フォールバックや安全終了で収束しているため、緊急修正なし（現状維持）としています。
+  - `BpfLoader-rs`（9 件）: いずれも `os error 22` / `3` / `2` でロード失敗（統計・計測系以外に FUSE-BPF やメモリイベント通知系を含む）。
+    - `kernelWakelockDuration.bpf`（`os error 22`）: 4.4 カーネルでは `BPF_RAW_TRACEPOINT_OPEN` / `BPF_PROG_TYPE_RAW_TRACEPOINT` が未実装。実機では `Atom 10253` の pull 実績は 0 回で、将来呼ばれた場合も `oneway` Binder 側で捕捉されるためクラッシュには至りにくい構成。
+    - `dmabuf/dmabufIter.bpf`（`os error 3`）: sysfs フォールバック先の `/sys/kernel/dmabuf` も不在。各呼び出し元は `false` / `-1` / `nullptr` で安全復帰（安定版では `use_compaction=false` で圧縮経路も抑制）。
+    - `gpuWork.bpf`（`os error 22`）: 初期化失敗時に警告 1 回で終了し、`gpuservice` は通常稼働。
+    - `timeInState.bpf`（`os error 3`）: `system_server` 側で `Failed to start tracking` 警告が各 1 行出力されるのみで、通常動作へフォールバック。
+    - `memevents/bpfMemEvents.bpf`（`os error 22`）: `lmkd` は `vmstats`（`CONFIG_PSI=y` 有効化済み）経路へフォールバック、`OomConnection` は例外捕捉後にスレッド終了。
+    - `fuseMedia.bpf`（`os error 2`、`/sys/fs/fuse/bpf_prog_type_fuse` 不在）: `ro.fuse.bpf.is_running` は未設定（空文字）のまま通常 FUSE で稼働。
+    - `gpuMem.bpf`（`os error 22`）: `system_memory_libmeminfo` パッチで不在時ガードを適用済み。
+    - テスト用 2 件（`memevents/bpfMemEventsTest.bpf`、`kernelWakelockDurationTest.bpf`）: テスト専用参照のみで実運用への影響なし。
+  - Platform `BpfLoader`（1 件）: `/vendor/etc/bpf/filterPowerSupplyEvents.o`（`back-edge from insn 7 to 8`、`hardware_interfaces/0001` で `CRITICAL` 指定を除外済み）。`HealthLoop::AttachFilter()` 失敗時は警告 1 回のみで続行し、`RecvUevents()` のユーザー空間フィルタで継続。
+  - `UprobeStatsBpfLoad`（7 件）: `/apex/com.android.uprobestats/etc/bpf/uprobestats/` 配下の全 7 件が `optional` として試行後に失敗。主因は `kern_version` 不一致と Linux 4.4 `arm64` における `ARCH_SUPPORTS_UPROBES` 不在。失敗時も起動処理へ継続し、サービス定義も `disabled` / `oneshot`（`critical` なし）のため通常動作への影響なし。
+  - 注記: 実機確認時点の `init.svc.bpfloader` は `stopped`、`bpf.progs_loaded` は `1`（非 root `shell` では SELinux 拒否で空出力、`init` ログ上は `"1"`）、`ro.fuse.bpf.is_running` は未設定（空文字）。今後の運用で `Atom 10253` のタイムアウトや `dmabuf` エラーの連発が確認された場合のみ個別対処を再検討します。
 
 ---
 
