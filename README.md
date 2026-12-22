@@ -91,6 +91,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
   - `defconfig` で `# CONFIG_FTRACE is not set` のほか、`CONFIG_DEBUG_ALIGN_RODATA`、`CONFIG_KSM`、`CONFIG_F2FS_FS`、`CONFIG_IOSCHED_MAPLE` 等の不要・デバッグ系設定を無効化。
 - **PSI・TCP BBR・`epoll_pwait2`**:
   - `CONFIG_PSI=y`（`psi_poll_work` 等の修正を含む）を有効化し、in-kernel LMK（`CONFIG_ANDROID_LOW_MEMORY_KILLER`）を無効化。`mm/vmstat` の合算カウンタ（`pgrefill`・`pgscan_*`）および `/proc/<pid>/status` の `RssAnon`・`RssFile`・`RssShmem` 出力を追加。
+  - 追加修正（`SO-02K` 実機確認済み）: `window_update()` / `update_triggers()` の旧 stall 持ち越し修正および `PSI_CPU_FULL` トリガ拒否（`EINVAL`、`ccce6fffdf7f`）、`__alloc_pages_direct_compact()` / `try_to_free_mem_cgroup_pages()` の `psi_memstall` 計上（`8569bc4db20d`）。`do_swap_page()`（swapin）および `mm/filemap.c`（refault）へのフックは様子見。
   - `CONFIG_TCP_CONG_BBR=y`、`CONFIG_DEFAULT_BBR=y`、`CONFIG_DEFAULT_TCP_CONG="bbr"`、`CONFIG_NET_SCH_FQ=y`（実機 `SO-02K` で `tcp_congestion_control=bbr` / `default_qdisc=fq` を確認済み）。重複 `CONFIG_TCP_CONG_ADVANCED` 指定と未使用の `BIC` / `HTCP` を削除・無効化し、BBR / `tcp_info` 互換修正を適用。
   - `__NR_epoll_pwait2`（441、`kernel/sony/msm8998/include/uapi/asm-generic/unistd.h`）。
 
