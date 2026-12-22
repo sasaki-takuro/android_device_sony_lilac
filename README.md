@@ -99,6 +99,10 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
   - `CONFIG_TCP_CONG_BBR=y`、`CONFIG_DEFAULT_BBR=y`、`CONFIG_DEFAULT_TCP_CONG="bbr"`、`CONFIG_NET_SCH_FQ=y`（実機 `SO-02K` で `tcp_congestion_control=bbr` / `default_qdisc=fq` を確認済み）。重複 `CONFIG_TCP_CONG_ADVANCED` 指定と未使用の `BIC` / `HTCP` を削除・無効化し、BBR / `tcp_info` 互換修正を適用。
   - `__NR_epoll_pwait2`（441、`kernel/sony/msm8998/include/uapi/asm-generic/unistd.h`）。
   - 追加修正・監査結果（`SO-02K` 実機確認済み）: `do_epoll_pwait2()` の極大 `tv_sec` オーバーフロー防止クランプ（`749cae45e3c9`）、32-bit compat の 64-bit `timespec`（16B）ABI 修正および `arch/arm64/include/asm/unistd32.h` への 441 番登録（`5437599f3403`、arm64/arm32 スモークテスト各 11 項目 PASS）。`epoll_pwait2` の ms 粒度丸め、`/proc/<pid>/status` の `RssShmem` 固定 `0 kB`（`RssFile` 合算）、`rmnet_data*` 上の `htb` qdisc（`fq` は下層 `rmnet_ipa0` 側）は 4.4 制約として現状維持。
+- **ユーザー空間・設定側の Linux 4.4 互換修正（`SO-02K` 実機確認済み）**:
+  - `frameworks/base`（`24d502720eee`）: `CpuTimeInStateCollector` に `/proc/uid_time_in_state` フォールバック（43 ステップ・`10ms/tick`）を追加。
+  - `device/sony/lilac`（`f9f2cd7`）: `power_profile.xml` に実機 `cpufreq` 準拠の `cpu.scaling_step_power.policy0`（19 要素: 518400〜1900800kHz）および `policy4`（24 要素: 806400〜2457600kHz）を追加（自動生成 RRO として `/vendor/overlay/` に配置）。`dumpsys batterystats` で全 43 ステップ（23.0〜128.0 mA / 3 ブラケット）および `Estimated power use (mAh)` の Global `cpu:`・UID 別 `cpu=` 出現を確認済み。
+  - `frameworks/native`（`6cebc2d9ee`）: `cmds/installd/utils.cpp` の `copy_simple_file()` に `copy_file_range()` の `ENOSYS` 時 64 KiB `pread64`/`pwrite64` フォールバックを追加。実機で `installd` 正常起動・クラッシュなし、および `/data/local/tmp` 単体検証（`copy_file_range()` の `errno=38 (ENOSYS)`、空ファイル / 1,234 B / 200,000 B 複数チャンク / EOF / `size` 切り詰め）で全ケース PASS を確認済み（`copyAppDataPath` の Binder 経由直接実行自体は未実施）。
 
 ---
 
@@ -145,7 +149,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
     - `kernelWakelockDuration.bpf`（`os error 22`）: 4.4 カーネルでは `BPF_RAW_TRACEPOINT_OPEN` / `BPF_PROG_TYPE_RAW_TRACEPOINT` が未実装。実機では `Atom 10253` の pull 実績は 0 回で、将来呼ばれた場合も `oneway` Binder 側で捕捉されるためクラッシュには至りにくい構成。
     - `dmabuf/dmabufIter.bpf`（`os error 3`）: sysfs フォールバック先の `/sys/kernel/dmabuf` も不在。各呼び出し元は `false` / `-1` / `nullptr` で安全復帰（安定版では `use_compaction=false` で圧縮経路も抑制）。
     - `gpuWork.bpf`（`os error 22`）: 初期化失敗時に警告 1 回で終了し、`gpuservice` は通常稼働。
-    - `timeInState.bpf`（`os error 3`）: `system_server` 側で `Failed to start tracking` 警告が各 1 行出力されるのみで、通常動作へフォールバック。
+    - `timeInState.bpf`（`os error 3`）: `raw_tp/sched_process_free` に必要な `raw_tracepoint` 基盤・`BPF_FUNC_probe_read_kernel`・`CONFIG_DEBUG_INFO_BTF` が 4.4.302 側で未対応/無効化中のためカーネル側対応は見送り。`frameworks/base`（`24d502720eee`）の `/proc/uid_time_in_state` フォールバックおよび `device/sony/lilac`（`f9f2cd7`）の `power_profile.xml` 更新により CPU 電力帰属を復旧済み。
     - `memevents/bpfMemEvents.bpf`（`os error 22`）: `lmkd` は `vmstats`（`CONFIG_PSI=y` 有効化済み）経路へフォールバック、`OomConnection` は例外捕捉後にスレッド終了。
     - `fuseMedia.bpf`（`os error 2`、`/sys/fs/fuse/bpf_prog_type_fuse` 不在）: `ro.fuse.bpf.is_running` は未設定（空文字）のまま通常 FUSE で稼働。
     - `gpuMem.bpf`（`os error 22`）: `system_memory_libmeminfo` パッチで不在時ガードを適用済み。
