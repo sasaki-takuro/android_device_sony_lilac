@@ -97,6 +97,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
   - 追加修正（`SO-02K` 実機確認済み）: `window_update()` / `update_triggers()` の旧 stall 持ち越し修正および `PSI_CPU_FULL` トリガ拒否（`EINVAL`、`ccce6fffdf7f`）、`__alloc_pages_direct_compact()` / `try_to_free_mem_cgroup_pages()` の `psi_memstall` 計上（`8569bc4db20d`）。`do_swap_page()`（swapin）および `mm/filemap.c`（refault）へのフックは様子見。
   - `CONFIG_TCP_CONG_BBR=y`、`CONFIG_DEFAULT_BBR=y`、`CONFIG_DEFAULT_TCP_CONG="bbr"`、`CONFIG_NET_SCH_FQ=y`（実機 `SO-02K` で `tcp_congestion_control=bbr` / `default_qdisc=fq` を確認済み）。重複 `CONFIG_TCP_CONG_ADVANCED` 指定と未使用の `BIC` / `HTCP` を削除・無効化し、BBR / `tcp_info` 互換修正を適用。
   - `__NR_epoll_pwait2`（441、`kernel/sony/msm8998/include/uapi/asm-generic/unistd.h`）。
+  - 追加修正・監査結果（`SO-02K` 実機確認済み）: `do_epoll_pwait2()` の極大 `tv_sec` オーバーフロー防止クランプ（`749cae45e3c9`）、32-bit compat の 64-bit `timespec`（16B）ABI 修正および `arch/arm64/include/asm/unistd32.h` への 441 番登録（`5437599f3403`、arm64/arm32 スモークテスト各 11 項目 PASS）。`epoll_pwait2` の ms 粒度丸め、`/proc/<pid>/status` の `RssShmem` 固定 `0 kB`（`RssFile` 合算）、`rmnet_data*` 上の `htb` qdisc（`fq` は下層 `rmnet_ipa0` 側）は 4.4 制約として現状維持。
 
 ---
 
