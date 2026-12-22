@@ -86,6 +86,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
   - `device/sony/lilac/system_dcm.prop` にて `ro.bpf.kver_override=4.19.0` を設定。
 - **`cgroup v2 freezer`・Binder 拡張・`binderfs`**:
   - `CONFIG_CGROUP_FREEZER=y`、`cgroup.freeze`（`kernel/sony/msm8998/kernel/cgroup.c`）。
+  - 監査結果（`SO-02K` 実機確認済み・現状維持）: `cgroup.freeze`・`cgroup.events`（`populated`/`frozen`）・`POLLPRI` 通知・SELinux ラベル（`u:object_r:cgroup_v2:s0`）とも整合。`SIGSTOP`/`ptrace` 時の `frozen` 未計上、`cgroup_fork()` の `child->frozen = 0` 明示初期化、`cgroup_destroy_locked()` 後の親 `cgroup_update_frozen()` は Android 17 通常運用で支障がないため様子見。
   - `BINDER_FREEZE`、`BINDER_GET_FROZEN_INFO`、`BR_ONEWAY_SPAM_SUSPECT`、`BR_TRANSACTION_PENDING_FROZEN`（`kernel/sony/msm8998/include/uapi/linux/android/binder.h`）。
   - `CONFIG_ANDROID_BINDERFS=y`、`kernel/sony/msm8998/security/selinux/hooks.c` で `"binder"` に `SE_SBGENFS` を付与、`system/sepolicy/private/system_server.te` で `binderfs_logs` / `binderfs_logs_stats` の読取許可を確認済み。`CachedAppOptimizer.java` では `mBinderMonitorEnabled` が `false` の場合に `BINDER_ERROR_MSG` → `binderErrorInternal()` 経路へ入る分岐（実機での発火実績は未確認）。
   - 追加修正（`SO-02K` 実機確認済み、`c95839c39a15`）: `BINDER_GET_FROZEN_INFO` の `info->sync_recv` bit 1（`TXNS_PENDING_WHILE_FROZEN`）返却を追加し、`BINDER_WORK_RETURN_ERROR` の `binder_stat_br()` 集計を `e->cmd = BR_OK` 代入前の `cmd` に修正。`features/oneway_spam_detection` および `binder_logs/*_hashed` / `binder_logs/proc/` は様子見（現状 `userdebug` 前提で支障なし）。
