@@ -88,6 +88,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
   - `CONFIG_CGROUP_FREEZER=y`、`cgroup.freeze`（`kernel/sony/msm8998/kernel/cgroup.c`）。
   - `BINDER_FREEZE`、`BINDER_GET_FROZEN_INFO`、`BR_ONEWAY_SPAM_SUSPECT`、`BR_TRANSACTION_PENDING_FROZEN`（`kernel/sony/msm8998/include/uapi/linux/android/binder.h`）。
   - `CONFIG_ANDROID_BINDERFS=y`、`kernel/sony/msm8998/security/selinux/hooks.c` で `"binder"` に `SE_SBGENFS` を付与、`system/sepolicy/private/system_server.te` で `binderfs_logs` / `binderfs_logs_stats` の読取許可を確認済み。`CachedAppOptimizer.java` では `mBinderMonitorEnabled` が `false` の場合に `BINDER_ERROR_MSG` → `binderErrorInternal()` 経路へ入る分岐（実機での発火実績は未確認）。
+  - 追加修正（`SO-02K` 実機確認済み、`c95839c39a15`）: `BINDER_GET_FROZEN_INFO` の `info->sync_recv` bit 1（`TXNS_PENDING_WHILE_FROZEN`）返却を追加し、`BINDER_WORK_RETURN_ERROR` の `binder_stat_br()` 集計を `e->cmd = BR_OK` 代入前の `cmd` に修正。`features/oneway_spam_detection` および `binder_logs/*_hashed` / `binder_logs/proc/` は様子見（現状 `userdebug` 前提で支障なし）。
   - `defconfig` で `# CONFIG_FTRACE is not set` のほか、`CONFIG_DEBUG_ALIGN_RODATA`、`CONFIG_KSM`、`CONFIG_F2FS_FS`、`CONFIG_IOSCHED_MAPLE` 等の不要・デバッグ系設定を無効化。
 - **PSI・TCP BBR・`epoll_pwait2`**:
   - `CONFIG_PSI=y`（`psi_poll_work` 等の修正を含む）を有効化し、in-kernel LMK（`CONFIG_ANDROID_LOW_MEMORY_KILLER`）を無効化。`mm/vmstat` の合算カウンタ（`pgrefill`・`pgscan_*`）および `/proc/<pid>/status` の `RssAnon`・`RssFile`・`RssShmem` 出力を追加。
