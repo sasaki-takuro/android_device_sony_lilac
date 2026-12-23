@@ -5,6 +5,10 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 
 - **対象端末**: Xperia XZ1 Compact（NTTドコモ SO-02K / `lilac_dcm`）
 - **ベースOS**: LineageOS 24.0（Android 17 / 非公式・Unofficial）
+- **開発ライン・方針**: **検証・実験ライン（`lineage-24.0-dcm`）**
+  - `[Unofficial] [BETA] LineageOS 24.0 Android 17 for SO-02K (lilac_dcm) - 20261219` を起点に、安定版ライン **[`lineage-24.0-dcm-stable`](https://github.com/sasaki-takuro/android_device_sony_lilac/tree/lineage-24.0-dcm-stable)**（不要機能の削減・最小構成・安定化重視）を分離しました。
+  - 本ブランチ（`lineage-24.0-dcm`）は、Linux `4.4` での eBPF バックポート拡張や `Connectivity` パッチ撤去など、**限界検証・実験目的のライン**として継続します。
+  - 通常のビルド・検証には `lineage-24.0-dcm-stable` ブランチ（および最新リリース `lineage_lilac_dcm-signed-20261223`）の利用を推奨します。
 - **開発ステータス**: **Beta（未検証項目あり / 常用非推奨）**
   - SELinux `Enforcing` での起動、`binderfs`・eBPF 4.19 基盤の稼働、主要機能の実機確認まで進んでいます。
   - 未確認項目や長期安定性の検証が残っているため、**日常使用（Daily Driver）前の検証ビルド** として扱ってください。
