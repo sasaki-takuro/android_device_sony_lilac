@@ -4,7 +4,8 @@
 NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageOS 24.0 (Android 17 / Unofficial) デバイスツリー・パッチ集** です。
 
 - **対象端末**: Xperia XZ1 Compact（NTTドコモ SO-02K / `lilac_dcm`）
-- **ベースOS**: LineageOS 24.0（Android 17 / 非公式・Unofficial）
+- **ベースOS**: LineageOS 24.0（Android 17 / Build ID: `CP2A.260605.016` / 非公式・Unofficial）
+- **カーネル**: Linux `4.4.302`（`msm8998` / 確認時点 HEAD: `b87b67f61a5f`）
 - **構成ライン**: `[Unofficial] [BETA] LineageOS 24.0 Android 17 for SO-02K (lilac_dcm) - 20261219` をベースに、検証用の `lineage-24.0-dcm` から分離して立ち上げた安定版ライン（`lineage-24.0-dcm-stable` / 不要機能の削減・最小構成）
 - **開発ステータス**: **Beta（未検証項目あり / 常用非推奨）**
   - SELinux `Enforcing` での起動、`binderfs`・eBPF 4.19 基盤の稼働、主要機能の実機確認まで進んでいます。
@@ -22,7 +23,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 
 ### 1. 対象ハードウェア
 - **NTTドコモ SO-02K のみ** を対象としています。
-- `/oem` パーティションは使用しません。Sony 公式の SODP OEM バイナリのフラッシュは不要です（必要なバイナリは全てベンダーツリーに含まれます）。
+- `/oem` パーティションは使用しません。Sony 公式の SODP OEM バイナリのフラッシュは不要です（ROM ビルドに必要なプロプライエタリバイナリはベンダーツリーに含まれます。モデム等の下層パーティションは純正状態を維持する前提です）。
 
 ### 2. モデム・通信周りの検証メモと動作確認条件
 ※以下はベース環境（Android 16 検証時）の前提条件メモです。LineageOS 24.0（Android 17）での確認状況は後述の「動作確認状況（Beta）」を参照してください。
@@ -48,8 +49,8 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 - **動作確認済み SIM（ベース環境での実機検証実績）**:
   - **mineo（ドコモプラン / Dプラン）**: 物理 SIM にて通話（VoLTE）・データ通信の正常動作を確認
   - **IIJmio（タイプA / au回線）**: 物理 SIM にて通話（VoLTE）・データ通信の正常動作を確認
-- **追記（Pie下層での動作）**:
-  - ドコモ純正 Pie（`47.2.B.5.38` / ベースバンド `8998-8998.gen.prodQ-00278-47`）の下層ファームウェア環境でも、ROM側の修正なしに同様に動作（LTE通信・VoLTE通話・Wi-Fi・BT・Camera・NFC）することを確認済み。
+- **追記（Pie下層での動作 / ベース環境・Android 16 検証時点）**:
+  - ベース環境（Android 16 検証時点）において、ドコモ純正 Pie（`47.2.B.5.38` / ベースバンド `8998-8998.gen.prodQ-00278-47`）の下層ファームウェア環境でも、ROM側の修正なしに同様に動作（LTE通信・VoLTE通話・Wi-Fi・BT・Camera・NFC）することを確認済み（LineageOS 24.0 での NFC / FeliCa 動作は後述の通り未確認）。
 
 ### 3. ターゲット定義・プロパティメモ
 - **`BoardConfig.mk`（`lineage_lilac_dcm` / `aicp_lilac_dcm` 分岐）**:
@@ -83,15 +84,15 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 - **eBPF 4.19 相当バックポート・`clsact` qdisc・BTF 無効化**:
   - `kernel/sony/msm8998/include/uapi/linux/bpf.h`: `BPF_PROG_GET_NEXT_ID` / `BPF_MAP_GET_NEXT_ID`、`BPF_PROG_GET_FD_BY_ID` / `BPF_MAP_GET_FD_BY_ID`、`BPF_OBJ_GET_INFO_BY_FD`、`BPF_PROG_QUERY`、`BPF_MAP_FREEZE`、`BPF_MAP_TYPE_RINGBUF`、`BPF_F_RDONLY_PROG` / `BPF_F_WRONLY_PROG`、`BPF_CGROUP_INET4_BIND` / `BPF_CGROUP_INET4_CONNECT` / `BPF_CGROUP_UDP4_SENDMSG` / `BPF_CGROUP_UDP4_RECVMSG` を確認済み（`BPF_BTF_LOAD` は未定義）。
   - `clsact` qdisc / `NET_EGRESS` フック（`CONFIG_NET_SCH_INGRESS=y` / `CONFIG_NET_CLS_ACT=y`）、`bpf_ktime_get_boot_ns` ヘルパー（ID 125）、`bpf_ringbuf` の vmap・ゼロサイズ拒否修正、`rmnet_data` の `mac_header` オフセット修正、`ctnetlink` の `IPS_DYING` 設定を適用。
-  - 追加修正（`SO-02K` 実機確認済み、`0c1f5bd58fe8`）: `bpf_helper_changes_skb_data()` に `bpf_skb_adjust_room` を追加、`BPF_PROG_TYPE_CGROUP_SOCK` 専用の `cg_sock_func_proto()` を分離して `sk_buff` 前提ヘルパーを除外、`__cgroup_bpf_run_filter_sk()` を `BPF_PROG_RUN_ARRAY` へ統一。`BPF_F_RDONLY_PROG` の verifier 強制および `BPF_MAP_TYPE_LRU_HASH` 実実装（LNP / Loopback 用）は現状 4.19.0 運用で支障がないため様子見。
+  - 追加修正（`SO-02K` 実機確認済み、`0c1f5bd58fe8`）: `bpf_helper_changes_skb_data()` に `bpf_skb_adjust_room` を追加、`BPF_PROG_TYPE_CGROUP_SOCK` 専用の `cg_sock_func_proto()` を分離して `sk_buff` 前提ヘルパーを除外、`__cgroup_bpf_run_filter_sk()` を `BPF_PROG_RUN_ARRAY` へ統一。`BPF_F_RDONLY_PROG` の verifier 強制および `BPF_MAP_TYPE_LRU_HASH` 実実装（LNP / Loopback 用）は現時点の 4.19.0 実機検証の範囲では支障が確認されていないため様子見。
   - `CONFIG_DEBUG_INFO_BTF` は無効化し、`device/sony/yoshino-common` 側の `/system/etc/btf/vmlinux.btf` コピーおよび `/sys/kernel/btf/vmlinux` bind マウントも削除済み。`NetBpfLoad` 側の 4.19 以降向け BTF ロード・チェックは `packages_modules_Connectivity/0001` パッチ（`if (false && ...)`）でバイパス。
   - `device/sony/lilac/system_dcm.prop` にて `ro.bpf.kver_override=4.19.0` を設定。
 - **`cgroup v2 freezer`・Binder 拡張・`binderfs`**:
   - `CONFIG_CGROUP_FREEZER=y`、`cgroup.freeze`（`kernel/sony/msm8998/kernel/cgroup.c`）。
-  - 監査結果（`SO-02K` 実機確認済み・現状維持）: `cgroup.freeze`・`cgroup.events`（`populated`/`frozen`）・`POLLPRI` 通知・SELinux ラベル（`u:object_r:cgroup_v2:s0`）とも整合。`SIGSTOP`/`ptrace` 時の `frozen` 未計上、`cgroup_fork()` の `child->frozen = 0` 明示初期化、`cgroup_destroy_locked()` 後の親 `cgroup_update_frozen()` は Android 17 通常運用で支障がないため様子見。
+  - 監査結果（`SO-02K` 実機確認済み・現状維持）: `cgroup.freeze`・`cgroup.events`（`populated`/`frozen`）・`POLLPRI` 通知・SELinux ラベル（`u:object_r:cgroup_v2:s0`）とも整合。`SIGSTOP`/`ptrace` 時の `frozen` 未計上、`cgroup_fork()` の `child->frozen = 0` 明示初期化、`cgroup_destroy_locked()` 後の親 `cgroup_update_frozen()` は現時点の Android 17 実機検証の範囲では支障が確認されていないため様子見。
   - `BINDER_FREEZE`、`BINDER_GET_FROZEN_INFO`、`BR_ONEWAY_SPAM_SUSPECT`、`BR_TRANSACTION_PENDING_FROZEN`（`kernel/sony/msm8998/include/uapi/linux/android/binder.h`）。
   - `CONFIG_ANDROID_BINDERFS=y`、`kernel/sony/msm8998/security/selinux/hooks.c` で `"binder"` に `SE_SBGENFS` を付与、`system/sepolicy/private/system_server.te` で `binderfs_logs` / `binderfs_logs_stats` の読取許可を確認済み。`CachedAppOptimizer.java` では `mBinderMonitorEnabled` が `false` の場合に `BINDER_ERROR_MSG` → `binderErrorInternal()` 経路へ入る分岐（実機での発火実績は未確認）。
-  - 追加修正（`SO-02K` 実機確認済み、`c95839c39a15`）: `BINDER_GET_FROZEN_INFO` の `info->sync_recv` bit 1（`TXNS_PENDING_WHILE_FROZEN`）返却を追加し、`BINDER_WORK_RETURN_ERROR` の `binder_stat_br()` 集計を `e->cmd = BR_OK` 代入前の `cmd` に修正。`features/oneway_spam_detection` および `binder_logs/*_hashed` / `binder_logs/proc/` は様子見（現状 `userdebug` 前提で支障なし）。
+  - 追加修正（`SO-02K` 実機確認済み、`c95839c39a15`）: `BINDER_GET_FROZEN_INFO` の `info->sync_recv` bit 1（`TXNS_PENDING_WHILE_FROZEN`）返却を追加し、`BINDER_WORK_RETURN_ERROR` の `binder_stat_br()` 集計を `e->cmd = BR_OK` 代入前の `cmd` に修正。`features/oneway_spam_detection` および `binder_logs/*_hashed` / `binder_logs/proc/` は様子見（現時点の `userdebug` 検証環境では支障未確認）。
   - `defconfig` で `# CONFIG_FTRACE is not set` のほか、`CONFIG_DEBUG_ALIGN_RODATA`、`CONFIG_KSM`、`CONFIG_F2FS_FS`、`CONFIG_IOSCHED_MAPLE` 等の不要・デバッグ系設定を無効化。
   - 監査結果（`SO-02K` 実機確認済み）: `rmnet_data` の `mac_header` 補正・`ctnetlink` の `IPS_DYING` / `ENOENT`・`tracefs` / `traced` / `vold` / `lmkd` の動作は整合。重複していた `# CONFIG_KSM is not set` を削除（`b87b67f61a5f`）。`clsact` egress（`ffff:fff3` / 464XLAT 等）の実パケット転送は未検証、`device/sony/yoshino-common/config/init/init.yoshino.rc:541-543` の旧 LMK sysfs 書き込み残存は共通ツリー共有のため様子見。
 - **PSI・TCP BBR・`epoll_pwait2`**:
@@ -104,11 +105,12 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
   - `frameworks/base`（`24d502720eee`）: `CpuTimeInStateCollector` に `/proc/uid_time_in_state` フォールバック（43 ステップ・`10ms/tick`）を追加。
   - `device/sony/lilac`（`f9f2cd7`）: `power_profile.xml` に実機 `cpufreq` 準拠の `cpu.scaling_step_power.policy0`（19 要素: 518400〜1900800kHz）および `policy4`（24 要素: 806400〜2457600kHz）を追加（自動生成 RRO として `/vendor/overlay/` に配置）。`dumpsys batterystats` で全 43 ステップ（23.0〜128.0 mA / 3 ブラケット）および `Estimated power use (mAh)` の Global `cpu:`・UID 別 `cpu=` 出現を確認済み。
   - `frameworks/native`（`6cebc2d9ee`）: `cmds/installd/utils.cpp` の `copy_simple_file()` に `copy_file_range()` の `ENOSYS` 時 64 KiB `pread64`/`pwrite64` フォールバックを追加。実機で `installd` 正常起動・クラッシュなし、および `/data/local/tmp` 単体検証（`copy_file_range()` の `errno=38 (ENOSYS)`、空ファイル / 1,234 B / 200,000 B 複数チャンク / EOF / `size` 切り詰め）で全ケース PASS を確認済み（`copyAppDataPath` の Binder 経由直接実行自体は未実施）。
+  - `device/sony/yoshino-common`（`be6f1ad1`）: `system.prop` で `ro.vendor.sensors.smd=true` を有効化し、`Significant Motion Detector`（QTI / `type=17`, `wakeUp`）が `DeviceIdleController` の `mMotionSensor` として登録されるように修正。2 時間静止放置テストで Deep Doze 遷移（`deep-idle` -> `deep-maint` -> `deep-idle`）を確認済み（移動時の SMD 発火による解除および長期消費電力は未確認）。
 
 ---
 
 ## 再現手順（ソース取得・パッチ適用・ビルド）
-1. **ベースソースの初期化**（確認時点の `.repo/manifests` `HEAD`: `a2588e7`）:
+1. **ベースソースの初期化**（確認時点の `.repo/manifests` `HEAD`: `8f999e2`）:
    ```bash
    repo init -u https://github.com/LineageOS/android.git -b lineage-24.0
    ```
@@ -143,21 +145,21 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 ---
 
 ## 動作確認状況（Beta）
-- **動作確認済み**: 起動（SELinux `Enforcing`）、テレフォニー、Wi-Fi、Bluetooth、カメラ、オーディオ、センサー、GPS（許容範囲）、USB、充電・ディープスリープ
-- **未確認**: USB テザリング、Wi-Fi テザリング（安定版での実通信）、有線イヤホン、microSD、通知 LED 点滅、長期安定性
+- **動作確認済み（基本動作）**: 起動（SELinux `Enforcing`）、テレフォニー、Wi-Fi、Bluetooth、カメラ、オーディオ（スピーカー/BT）、センサー（`ro.vendor.sensors.smd=true` 認識確認済み、移動時発火は未確認）、GPS（許容範囲）、USB（ADB/MTP）、充電・ディープスリープ（Deep Doze は 2 時間静止放置で確認済み、移動時解除・長期消費電力は未確認）
+- **未確認**: NFC / FeliCa、SMD 移動検知による Deep Doze 解除、USB テザリング、Wi-Fi テザリング（安定版での実通信）、有線イヤホン、microSD、通知 LED 点滅、長期安定性
 - **対象外**: IPv6 テザリング
 - **既知の制限（BPF/eBPF 監査結果・全項目現状維持）**: Linux 4.4 非対応・カーネル構成のため、`SO-02K` のコールドブート直後ログで、以下の BPF オブジェクトのロード失敗を確認しています（`NetBpfLoad` は `btf:0` で成功、`local_net` 系 11 プログラムのアタッチ・`lmkd` の PSI 監視登録・`vmstats` フォールバックも確認済み）。いずれもクラッシュ・再起動ループ・高頻度ログスパムは確認されておらず、フォールバックや安全終了で収束しているため、緊急修正なし（現状維持）としています。
   - `BpfLoader-rs`（9 件）: いずれも `os error 22` / `3` / `2` でロード失敗（統計・計測系以外に FUSE-BPF やメモリイベント通知系を含む）。
     - `kernelWakelockDuration.bpf`（`os error 22`）: 4.4 カーネルでは `BPF_RAW_TRACEPOINT_OPEN` / `BPF_PROG_TYPE_RAW_TRACEPOINT` が未実装。実機では `Atom 10253` の pull 実績は 0 回で、将来呼ばれた場合も `oneway` Binder 側で捕捉されるためクラッシュには至りにくい構成。
     - `dmabuf/dmabufIter.bpf`（`os error 3`）: sysfs フォールバック先の `/sys/kernel/dmabuf` も不在。各呼び出し元は `false` / `-1` / `nullptr` で安全復帰（安定版では `use_compaction=false` で圧縮経路も抑制）。
     - `gpuWork.bpf`（`os error 22`）: 初期化失敗時に警告 1 回で終了し、`gpuservice` は通常稼働。
-    - `timeInState.bpf`（`os error 3`）: `raw_tp/sched_process_free` に必要な `raw_tracepoint` 基盤・`BPF_FUNC_probe_read_kernel`・`CONFIG_DEBUG_INFO_BTF` が 4.4.302 側で未対応/無効化中のためカーネル側対応は見送り。`frameworks/base`（`24d502720eee`）の `/proc/uid_time_in_state` フォールバックおよび `device/sony/lilac`（`f9f2cd7`）の `power_profile.xml` 更新により CPU 電力帰属を復旧済み。
+    - `timeInState.bpf`（`os error 3`）: `raw_tp/sched_process_free` に必要な `raw_tracepoint` 基盤・`BPF_FUNC_probe_read_kernel`・`CONFIG_DEBUG_INFO_BTF` が 4.4.302 側で未対応/無効化中のためカーネル側対応は見送り。`frameworks/base`（`24d502720eee`）の `/proc/uid_time_in_state` フォールバックおよび `device/sony/lilac`（`f9f2cd7`）の `power_profile.xml` 更新によりフォールバック経路で CPU 電力帰属（`batterystats` 推定値）を復旧済み。
     - `memevents/bpfMemEvents.bpf`（`os error 22`）: `lmkd` は `vmstats`（`CONFIG_PSI=y` 有効化済み）経路へフォールバック、`OomConnection` は例外捕捉後にスレッド終了。
     - `fuseMedia.bpf`（`os error 2`、`/sys/fs/fuse/bpf_prog_type_fuse` 不在）: `ro.fuse.bpf.is_running` は未設定（空文字）のまま通常 FUSE で稼働。
     - `gpuMem.bpf`（`os error 22`）: `system_memory_libmeminfo` パッチで不在時ガードを適用済み。
     - テスト用 2 件（`memevents/bpfMemEventsTest.bpf`、`kernelWakelockDurationTest.bpf`）: テスト専用参照のみで実運用への影響なし。
   - Platform `BpfLoader`（1 件）: `/vendor/etc/bpf/filterPowerSupplyEvents.o`（`back-edge from insn 7 to 8`、`hardware_interfaces/0001` で `CRITICAL` 指定を除外済み）。`HealthLoop::AttachFilter()` 失敗時は警告 1 回のみで続行し、`RecvUevents()` のユーザー空間フィルタで継続。
-  - `UprobeStatsBpfLoad`（7 件）: `/apex/com.android.uprobestats/etc/bpf/uprobestats/` 配下の全 7 件が `optional` として試行後に失敗。主因は `kern_version` 不一致と Linux 4.4 `arm64` における `ARCH_SUPPORTS_UPROBES` 不在。失敗時も起動処理へ継続し、サービス定義も `disabled` / `oneshot`（`critical` なし）のため通常動作への影響なし。
+  - `UprobeStatsBpfLoad`（7 件）: `/apex/com.android.uprobestats/etc/bpf/uprobestats/` 配下の全 7 件が `optional` として試行後に失敗。主因は `kern_version` 不一致と Linux 4.4 `arm64` における `ARCH_SUPPORTS_UPROBES` 不在。失敗時も起動処理へ継続し、サービス定義も `disabled` / `oneshot`（`critical` なし）であり、現時点の検証では通常動作への影響は確認されていません。
   - 注記: 実機確認時点の `init.svc.bpfloader` は `stopped`、`bpf.progs_loaded` は `1`（非 root `shell` では SELinux 拒否で空出力、`init` ログ上は `"1"`）、`ro.fuse.bpf.is_running` は未設定（空文字）。今後の運用で `Atom 10253` のタイムアウトや `dmabuf` エラーの連発が確認された場合のみ個別対処を再検討します。
 
 ---
@@ -177,8 +179,8 @@ Special thanks to all the upstream developers and communities whose dedicated wo
 - **[sunplex07](https://github.com/sunplex07) 氏**
   - Sony Yoshino プラットフォーム（msm8998 / Lilac）向け LineageOS 23.2（Android 16）カーネル・デバイス・ベンダーツリーの移植およびメンテナンス / Porting and maintaining LineageOS 23.2 (Android 16) kernel, device, and vendor trees for Sony Yoshino (msm8998 / Lilac)
 - **[derfelot](https://github.com/derfelot) 氏**
-  - Sony Yoshino プラットフォーム向けベンダーブロブおよびプロプライエタリ構成のメンテナンス / Maintaining vendor blobs and proprietary configurations for the Sony Yoshino platform
+  - Sony Yoshino プラットフォーム（`yoshino-common` / `lilac`）向けデバイスツリーおよびベンダーブロブのメンテナンス / Maintaining `yoshino-common` / `lilac` device trees and vendor blobs for the Sony Yoshino platform
 - **[justinlin099 (Justin Lin)](https://github.com/justinlin099) 氏**
-  - Xperia XZ1 Compact (Lilac / SO-02K) 向けデバイスツリー・ベンダーブロブの構築および成果の公開 / Maintaining and sharing device trees and vendor blobs for Xperia XZ1 Compact (Lilac / SO-02K)
+  - Xperia XZ1 Compact (Lilac / SO-02K) 向けカーネル・デバイスツリー・ベンダーブロブの構築および成果の公開 / Maintaining and sharing kernel, device trees, and vendor blobs for Xperia XZ1 Compact (Lilac / SO-02K)
 - **Sony Open Devices プロジェクトおよび Xperia 開発コミュニティの皆様**
   - Sony Open Devices Project and the Xperia development community
