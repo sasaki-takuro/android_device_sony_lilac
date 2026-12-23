@@ -1,0 +1,77 @@
+From 6cebc2d9ee7b8b467c79c9504d1262d9cdd8920e Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Tue, 22 Dec 2026 12:34:56 +0900
+Subject: [PATCH] installd: Fallback from copy_file_range on ENOSYS
+
+Change-Id: I6dfc4b86545a295432a0926d8e368eaa58c7bda9
+---
+ cmds/installd/utils.cpp | 51 ++++++++++++++++++++++++++++++++++++-----
+ 1 file changed, 45 insertions(+), 6 deletions(-)
+
+diff --git a/cmds/installd/utils.cpp b/cmds/installd/utils.cpp
+index 2490683efe..5e510d1770 100644
+--- a/cmds/installd/utils.cpp
++++ b/cmds/installd/utils.cpp
+@@ -1621,14 +1621,53 @@ bool copy_simple_file(int src_fd, int dst_fd, uid_t uid, gid_t gid, mode_t mode,
+     loff_t in_off = 0;
+     loff_t out_off = 0;
+     size_t remaining = size;
++    bool use_fallback = false;
+     while (remaining > 0) {
+-        ssize_t copied = copy_file_range(src_fd, &in_off, dst_fd, &out_off, remaining, 0);
+-        if (copied < 0) {
+-            errorHandler("Failed to copy_file_range");
+-            return false;
++        if (!use_fallback) {
++            ssize_t copied = TEMP_FAILURE_RETRY(
++                    copy_file_range(src_fd, &in_off, dst_fd, &out_off, remaining, 0));
++            if (copied < 0) {
++                if (errno == ENOSYS) {
++                    use_fallback = true;
++                    continue;
++                }
++                errorHandler("Failed to copy_file_range");
++                return false;
++            }
++            if (copied == 0) break;
++            remaining -= copied;
++            continue;
++        }
++
++        constexpr size_t kCopyBufSize = 64 * 1024;
++        std::vector<char> buf(remaining < kCopyBufSize ? remaining : kCopyBufSize);
++        while (remaining > 0) {
++            size_t to_read = remaining < buf.size() ? remaining : buf.size();
++            ssize_t nread = TEMP_FAILURE_RETRY(pread64(src_fd, buf.data(), to_read, in_off));
++            if (nread < 0) {
++                errorHandler("Failed to pread source");
++                return false;
++            }
++            if (nread == 0) break;
++            in_off += nread;
++
++            size_t written = 0;
++            while (written < static_cast<size_t>(nread)) {
++                ssize_t nwritten = TEMP_FAILURE_RETRY(
++                        pwrite64(dst_fd, buf.data() + written, nread - written, out_off));
++                if (nwritten <= 0) {
++                    if (nwritten == 0) {
++                        errno = EIO;
++                    }
++                    errorHandler("Failed to pwrite dest");
++                    return false;
++                }
++                written += nwritten;
++                out_off += nwritten;
++            }
++            remaining -= nread;
+         }
+-        if (copied == 0) break;
+-        remaining -= copied;
++        break;
+     }
+ 
+     if (fchown(dst_fd, uid, gid) != 0) {
+-- 
+2.98.0
+

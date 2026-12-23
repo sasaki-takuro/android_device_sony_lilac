@@ -64,10 +64,11 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 ---
 
 ## 適用パッチ一覧（`patches/`）
-レガシー Linux 4.4 カーネル環境で LineageOS 24.0（Android 17）を起動させるための最小限の互換パッチを `device/sony/lilac/patches/` 配下に格納しています（9 ディレクトリ・計 23 ファイル）。
+レガシー Linux 4.4 カーネル環境で LineageOS 24.0（Android 17）を起動させるための最小限の互換パッチを `device/sony/lilac/patches/` 配下に格納しています（10 ディレクトリ・計 25 ファイル）。
 
 - **`build_make`**: `sign_target_files_apks` 実行時に `avb_avbtool` が未定義の場合に `avbtool` へフォールバックする修正。
-- **`frameworks_base`**: `hwui` の `debug.hwui.wait_for_gpu_completion` 読み込み・レガシーカーネル向け `ashmem` フォールバック、デフォルトアニメーション無効化（`SettingsProvider` 移行含む）、`SystemUI` 中央音量オーバーレイ表示、および `CachedAppOptimizer` の `use_compaction` デフォルト無効化を追加（7 パッチ）。
+- **`frameworks_base`**: `hwui` の `debug.hwui.wait_for_gpu_completion` 読み込み・レガシーカーネル向け `ashmem` フォールバック、デフォルトアニメーション無効化（`SettingsProvider` 移行含む）、`SystemUI` 中央音量オーバーレイ表示、`CachedAppOptimizer` の `use_compaction` デフォルト無効化、および `CpuTimeInStateCollector` の `/proc/uid_time_in_state` フォールバックを追加（8 パッチ）。
+- **`frameworks_native`**: `installd` の `copy_simple_file()` に `copy_file_range()` の `ENOSYS` 時 64 KiB `pread64`/`pwrite64` フォールバックを追加。
 - **`frameworks_opt_telephony`**: シングル SIM 端末での `setPreferredDataModem` スキップおよび HAL 1.0 / 1.4+ QCRIL 両対応の `RadioState` マッピング修正（2 パッチ）。
 - **`hardware_interfaces`**: `libhealthloop` の `filterPowerSupplyEvents` BPF プログラムから `CRITICAL` フラグを除外、および `StreamIn`（`#if MAJOR_VERSION >= 5`）の `setMicrophoneDirection` / `setMicrophoneFieldDimension` を `Result::NOT_SUPPORTED` 固定に変更（2 パッチ）。
 - **`packages_modules_Connectivity`**: Linux 4.4 カーネル向けに、5.4+ カーネルチェックおよび `NetBpfLoad` での BTF ロードのバイパス、`LRU_HASH` の `BPF_MAP_TYPE_HASH` フォールバック、4.19 向け ingress/egress stats プログラムの上限 API の `MAXAPI` 拡張、`localnet` / `loopback` BPF ringbuf マップ不在時のガード（`0005`）、および不在の `local_net` BPF マップ参照スキップ（`0002`）を元に戻す revert パッチ（`0006`）を格納（6 パッチ）。
@@ -112,17 +113,18 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
    repo init -u https://github.com/LineageOS/android.git -b lineage-24.0
    ```
 2. **ローカルマニフェスト配置・同期**:
-   - `https://github.com/sasaki-takuro/android_device_sony_lilac`（`lineage-24.0-dcm` ブランチ）の `lilac_manifest.xml` を `.repo/local_manifests/lilac.xml` として配置してから `repo sync` を実行します（`github-sony` リモート・5 リポジトリすべて `revision="lineage-24.0-dcm"`）。
+   - `https://github.com/sasaki-takuro/android_device_sony_lilac`（`lineage-24.0-dcm-stable` ブランチ）の `lilac_manifest.xml` を `.repo/local_manifests/lilac.xml` として配置してから `repo sync` を実行します（`github-sony` リモート・5 リポジトリすべて `revision="lineage-24.0-dcm-stable"`）。
    - ※LineageOS 24.0 の `roomservice.py` では `aosp-` 以外の `remote` が無視され `LineageOS/` 固定となるため、`lineage.dependencies` は削除済みです。`lilac_manifest.xml` を使用してください。
    ```bash
    mkdir -p .repo/local_manifests
    # lilac_manifest.xml を .repo/local_manifests/lilac.xml に配置
    repo sync
    ```
-3. **パッチ適用（9 ディレクトリ・計 23 ファイル）**:
+3. **パッチ適用（10 ディレクトリ・計 25 ファイル）**:
    ```bash
    git -C build/make am "$PWD"/device/sony/lilac/patches/build_make/*.patch
    git -C frameworks/base am "$PWD"/device/sony/lilac/patches/frameworks_base/*.patch
+   git -C frameworks/native am "$PWD"/device/sony/lilac/patches/frameworks_native/*.patch
    git -C frameworks/opt/telephony am "$PWD"/device/sony/lilac/patches/frameworks_opt_telephony/*.patch
    git -C hardware/interfaces am "$PWD"/device/sony/lilac/patches/hardware_interfaces/*.patch
    git -C packages/modules/Connectivity am "$PWD"/device/sony/lilac/patches/packages_modules_Connectivity/*.patch
