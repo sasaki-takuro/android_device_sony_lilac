@@ -5,7 +5,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 
 - **対象端末**: Xperia XZ1 Compact（NTTドコモ SO-02K / `lilac_dcm`）
 - **ベースOS**: LineageOS 24.0（Android 17 / Build ID: `CP2A.260605.016` / 非公式・Unofficial）
-- **カーネル**: Linux `4.4.302`（`msm8998` / 確認時点 HEAD: `01230903eb1f`）
+- **カーネル**: Linux `4.4.302`（`msm8998` / 確認時点 HEAD: `42ff8e13891a`）
 - **構成ライン**: `[Unofficial] [BETA] LineageOS 24.0 Android 17 for SO-02K (lilac_dcm) - 20261219` をベースに、検証用の `lineage-24.0-dcm` から分離して立ち上げた安定版ライン（`lineage-24.0-dcm-stable` / 不要機能の削減・最小構成）
 - **開発ステータス**: **Beta（未検証項目あり / 常用非推奨）**
   - SELinux `Enforcing` での起動、`binderfs`・eBPF 4.19 基盤の稼働、主要機能の実機確認まで進んでいます。
@@ -96,7 +96,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
   - `CONFIG_ANDROID_BINDERFS=y`、`kernel/sony/msm8998/security/selinux/hooks.c` で `"binder"` に `SE_SBGENFS` を付与、`system/sepolicy/private/system_server.te` で `binderfs_logs` / `binderfs_logs_stats` の読取許可を確認済み。`CachedAppOptimizer.java` では `mBinderMonitorEnabled` が `false` の場合に `BINDER_ERROR_MSG` → `binderErrorInternal()` 経路へ入る分岐（実機での発火実績は未確認）。
   - 追加修正（`SO-02K` 実機確認済み、`c95839c39a15`）: `BINDER_GET_FROZEN_INFO` の `info->sync_recv` bit 1（`TXNS_PENDING_WHILE_FROZEN`）返却を追加し、`BINDER_WORK_RETURN_ERROR` の `binder_stat_br()` 集計を `e->cmd = BR_OK` 代入前の `cmd` に修正。`features/oneway_spam_detection` および `binder_logs/*_hashed` / `binder_logs/proc/` は様子見（現時点の `userdebug` 検証環境では支障未確認）。
   - `defconfig` で `# CONFIG_FTRACE is not set` のほか、`CONFIG_DEBUG_ALIGN_RODATA`、`CONFIG_KSM`、`CONFIG_F2FS_FS`、`CONFIG_IOSCHED_MAPLE` 等の不要・デバッグ系設定を無効化。
-  - 監査結果（`SO-02K` 実機確認済み）: `rmnet_data` の `mac_header` 補正・`ctnetlink` の `IPS_DYING` / `ENOENT`・`tracefs` / `traced` / `vold` / `lmkd` の動作は整合。重複していた `# CONFIG_KSM is not set` を削除（`b87b67f61a5f`）。`clsact` egress（`ffff:fff3` / 464XLAT 等）の実パケット転送は未検証、`device/sony/yoshino-common/config/init/init.yoshino.rc:541-543` の旧 LMK sysfs 書き込み残存は共通ツリー共有のため様子見。
+  - 監査結果（`SO-02K` 実機確認済み）: `rmnet_data` の `mac_header` 補正・`ctnetlink` の `IPS_DYING` / `ENOENT`・`tracefs` / `traced` / `vold` / `lmkd` の動作は整合。重複していた `# CONFIG_KSM is not set` を削除（`b87b67f61a5f`）。`clsact` egress（`ffff:fff3` / 464XLAT 等）の実パケット転送は未検証。`init.yoshino.rc` の旧 LMK sysfs 書き込み残存は後述の P3-A で削除済み。
 - **PSI・TCP BBR・`epoll_pwait2`**:
   - `CONFIG_PSI=y`（`psi_poll_work` 等の修正を含む）を有効化し、in-kernel LMK（`CONFIG_ANDROID_LOW_MEMORY_KILLER`）を無効化。`mm/vmstat` の合算カウンタ（`pgrefill`・`pgscan_*`）および `/proc/<pid>/status` の `RssAnon`・`RssFile`・`RssShmem` 出力を追加。
   - 追加修正（`SO-02K` 実機確認済み）: `window_update()` / `update_triggers()` の旧 stall 持ち越し修正および `PSI_CPU_FULL` トリガ拒否（`EINVAL`、`ccce6fffdf7f`）、`__alloc_pages_direct_compact()` / `try_to_free_mem_cgroup_pages()` の `psi_memstall` 計上（`8569bc4db20d`）。`do_swap_page()`（swapin）および `mm/filemap.c`（refault）へのフックは様子見。
@@ -108,6 +108,17 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
   - `device/sony/lilac`（`f9f2cd7`）: `power_profile.xml` に実機 `cpufreq` 準拠の `cpu.scaling_step_power.policy0`（19 要素: 518400〜1900800kHz）および `policy4`（24 要素: 806400〜2457600kHz）を追加（自動生成 RRO として `/vendor/overlay/` に配置）。`dumpsys batterystats` で全 43 ステップ（23.0〜128.0 mA / 3 ブラケット）および `Estimated power use (mAh)` の Global `cpu:`・UID 別 `cpu=` 出現を確認済み。
   - `frameworks/native`（`6cebc2d9ee`）: `cmds/installd/utils.cpp` の `copy_simple_file()` に `copy_file_range()` の `ENOSYS` 時 64 KiB `pread64`/`pwrite64` フォールバックを追加。実機で `installd` 正常起動・クラッシュなし、および `/data/local/tmp` 単体検証（`copy_file_range()` の `errno=38 (ENOSYS)`、空ファイル / 1,234 B / 200,000 B 複数チャンク / EOF / `size` 切り詰め）で全ケース PASS を確認済み（`copyAppDataPath` の Binder 経由直接実行自体は未実施）。
   - `device/sony/yoshino-common`（`be6f1ad1`）: `system.prop` で `ro.vendor.sensors.smd=true` を有効化し、`Significant Motion Detector`（QTI / `type=17`, `wakeUp`）が `DeviceIdleController` の `mMotionSensor` として登録されるように修正。2 時間静止放置テストで Deep Doze 遷移（`deep-idle` -> `deep-maint` -> `deep-idle`）を確認済み（移動時の SMD 発火による解除および長期消費電力は未確認）。
+- **追加セキュリティハードニング・攻撃面削減・設定整理（P1〜P3-B / `SO-02K` 実機確認済み）**:
+  - **SELinux / DAC / cmdline（P1・P2）**:
+    - `device/sony/yoshino-common`（`ad827398`〜`0e391114`）: `init` の未使用 `module_load`・`vendor_init` の広範権限・kgsl/BTF 旧 sepolicy・`hal_power_default` / `rmt_storage` の未使用 `debugfs_*` ルール・`corefile` トリガーを削除。`/sys/kernel/debug` を `0750 root system` に縮小し、cmdline を `oops=panic` 化および `msm_poweroff.download_mode=0` を追加。
+    - `device/sony/lilac`（`ae8e2b7`, `14b2318`）＋ `device/qcom/sepolicy-legacy-um`（`0b841f32` / `patches/device_qcom_sepolicy-legacy-um/0001`）: `untrusted_app_all` / `isolated_app_all` の `/dev/adsprpc-smd`（`qdsp_device`）・`/dev/msm_npu`（`npu_device`）直接アクセスを制限（`neverallow` ガード付き）。あわせて `sepolicy/private/lilac_display_ion.te` にて `{ untrusted_app_all ephemeral_app }` の `/dev/ion`（`ion_device`）ioctl を gralloc 実使用の 6 種（`ION_IOC_{ALLOC,FREE,MAP,SHARE,IMPORT,CUSTOM}`: `0x4900-0x4902, 0x4904-0x4906`）のみ `allowxperm` 許可＋補集合 `neverallowxperm` を適用。
+    - ※`PRODUCT_SET_DEBUGFS_RESTRICTIONS := true` は見送り（Linux 4.4 に `/sys/class/wakeup` がなく `KernelWakelockReader` が `/d/wakeup_sources` に依存するため、および `init-debug.rc` による `0755` 上書き・`tracefs` 配下の `umount /sys/kernel/debug` 競合を回避するため。代わりに `init.yoshino.rc` の `0750 root system` と個別 sepolicy 削減で対応）。
+  - **カーネル `defconfig` ハードニング・攻撃面削減（P1・P3-A・P3-B）**:
+    - `kernel/sony/msm8998`（`16a36d20baab` / `c597892faea8` / `42ff8e13891a`）: `ARCH_MMAP_RND_BITS=24`、`DEBUG_LIST`、`BUG_ON_DATA_CORRUPTION`、`SCHED_STACK_END_CHECK`、`SECURITY_DMESG_RESTRICT`、`SYN_COOKIES`、`PANIC_ON_OOPS`、`DEBUG_SET_MODULE_RONX` を有効化。未使用デバッグ・サブシステム（`REGMAP_ALLOW_WRITE_DEBUGFS`, `VIDEO_ADV_DEBUG`, `MMC_TEST`, `USB_EHSET_TEST_FIXTURE`, `BT_DEBUGFS`, `CMA_DEBUGFS`, `SDFAT_DEBUG`, `SECURITY_SMACK`, `ECRYPT_FS`, `MEDIA_DIGITAL_TV_SUPPORT`, `IP_PNP`）、L2TP / PPP（17 項目）、未使用 Netfilter ALG・旧プロトコル・`BRIDGE_NF_EBTABLES`・`IP_NF_ARPTABLES`・未使用 XT Target（`HARDIDLETIMER`/`NETMAP`/`NOTRACK`/`TEE`/`TRACE`）、および `CORESIGHT` 配下 12 項目＋`USB_F_QDSS` / `USB_CONFIGFS_F_QDSS`（計 14 項目）を無効化。
+    - ※`netd` テザリング（`TetherController`）必須の 7 項目（`NETFILTER_XT_TARGET_CT`, `NF_CONNTRACK_{FTP,PPTP}`, `NF_NAT_{FTP,PPTP}`, `NF_CT_PROTO_GRE`, `NF_NAT_PROTO_GRE`）および `ARM_AMBA` は維持し、Wi-Fi テザリング（`wlan2`・BPF オフロード）・GPU（`kgsl`）・USB（MTP/ADB）・ディープスリープの正常動作を実機確認済み。
+  - **Power HAL / `init` RC 清掃（P3-A）**:
+    - `device/sony/lilac`（`2a6f5ec`）: `config/power/powerhint.json` からデッド定義（`ThermalMode` / `VIDEO_ENCODE` / `CAMERA_STREAMING` / `AUDIO_STREAMING`）を削除し、`VR_MODE` を `Power.cpp` 整合の `VR` へリネーム、さらに `LOW_POWER` ヒントを追加（バッテリーセーバー時の Little max `1478400` / Big max `1574400` / GPU max `414000000` クランプと復帰を実機確認済み）。なお `/dev/stune/top-app/schedtune.boost` が常に `1` を示す挙動はカーネル既存コミット `56c713115382`（`kernel/sched/tune.c` `boost_write()` の `top-app` 向けハードコード `boost = 1`）による仕様で、`PowerHAL` からの書き込みはエラーなく完了。
+    - `device/sony/yoshino-common`（`fade603c`）: `init.yoshino.{qcom,srv,}.rc` から `/sys/kernel/debug/msm_core/{enable,ptable}` の `chown`、非標準 TCP 5555 ADB トリガー（`adb.network.port.es`）、不在の `qbcharger`・`lowmemorykiller`・`msm_sdcc`・`MPU6050`/`apds9930`・`hci_smd`/`hci_uart`/`radio_iris_transport`・重複 `mkdir`/`wake_lock` を削除（`chmod 440 /proc/net/unix` はコメント整理のうえ維持）。
 
 ---
 
@@ -148,7 +159,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 ---
 
 ## 動作確認状況（Beta）
-- **動作確認済み（基本動作）**: 起動（SELinux `Enforcing`）、テレフォニー、Wi-Fi、Bluetooth、カメラ、オーディオ（スピーカー/BT）、センサー（`ro.vendor.sensors.smd=true` 認識確認済み、移動時発火は未確認）、GPS（許容範囲）、USB（ADB/MTP）、Wi-Fi テザリング（`wlan2`・BPF オフロード・`rmnet_data0` 上流で実通信確認済み）、USB テザリング（`rndis0`・`rmnet_data0` 上流で実通信確認済み）、充電・ディープスリープ（Deep Doze は 2 時間静止放置で確認済み、移動時解除・長期消費電力は未確認）
+- **動作確認済み（基本動作）**: 起動（SELinux `Enforcing`）、テレフォニー、Wi-Fi、Bluetooth、カメラ、オーディオ（スピーカー/BT）、センサー（`ro.vendor.sensors.smd=true` 認識確認済み、移動時発火は未確認）、GPS（許容範囲）、USB（ADB/MTP）、Wi-Fi テザリング（`wlan2`・BPF オフロード・`rmnet_data0` 上流で実通信確認済み）、USB テザリング（`rndis0`・`rmnet_data0` 上流で実通信確認済み）、バッテリーセーバー（`LOW_POWER` ヒントによる CPU/GPU クランプ確認済み）、充電・ディープスリープ（Deep Doze は 2 時間静止放置で確認済み、移動時解除・長期消費電力は未確認）
 - **未確認**: NFC / FeliCa、SMD 移動検知による Deep Doze 解除、有線イヤホン、microSD、通知 LED 点滅、長期安定性
 - **対象外**: IPv6 テザリング
 - **既知の制限（BPF/eBPF 監査結果・全項目現状維持）**: Linux 4.4 非対応・カーネル構成のため、`SO-02K` のコールドブート直後ログで、以下の BPF オブジェクトのロード失敗を確認しています（`NetBpfLoad` は `btf:0` で成功、`local_net` 系 11 プログラムのアタッチ・`lmkd` の PSI 監視登録・`vmstats` フォールバックも確認済み）。いずれもクラッシュ・再起動ループ・高頻度ログスパムは確認されておらず、フォールバックや安全終了で収束しているため、緊急修正なし（現状維持）としています。
