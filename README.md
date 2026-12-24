@@ -5,7 +5,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 
 - **対象端末**: Xperia XZ1 Compact（NTTドコモ SO-02K / `lilac_dcm`）
 - **ベースOS**: LineageOS 24.0（Android 17 / Build ID: `CP2A.260605.016` / 非公式・Unofficial）
-- **カーネル**: Linux `4.4.302`（`msm8998` / 確認時点 HEAD: `b87b67f61a5f`）
+- **カーネル**: Linux `4.4.302`（`msm8998` / 確認時点 HEAD: `01230903eb1f`）
 - **構成ライン**: `[Unofficial] [BETA] LineageOS 24.0 Android 17 for SO-02K (lilac_dcm) - 20261219` をベースに、検証用の `lineage-24.0-dcm` から分離して立ち上げた安定版ライン（`lineage-24.0-dcm-stable` / 不要機能の削減・最小構成）
 - **開発ステータス**: **Beta（未検証項目あり / 常用非推奨）**
   - SELinux `Enforcing` での起動、`binderfs`・eBPF 4.19 基盤の稼働、主要機能の実機確認まで進んでいます。
@@ -84,12 +84,13 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 - **eBPF 4.19 相当バックポート・`clsact` qdisc・BTF 無効化**:
   - `kernel/sony/msm8998/include/uapi/linux/bpf.h`: `BPF_PROG_GET_NEXT_ID` / `BPF_MAP_GET_NEXT_ID`、`BPF_PROG_GET_FD_BY_ID` / `BPF_MAP_GET_FD_BY_ID`、`BPF_OBJ_GET_INFO_BY_FD`、`BPF_PROG_QUERY`、`BPF_MAP_FREEZE`、`BPF_MAP_TYPE_RINGBUF`、`BPF_F_RDONLY_PROG` / `BPF_F_WRONLY_PROG`、`BPF_CGROUP_INET4_BIND` / `BPF_CGROUP_INET4_CONNECT` / `BPF_CGROUP_UDP4_SENDMSG` / `BPF_CGROUP_UDP4_RECVMSG` を確認済み（`BPF_BTF_LOAD` は未定義）。
   - `clsact` qdisc / `NET_EGRESS` フック（`CONFIG_NET_SCH_INGRESS=y` / `CONFIG_NET_CLS_ACT=y`）、`bpf_ktime_get_boot_ns` ヘルパー（ID 125）、`bpf_ringbuf` の vmap・ゼロサイズ拒否修正、`rmnet_data` の `mac_header` オフセット修正、`ctnetlink` の `IPS_DYING` 設定を適用。
-  - 追加修正（`SO-02K` 実機確認済み、`0c1f5bd58fe8`）: `bpf_helper_changes_skb_data()` に `bpf_skb_adjust_room` を追加、`BPF_PROG_TYPE_CGROUP_SOCK` 専用の `cg_sock_func_proto()` を分離して `sk_buff` 前提ヘルパーを除外、`__cgroup_bpf_run_filter_sk()` を `BPF_PROG_RUN_ARRAY` へ統一。`BPF_F_RDONLY_PROG` の verifier 強制および `BPF_MAP_TYPE_LRU_HASH` 実実装（LNP / Loopback 用）は現時点の 4.19.0 実機検証の範囲では支障が確認されていないため様子見。
+  - 追加修正（`SO-02K` 実機確認済み、`0c1f5bd58fe8`）: `bpf_helper_changes_skb_data()` に `bpf_skb_adjust_room` を追加、`BPF_PROG_TYPE_CGROUP_SOCK` 専用の `cg_sock_func_proto()` を分離して `sk_buff` 前提ヘルパーを除外、`__cgroup_bpf_run_filter_sk()` を `BPF_PROG_RUN_ARRAY` へ統一。`BPF_MAP_TYPE_LRU_HASH` 実実装（LNP / Loopback 用）は現時点の 4.19.0 実機検証の範囲では支障が確認されていないため様子見。
   - `CONFIG_DEBUG_INFO_BTF` は無効化し、`device/sony/yoshino-common` 側の `/system/etc/btf/vmlinux.btf` コピーおよび `/sys/kernel/btf/vmlinux` bind マウントも削除済み。`NetBpfLoad` 側の 4.19 以降向け BTF ロード・チェックは `packages_modules_Connectivity/0001` パッチ（`if (false && ...)`）でバイパス。
   - `device/sony/lilac/system_dcm.prop` にて `ro.bpf.kver_override=4.19.0` を設定。
 - **`cgroup v2 freezer`・Binder 拡張・`binderfs`**:
   - `CONFIG_CGROUP_FREEZER=y`、`cgroup.freeze`（`kernel/sony/msm8998/kernel/cgroup.c`）。
-  - 監査結果（`SO-02K` 実機確認済み・現状維持）: `cgroup.freeze`・`cgroup.events`（`populated`/`frozen`）・`POLLPRI` 通知・SELinux ラベル（`u:object_r:cgroup_v2:s0`）とも整合。`SIGSTOP`/`ptrace` 時の `frozen` 未計上、`cgroup_fork()` の `child->frozen = 0` 明示初期化、`cgroup_destroy_locked()` 後の親 `cgroup_update_frozen()` は現時点の Android 17 実機検証の範囲では支障が確認されていないため様子見。
+  - 監査結果（`SO-02K` 実機確認済み）: `cgroup.freeze`・`cgroup.events`（`populated`/`frozen`）・`POLLPRI` 通知・SELinux ラベル（`u:object_r:cgroup_v2:s0`）とも整合。`SIGSTOP`/`ptrace` 時の `frozen` 未計上および `cgroup_destroy_locked()` 後の親 `cgroup_update_frozen()` は現時点の実機検証の範囲では支障が確認されていないため様子見。
+  - セキュリティハードニング（`SO-02K` 実機確認済み、`01230903eb1f` / `device/sony/lilac` `2409a74`）: Binder（`BINDER_FREEZE` 権限/コンテキスト分離・UAF/リーク・`freeze_lock` 直列化等）、`cgroup v2 freezer`（`spin_lock_irq` 統一・`JOBCTL_TRAP_FREEZE` 整理・`cgroup_fork()` の `child->frozen = false` 初期化・`e_freeze` 直列化）、eBPF（IDR 先行公開 UAF・`lpm_trie`/`ringbuf`/`bpf_skb_adjust_room` 境界検査・`bpf_trace_printk` TOCTOU・`BPF_F_RDONLY_PROG`/`WRONLY_PROG` verifier 強制）の計 18 コミットと、`sepolicy/private/binder_xperm.te`（`hwbinder`/`vndbinder` の `allowxperm` 制限・`neverallowxperm`）を適用済み。`CONFIG_BPF_UNPRIV_DEFAULT_OFF=y` も有効化しているが、起動完了後は `NetBpfLoad` が `/proc/sys/kernel/unprivileged_bpf_disabled` を `0` へ戻すため、起動後の非特権 `bpf()` 遮断は SELinux 依存。
   - `BINDER_FREEZE`、`BINDER_GET_FROZEN_INFO`、`BR_ONEWAY_SPAM_SUSPECT`、`BR_TRANSACTION_PENDING_FROZEN`（`kernel/sony/msm8998/include/uapi/linux/android/binder.h`）。
   - `CONFIG_ANDROID_BINDERFS=y`、`kernel/sony/msm8998/security/selinux/hooks.c` で `"binder"` に `SE_SBGENFS` を付与、`system/sepolicy/private/system_server.te` で `binderfs_logs` / `binderfs_logs_stats` の読取許可を確認済み。`CachedAppOptimizer.java` では `mBinderMonitorEnabled` が `false` の場合に `BINDER_ERROR_MSG` → `binderErrorInternal()` 経路へ入る分岐（実機での発火実績は未確認）。
   - 追加修正（`SO-02K` 実機確認済み、`c95839c39a15`）: `BINDER_GET_FROZEN_INFO` の `info->sync_recv` bit 1（`TXNS_PENDING_WHILE_FROZEN`）返却を追加し、`BINDER_WORK_RETURN_ERROR` の `binder_stat_br()` 集計を `e->cmd = BR_OK` 代入前の `cmd` に修正。`features/oneway_spam_detection` および `binder_logs/*_hashed` / `binder_logs/proc/` は様子見（現時点の `userdebug` 検証環境では支障未確認）。
@@ -145,8 +146,8 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 ---
 
 ## 動作確認状況（Beta）
-- **動作確認済み（基本動作）**: 起動（SELinux `Enforcing`）、テレフォニー、Wi-Fi、Bluetooth、カメラ、オーディオ（スピーカー/BT）、センサー（`ro.vendor.sensors.smd=true` 認識確認済み、移動時発火は未確認）、GPS（許容範囲）、USB（ADB/MTP）、充電・ディープスリープ（Deep Doze は 2 時間静止放置で確認済み、移動時解除・長期消費電力は未確認）
-- **未確認**: NFC / FeliCa、SMD 移動検知による Deep Doze 解除、USB テザリング、Wi-Fi テザリング（安定版での実通信）、有線イヤホン、microSD、通知 LED 点滅、長期安定性
+- **動作確認済み（基本動作）**: 起動（SELinux `Enforcing`）、テレフォニー、Wi-Fi、Bluetooth、カメラ、オーディオ（スピーカー/BT）、センサー（`ro.vendor.sensors.smd=true` 認識確認済み、移動時発火は未確認）、GPS（許容範囲）、USB（ADB/MTP）、Wi-Fi テザリング（`wlan2`・BPF オフロード・`rmnet_data0` 上流で実通信確認済み）、USB テザリング（`rndis0`・`rmnet_data0` 上流で実通信確認済み）、充電・ディープスリープ（Deep Doze は 2 時間静止放置で確認済み、移動時解除・長期消費電力は未確認）
+- **未確認**: NFC / FeliCa、SMD 移動検知による Deep Doze 解除、有線イヤホン、microSD、通知 LED 点滅、長期安定性
 - **対象外**: IPv6 テザリング
 - **既知の制限（BPF/eBPF 監査結果・全項目現状維持）**: Linux 4.4 非対応・カーネル構成のため、`SO-02K` のコールドブート直後ログで、以下の BPF オブジェクトのロード失敗を確認しています（`NetBpfLoad` は `btf:0` で成功、`local_net` 系 11 プログラムのアタッチ・`lmkd` の PSI 監視登録・`vmstats` フォールバックも確認済み）。いずれもクラッシュ・再起動ループ・高頻度ログスパムは確認されておらず、フォールバックや安全終了で収束しているため、緊急修正なし（現状維持）としています。
   - `BpfLoader-rs`（9 件）: いずれも `os error 22` / `3` / `2` でロード失敗（統計・計測系以外に FUSE-BPF やメモリイベント通知系を含む）。
@@ -160,7 +161,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
     - テスト用 2 件（`memevents/bpfMemEventsTest.bpf`、`kernelWakelockDurationTest.bpf`）: テスト専用参照のみで実運用への影響なし。
   - Platform `BpfLoader`（1 件）: `/vendor/etc/bpf/filterPowerSupplyEvents.o`（`back-edge from insn 7 to 8`、`hardware_interfaces/0001` で `CRITICAL` 指定を除外済み）。`HealthLoop::AttachFilter()` 失敗時は警告 1 回のみで続行し、`RecvUevents()` のユーザー空間フィルタで継続。
   - `UprobeStatsBpfLoad`（7 件）: `/apex/com.android.uprobestats/etc/bpf/uprobestats/` 配下の全 7 件が `optional` として試行後に失敗。主因は `kern_version` 不一致と Linux 4.4 `arm64` における `ARCH_SUPPORTS_UPROBES` 不在。失敗時も起動処理へ継続し、サービス定義も `disabled` / `oneshot`（`critical` なし）であり、現時点の検証では通常動作への影響は確認されていません。
-  - 注記: 実機確認時点の `init.svc.bpfloader` は `stopped`、`bpf.progs_loaded` は `1`（非 root `shell` では SELinux 拒否で空出力、`init` ログ上は `"1"`）、`ro.fuse.bpf.is_running` は未設定（空文字）。今後の運用で `Atom 10253` のタイムアウトや `dmabuf` エラーの連発が確認された場合のみ個別対処を再検討します。
+  - 注記: 実機確認時点の `init.svc.bpfloader` は `stopped`、`bpf.progs_loaded` は `1`（非 root `shell` では SELinux 拒否で空出力、`init` ログ上は `"1"`）、`unprivileged_bpf_disabled` は `0`（`NetBpfLoad` が起動後に変更）、`ro.fuse.bpf.is_running` は未設定（空文字）。今後の運用で `Atom 10253` のタイムアウトや `dmabuf` エラーの連発が確認された場合のみ個別対処を再検討します。
 
 ---
 
