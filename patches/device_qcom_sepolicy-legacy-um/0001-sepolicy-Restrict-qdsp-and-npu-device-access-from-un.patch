@@ -1,0 +1,42 @@
+From 0b841f3209c1993662d727e6b9bf8dd54bf36909 Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Thu, 24 Dec 2026 23:40:37 +0900
+Subject: [PATCH] sepolicy: Restrict qdsp and npu device access from untrusted
+ and isolated apps
+
+Limit direct /dev/adsprpc-smd (qdsp_device) and /dev/msm_npu (npu_device) character device access so untrusted_app_all and isolated_app_all cannot open or issue ioctls to the Qualcomm FastRPC driver on the EOL Linux 4.4 kernel.
+
+Change-Id: Ie1d163272a304152df368e1facd11a4aaf1904e6
+---
+ legacy/vendor/common/app.te | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/legacy/vendor/common/app.te b/legacy/vendor/common/app.te
+index b6422387..e6a0a8c1 100644
+--- a/legacy/vendor/common/app.te
++++ b/legacy/vendor/common/app.te
+@@ -29,8 +29,8 @@
+ # Copyright (c) 2023 Qualcomm Innovation Center, Inc. All rights reserved.
+ # SPDX-License-Identifier: BSD-3-Clause-Clear
+ 
+-#Allow all apps to open and send ioctl to qdsp device
+-allow appdomain qdsp_device:chr_file r_file_perms;
++# Restrict direct FastRPC (/dev/adsprpc-smd) access from untrusted/isolated apps
++allow { appdomain -untrusted_app_all -isolated_app_all } qdsp_device:chr_file r_file_perms;
+ 
+ get_prop(appdomain, vendor_hwui_prop)
+ get_prop(appdomain, vendor_bservice_prop)
+@@ -41,8 +41,8 @@ get_prop(appdomain, vendor_scroll_prop)
+ # Allow access to qti_logkit
+ allow appdomain qti_logkit_pub_socket:dir r_dir_perms;
+ 
+-# Allow all apps to open and send ioctl to npu device
+-allow appdomain npu_device:chr_file r_file_perms;
++# Restrict unused npu_device access from untrusted/isolated apps
++allow { appdomain -untrusted_app_all -isolated_app_all } npu_device:chr_file r_file_perms;
+ 
+ #Allow all apps to have read access to vendor_display_prop
+ get_prop(appdomain, vendor_display_prop)
+-- 
+2.98.0
+
