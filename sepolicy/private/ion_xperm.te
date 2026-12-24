@@ -1,0 +1,18 @@
+# Defense-in-depth: restrict /dev/ion ioctls for untrusted apps to the 6 legacy
+# commands actually used by gralloc mapper, Adreno libgsl, and Codec2 libion.
+allowxperm { untrusted_app_all ephemeral_app } ion_device:chr_file ioctl {
+    ION_IOC_ALLOC
+    ION_IOC_FREE
+    ION_IOC_MAP
+    ION_IOC_SHARE
+    ION_IOC_IMPORT
+    ION_IOC_CUSTOM
+};
+neverallowxperm { untrusted_app_all ephemeral_app } ion_device:chr_file ioctl ~{
+    ION_IOC_ALLOC
+    ION_IOC_FREE
+    ION_IOC_MAP
+    ION_IOC_SHARE
+    ION_IOC_IMPORT
+    ION_IOC_CUSTOM
+};
