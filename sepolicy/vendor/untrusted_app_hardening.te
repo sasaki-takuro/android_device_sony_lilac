@@ -1,0 +1,2 @@
+# Block direct DSP/FastRPC kernel driver access from untrusted and isolated apps
+neverallow { untrusted_app_all isolated_app_all } { qdsp_device xdsp_device dsp_device }:chr_file { open read write ioctl };
