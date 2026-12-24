@@ -65,9 +65,10 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 ---
 
 ## 適用パッチ一覧（`patches/`）
-レガシー Linux 4.4 カーネル環境で LineageOS 24.0（Android 17）を起動させるための最小限の互換パッチを `device/sony/lilac/patches/` 配下に格納しています（10 ディレクトリ・計 25 ファイル）。
+レガシー Linux 4.4 カーネル環境で LineageOS 24.0（Android 17）を起動させるための最小限の互換・ハードニングパッチを `device/sony/lilac/patches/` 配下に格納しています（11 ディレクトリ・計 26 ファイル）。
 
 - **`build_make`**: `sign_target_files_apks` 実行時に `avb_avbtool` が未定義の場合に `avbtool` へフォールバックする修正。
+- **`device_qcom_sepolicy-legacy-um`**: `untrusted_app_all` / `isolated_app_all` から `/dev/adsprpc-smd`（`qdsp_device`）および `/dev/msm_npu`（`npu_device`）への直接アクセスを制限する修正。
 - **`frameworks_base`**: `hwui` の `debug.hwui.wait_for_gpu_completion` 読み込み・レガシーカーネル向け `ashmem` フォールバック、デフォルトアニメーション無効化（`SettingsProvider` 移行含む）、`SystemUI` 中央音量オーバーレイ表示、`CachedAppOptimizer` の `use_compaction` デフォルト無効化、および `CpuTimeInStateCollector` の `/proc/uid_time_in_state` フォールバックを追加（8 パッチ）。
 - **`frameworks_native`**: `installd` の `copy_simple_file()` に `copy_file_range()` の `ENOSYS` 時 64 KiB `pread64`/`pwrite64` フォールバックを追加。
 - **`frameworks_opt_telephony`**: シングル SIM 端末での `setPreferredDataModem` スキップおよび HAL 1.0 / 1.4+ QCRIL 両対応の `RadioState` マッピング修正（2 パッチ）。
@@ -123,9 +124,10 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
    # lilac_manifest.xml を .repo/local_manifests/lilac.xml に配置
    repo sync
    ```
-3. **パッチ適用（10 ディレクトリ・計 25 ファイル）**:
+3. **パッチ適用（11 ディレクトリ・計 26 ファイル）**:
    ```bash
    git -C build/make am "$PWD"/device/sony/lilac/patches/build_make/*.patch
+   git -C device/qcom/sepolicy-legacy-um am "$PWD"/device/sony/lilac/patches/device_qcom_sepolicy-legacy-um/*.patch
    git -C frameworks/base am "$PWD"/device/sony/lilac/patches/frameworks_base/*.patch
    git -C frameworks/native am "$PWD"/device/sony/lilac/patches/frameworks_native/*.patch
    git -C frameworks/opt/telephony am "$PWD"/device/sony/lilac/patches/frameworks_opt_telephony/*.patch
