@@ -1,0 +1,3 @@
+# Defense-in-depth: mirror binder_device ioctl allowlist on hwbinder/vndbinder
+allowxperm domain { hwbinder_device vndbinder_device }:chr_file ioctl { unpriv_binder_ioctls };
+neverallowxperm domain { hwbinder_device vndbinder_device }:chr_file ioctl { BINDER_FREEZE BINDER_GET_FROZEN_INFO };
