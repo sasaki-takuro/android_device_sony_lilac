@@ -5,7 +5,8 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 
 - **対象端末**: Xperia XZ1 Compact（NTTドコモ SO-02K / `lilac_dcm`）
 - **ベースOS**: LineageOS 24.0（Android 17 / Build ID: `CP2A.260605.016` / 非公式・Unofficial）
-- **カーネル**: Linux `4.4.302`（`msm8998` / 確認時点 HEAD: `42ff8e13891a`）
+- **カーネル**: Linux `4.4.302`（`msm8998` / 確認時点 HEAD: `d618ec7d1138`）
+- **最新リリース（Pre-release）**: [`lineage_lilac_dcm-signed-20261225-r2`](https://github.com/sasaki-takuro/android_device_sony_lilac/releases/tag/lineage_lilac_dcm-signed-20261225-r2)（target: `lineage-24.0-dcm-stable`）
 - **構成ライン**: `[Unofficial] [BETA] LineageOS 24.0 Android 17 for SO-02K (lilac_dcm) - 20261219` をベースに、検証用の `lineage-24.0-dcm` から分離して立ち上げた安定版ライン（`lineage-24.0-dcm-stable` / 不要機能の削減・最小構成）
 - **開発ステータス**: **Beta（未検証項目あり / 常用非推奨）**
   - SELinux `Enforcing` での起動、`binderfs`・eBPF 4.19 基盤の稼働、主要機能の実機確認まで進んでいます。
@@ -119,6 +120,14 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
   - **Power HAL / `init` RC 清掃（P3-A）**:
     - `device/sony/lilac`（`2a6f5ec`）: `config/power/powerhint.json` からデッド定義（`ThermalMode` / `VIDEO_ENCODE` / `CAMERA_STREAMING` / `AUDIO_STREAMING`）を削除し、`VR_MODE` を `Power.cpp` 整合の `VR` へリネーム、さらに `LOW_POWER` ヒントを追加（バッテリーセーバー時の Little max `1478400` / Big max `1574400` / GPU max `414000000` クランプと復帰を実機確認済み）。なお `/dev/stune/top-app/schedtune.boost` が常に `1` を示す挙動はカーネル既存コミット `56c713115382`（`kernel/sched/tune.c` `boost_write()` の `top-app` 向けハードコード `boost = 1`）による仕様で、`PowerHAL` からの書き込みはエラーなく完了。
     - `device/sony/yoshino-common`（`fade603c`）: `init.yoshino.{qcom,srv,}.rc` から `/sys/kernel/debug/msm_core/{enable,ptable}` の `chown`、非標準 TCP 5555 ADB トリガー（`adb.network.port.es`）、不在の `qbcharger`・`lowmemorykiller`・`msm_sdcc`・`MPU6050`/`apds9930`・`hci_smd`/`hci_uart`/`radio_iris_transport`・重複 `mkdir`/`wake_lock` を削除（`chmod 440 /proc/net/unix` はコメント整理のうえ維持）。
+- **追加取り込み・WPA3 SoftAP 対応（`lineage_lilac_dcm-signed-20261225-r2` / `SO-02K` 実機確認済み）**:
+  - **カーネル取り込み（`kernel/sony/msm8998` / [`justinlin099/android_kernel_sony_msm8998`](https://github.com/justinlin099/android_kernel_sony_msm8998) `lineage-24.0-evox-lilac` からの cherry-pick・抽出取り込み / Author: `JustinLin099`）**:
+    - `a06672e31493`（`136c99423608` ベース、既存 `98cc05eee424` と統合）: `kernel/cpuset.c` の残り 8 箇所の `cgroup_subsys_on_dfl(cpuset_cgrp_subsys)` を `is_in_v2_mode()` へ補完し、`cpuset_bind()` で `WRITE_ONCE`/`READ_ONCE` キャッシュ化。
+    - `05da503c0b92`（`118738c55f68` を `cherry-pick -x`）: `memfd` の `F_SEAL_FUTURE_WRITE` バックポート（upstream `ab3948f58ff84` 由来）。
+    - `32106b030a35`（`74adadefc6db` から一部抽出）: `drivers/staging/android/ion/msm/msm_ion.c` の `ion_pages_cache_ops()` 境界チェック・`NULL` チェック・`sg->offset` 加算修正のみ適用。
+    - `d618ec7d1138`（`74adadefc6db` から一部抽出）: `qcacld-3.0` の WPA3 SoftAP 向け RSNXE（EID 244）保持・転送修正（重複 `#include "cfg_api.h"` は除外）。
+  - **Wi-Fi Overlay（`device/sony/yoshino-common` `5360e48d0b54`）**: `rro_overlays/WifiOverlay/res/values/config.xml` に `config_wifi_softap_sae_supported=true` を追加し、`SoftApCapability` の `SOFTAP_FEATURE_WPA3_SAE` を有効化（既存の `hostapd` AIDL v2 `CONFIG_SAE=y` および `qcacld-3.0` SAE/RSNXE 対応と整合）。
+    - ※注意点: 本設定により、未設定（初期生成）時の既定 SoftAP セキュリティが従来の WPA2-PSK から **WPA2/WPA3 移行モード（`SECURITY_TYPE_WPA3_SAE_TRANSITION`）** に変わります（既存保存済み設定は維持、設定画面から WPA2 / WPA3 / WPA2+WPA3 を選択可能）。
 
 ---
 
@@ -159,7 +168,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 ---
 
 ## 動作確認状況（Beta）
-- **動作確認済み（基本動作）**: 起動（SELinux `Enforcing`）、テレフォニー、Wi-Fi、Bluetooth、カメラ、オーディオ（スピーカー/BT）、センサー（`ro.vendor.sensors.smd=true` 認識確認済み、移動時発火は未確認）、GPS（許容範囲）、USB（ADB/MTP）、Wi-Fi テザリング（`wlan2`・BPF オフロード・`rmnet_data0` 上流で実通信確認済み）、USB テザリング（`rndis0`・`rmnet_data0` 上流で実通信確認済み）、バッテリーセーバー（`LOW_POWER` ヒントによる CPU/GPU クランプ確認済み）、充電・ディープスリープ（Deep Doze は 2 時間静止放置で確認済み、移動時解除・長期消費電力は未確認）
+- **動作確認済み（基本動作）**: 起動（SELinux `Enforcing`）、テレフォニー、Wi-Fi、Bluetooth、カメラ、オーディオ（スピーカー/BT）、センサー（`ro.vendor.sensors.smd=true` 認識確認済み、移動時発火は未確認）、GPS（許容範囲）、USB（ADB/MTP）、Wi-Fi テザリング / SoftAP（`wlan2`・BPF オフロード・`rmnet_data0` 上流で実通信確認済み、WPA2 / WPA3 / WPA2+WPA3 移行モードの SoftAP 動作を `SO-02K` 実機で確認済み）、USB テザリング（`rndis0`・`rmnet_data0` 上流で実通信確認済み）、バッテリーセーバー（`LOW_POWER` ヒントによる CPU/GPU クランプ確認済み）、充電・ディープスリープ（Deep Doze は 2 時間静止放置で確認済み、移動時解除・長期消費電力は未確認）
 - **未確認**: NFC / FeliCa、SMD 移動検知による Deep Doze 解除、有線イヤホン、microSD、通知 LED 点滅、長期安定性
 - **対象外**: IPv6 テザリング
 - **既知の制限（BPF/eBPF 監査結果・全項目現状維持）**: Linux 4.4 非対応・カーネル構成のため、`SO-02K` のコールドブート直後ログで、以下の BPF オブジェクトのロード失敗を確認しています（`NetBpfLoad` は `btf:0` で成功、`local_net` 系 11 プログラムのアタッチ・`lmkd` の PSI 監視登録・`vmstats` フォールバックも確認済み）。いずれもクラッシュ・再起動ループ・高頻度ログスパムは確認されておらず、フォールバックや安全終了で収束しているため、緊急修正なし（現状維持）としています。
@@ -195,6 +204,6 @@ Special thanks to all the upstream developers and communities whose dedicated wo
 - **[derfelot](https://github.com/derfelot) 氏**
   - Sony Yoshino プラットフォーム（`yoshino-common` / `lilac`）向けデバイスツリーおよびベンダーブロブのメンテナンス / Maintaining `yoshino-common` / `lilac` device trees and vendor blobs for the Sony Yoshino platform
 - **[justinlin099 (Justin Lin)](https://github.com/justinlin099) 氏**
-  - Xperia XZ1 Compact (Lilac / SO-02K) 向けカーネル・デバイスツリー・ベンダーブロブの構築および成果の公開 / Maintaining and sharing kernel, device trees, and vendor blobs for Xperia XZ1 Compact (Lilac / SO-02K)
+  - ベースカーネル `4.4.302-JustinLin099`、[`justinlin099/android_kernel_sony_msm8998`](https://github.com/justinlin099/android_kernel_sony_msm8998) の cherry-pick / 抽出元コミット、および Xperia XZ1 Compact (Lilac / SO-02K) 向けデバイスツリー・ベンダーブロブの構築と公開 / Base kernel `4.4.302-JustinLin099`, cherry-picked/extracted commits from `justinlin099/android_kernel_sony_msm8998`, and device/vendor trees for Xperia XZ1 Compact (Lilac / SO-02K)
 - **Sony Open Devices プロジェクトおよび Xperia 開発コミュニティの皆様**
   - Sony Open Devices Project and the Xperia development community
