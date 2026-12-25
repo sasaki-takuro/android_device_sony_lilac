@@ -28,6 +28,11 @@ PRODUCT_AAPT_PREBUILT_DPI := xhdpi hdpi
 PRODUCT_AAPT_PREF_CONFIG := xhdpi
 PRODUCT_SHIPPING_API_LEVEL := 26
 
+# Some ROMs still provide this legacy HIDL interface in hardware/interfaces.
+ifneq ($(wildcard hardware/interfaces/light/2.0/Android.bp),)
+PRODUCT_SOURCE_ROOT_DIRS += -$(DEVICE_PATH)/hidl/light
+endif
+
 # Shared libraries required by the existing Sony HAL binaries.
 PRODUCT_PACKAGES += \
     android.hardware.light@2.0.vendor \
