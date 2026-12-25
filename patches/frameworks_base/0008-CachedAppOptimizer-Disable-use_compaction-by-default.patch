@@ -1,0 +1,26 @@
+From 307c4b7c0ea86e554d2e9b817b85fe4801ebd88a Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Mon, 21 Dec 2026 08:31:05 +0900
+Subject: [PATCH] CachedAppOptimizer: Disable use_compaction by default
+
+Change-Id: I82c6cf73d56c244643c21920c3b6d523d669c9a6
+---
+ .../core/java/com/android/server/am/CachedAppOptimizer.java     | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/services/core/java/com/android/server/am/CachedAppOptimizer.java b/services/core/java/com/android/server/am/CachedAppOptimizer.java
+index 8f0a95e785ee..dcc3765b77cb 100644
+--- a/services/core/java/com/android/server/am/CachedAppOptimizer.java
++++ b/services/core/java/com/android/server/am/CachedAppOptimizer.java
+@@ -310,7 +310,7 @@ public class CachedAppOptimizer {
+     @VisibleForTesting static final boolean ENABLE_SHARED_AND_CODE_COMPACT = false;
+ 
+     // Defaults for phenotype flags.
+-    @VisibleForTesting static final boolean DEFAULT_USE_COMPACTION = true;
++    @VisibleForTesting static final boolean DEFAULT_USE_COMPACTION = false;
+     @VisibleForTesting static final boolean DEFAULT_USE_FREEZER = true;
+     @VisibleForTesting static final long DEFAULT_COMPACT_THROTTLE_1 = 5_000;
+     @VisibleForTesting static final long DEFAULT_COMPACT_THROTTLE_2 = 10_000;
+-- 
+2.56.1
+
