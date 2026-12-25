@@ -5,8 +5,8 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 
 - **対象端末**: Xperia XZ1 Compact（NTTドコモ SO-02K / `lilac_dcm`）
 - **ベースOS**: LineageOS 24.0（Android 17 / Build ID: `CP2A.260605.016` / 非公式・Unofficial）
-- **カーネル**: Linux `4.4.302`（`msm8998` / 確認時点 HEAD: `d618ec7d1138`）
-- **最新リリース（Pre-release）**: [`lineage_lilac_dcm-signed-20261225-r2`](https://github.com/sasaki-takuro/android_device_sony_lilac/releases/tag/lineage_lilac_dcm-signed-20261225-r2)（target: `lineage-24.0-dcm-stable`）
+- **カーネル**: Linux `4.4.302`（`msm8998` / 確認時点 HEAD: `1388f12d4505`）
+- **最新リリース（Pre-release）**: [`lineage_lilac_dcm-signed-20261225-r3`](https://github.com/sasaki-takuro/android_device_sony_lilac/releases/tag/lineage_lilac_dcm-signed-20261225-r3)（target: `lineage-24.0-dcm-stable`）
 - **構成ライン**: `[Unofficial] [BETA] LineageOS 24.0 Android 17 for SO-02K (lilac_dcm) - 20261219` をベースに、検証用の `lineage-24.0-dcm` から分離して立ち上げた安定版ライン（`lineage-24.0-dcm-stable` / 不要機能の削減・最小構成）
 - **開発ステータス**: **Beta（未検証項目あり / 常用非推奨）**
   - SELinux `Enforcing` での起動、`binderfs`・eBPF 4.19 基盤の稼働、主要機能の実機確認まで進んでいます。
@@ -128,11 +128,20 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
     - `d618ec7d1138`（`74adadefc6db` から一部抽出）: `qcacld-3.0` の WPA3 SoftAP 向け RSNXE（EID 244）保持・転送修正（重複 `#include "cfg_api.h"` は除外）。
   - **Wi-Fi Overlay（`device/sony/yoshino-common` `5360e48d0b54`）**: `rro_overlays/WifiOverlay/res/values/config.xml` に `config_wifi_softap_sae_supported=true` を追加し、`SoftApCapability` の `SOFTAP_FEATURE_WPA3_SAE` を有効化（既存の `hostapd` AIDL v2 `CONFIG_SAE=y` および `qcacld-3.0` SAE/RSNXE 対応と整合）。
     - ※注意点: 本設定により、未設定（初期生成）時の既定 SoftAP セキュリティが従来の WPA2-PSK から **WPA2/WPA3 移行モード（`SECURITY_TYPE_WPA3_SAE_TRANSITION`）** に変わります（既存保存済み設定は維持、設定画面から WPA2 / WPA3 / WPA2+WPA3 を選択可能）。
-- **監査反映・追加整理（`lineage-24.0-dcm-stable`）**:
+- **監査反映・追加整理（`lineage-24.0-dcm-stable` / `SO-02K` 実機確認済み）**:
   - **UFS 寿命クエリ・`hidl/light` ガード**: `device/sony/yoshino-common`（`969ebc58`）で `config/init/fstab.yoshino` の `/data` へ `sysfs_path=/sys/devices/soc/1da4000.ufshc` を追加（`SO-02K` 実機 `/vendor/etc/fstab.lilac` 反映・`health_descriptor/life_time_estimation_a` 存在確認済み）。`device/sony/lilac`（`96d836e`）で ROM 側が `hardware/interfaces/light/2.0/Android.bp` を提供する場合に `hidl/light` を除外するガードを追加。
   - **`/dev/cpuset` 整理・重複マウント削除**: `thermal-engine.conf` のホットプラグ順（CPU `7→6→5→4`）と整合するよう `device/sony/yoshino-common/config/init/init.yoshino.pwr.rc` を整理（`on boot` で全グループ `0-3` → `0-7` 初期化、`sys.boot_completed=1` で `top-app` / `camera-daemon` = `0-7`、`foreground` / `foreground_window` = `0-5`、`background` = `0-1`、`system-background` / `restricted` = `0-3`、廃止済みの `foreground/boost` 削除）。あわせて重複マウント・冗長スクリプト（`device/sony/lilac` の `init.lilac-cpuset.{rc,sh}` および `device.mk` からのコピー、`device/sony/yoshino-common` の `sepolicy/vendor/lilac_cpuset.te`・`file_contexts` エントリ）を削除。
   - **`schedtune` / PowerHAL 整合**: カーネル `56c713115382`（`top-app=1` 固定）を維持しつつ、`device/sony/lilac/config/power/powerhint.json` から空振りしていた `TASchedtuneBoost` ノードおよび `INTERACTION` / `LOW_POWER` アクションを削除し、`device/sony/yoshino-common/config/init/init.yoshino.pwr.rc` の `on init` 初期値表記も `1` へ統一。
   - **dead config・残存設定クリーンアップ**: `kernel/sony/msm8998/arch/arm64/configs/lineage-msm8998-yoshino-lilac_dcm_defconfig` から dead config 6 件（`CONFIG_ZRAM_HIDE_LZO`, `CONFIG_ZRAM_DEFAULT_COMP_ALGORITHM`, `CONFIG_KRETPROBES`, `CONFIG_CPU_FREQ_SWITCH_PROFILER`, `CONFIG_TRACING_EVENTS_GPIO`, `CONFIG_MEDIA_ATTACH`）を削除し、未使用 I/O スケジューラ（`CONFIG_IOSCHED_FIOPS`, `CONFIG_IOSCHED_ZEN`）を明示無効化（`CONFIG_DEBUG_INFO=y` はクラッシュ解析用に維持）。`device/sony/yoshino-common/config/init/init.yoshino.rc` から未使用の `allocstall_threshold 0` を削除（`comp_algorithm lz4` は維持）、`device/sony/lilac/system_dcm.prop` から `ro.incremental.enable=true` を削除。
+  - **20261225-r3 署名ビルド実機確認（`lineage-24.0-20261225-r3-UNOFFICIAL-signed-lilac_dcm.zip` / `SO-02K` 実機でクリーンフラッシュ・起動確認済み）**:
+    - SELinux: `Enforcing`
+    - `/dev/cpuset`: `top-app` / `camera-daemon` = `0-7`、`foreground` / `foreground_window` = `0-5`、`background` = `0-1`、`system-background` / `restricted` = `0-3`、`foreground/boost` 不在
+    - `/dev/stune/top-app/schedtune.boost`: `1`
+    - `ro.incremental.enable`: 空（削除済み）、`ro.fuse.bpf.is_running`: `false`
+    - `/vendor/etc/init/init.lilac-cpuset.rc`・`/vendor/bin/init.lilac-cpuset.sh`: 不在
+    - ZRAM: 3 GiB（`3221225472` B）、`comp_algorithm`: `[lz4]`
+    - `sda` I/O スケジューラ: `noop deadline [cfq]`（`fiops` / `zen` なし）
+    - `vmpressure` `allocstall_threshold`: `70`
 
 ---
 
