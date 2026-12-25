@@ -66,15 +66,17 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 16 (WitAqua 16.2 / Lin
 ## 主な改修・適用内容
 
 1. **ドコモ（SO-02K）固有プロパティの分離と適用**:
-   - `lineage_lilac_dcm` では `system_dcm.prop` を使用し、`ro.semc.version.*`、`ro.semc.product.*` および Kernel 4.4 互換プロパティ（`ro.bpf.kver_override`, `ro.incremental.enable`）等を配置。
+   - `lineage_lilac_dcm` では `system_dcm.prop` を使用し、`ro.semc.version.*`、`ro.semc.product.*`、Kernel 4.4 互換プロパティ（`ro.bpf.kver_override=4.19.0`）、および既定 USB 構成（`persist.sys.usb.config=mtp`）等を配置（未使用の `ro.incremental.enable` は削除済み）。
    - `ro.somc.customerid`、`ro.cst.prm`、`ro.semc.version.cust*`、`ro.semc.spn.*`、`ro.com.nttdocomo.videocall` は共通の `vendor.prop` に配置。また `system.prop` にも Kernel 4.4 / RenderEngine 互換プロパティを追記済み。
 2. **SELinux `Enforcing` モードでのカメラ動作対応**:
    - `AT_SECURE` 環境下で `LD_PRELOAD` / `LD_LIBRARY_PATH` が無効化されても動作するよう、`vendor.somc.hardware.camera.provider@1.0-service` に `RUNPATH=/vendor/lib/cama15` と `NEEDED`（`libsensorfix.so`）、`libcacao_process_ctrl_gateway.so` に `NEEDED`（`libsonypiecompat.so`）を `patchelf` で埋め込み（`cacaoserver` 本体バイナリには `RUNPATH` / `libsonypiecompat.so` なし）。
+   - `cama15/libc++.so` は標準の `/vendor/lib/libc++.so` へ統一するため同梱および `LD_PRELOAD` から削除済み（`cama15/libutils.so`・`libui.so` は維持）。
    - `hal_camera_somc.te` / `lilac_enforcing.te` へ必要な権限（`fwk_sensor_service`、`hal_graphics_allocator` 等）を追加。
 3. **SELinux ポリシーの修正（yoshino-common 側）**:
    - `vendor_init.te` を改修し、`/vendor/build.prop` からのプロパティ読み込み時に `semc_version_prop`、`semc_product_prop`、`somc_oem_prop` への `set_prop` 権限を付与して拒否（denial）を解消。
-4. **初期ブート時の ADB 無効化**:
-   - `yoshino-common` の `system.prop` におけるデフォルトブート時 ADB 有効化プロパティ（`persist.service.adb.enable=1` 等）をコメントアウトし、開発者向けオプションから明示的に有効化するまで ADB が立ち上がらない構成に変更。
+4. **初期ブート時の ADB 無効化およびプロダクト設定整理**:
+   - `yoshino-common` の `system.prop` におけるデフォルトブート時 ADB 有効化プロパティ（`persist.service.adb.enable=1` 等）をコメントアウトし、`system_dcm.prop` に `persist.sys.usb.config=mtp` を設定して、開発者向けオプションから明示的に有効化するまで ADB が立ち上がらない構成に変更。
+   - `lineage_lilac_dcm.mk` に `WITH_GMS := false` および WitAqua 向けフラグ（`PROCESSOR_INFO` / `WITAQUA_MAINTAINER` / `TARGET_BOOTANIMATION_SOUND_SUPPORTED := false`）を設定し、未使用の `lineage.dependencies` を削除。
 5. **アサートおよびターゲット名正規化**:
    - `lineage_lilac_dcm`（および `aicp_lilac_dcm`）分岐を `SO-02K` 向けターゲット・アサート 5 項目（`lilac`, `SO-02K`, `so-02k`, `lilac_dcm`, `lilac_docomo`）に設定（非 `_dcm` 分岐および `BUILD_FINGERPRINT` には `G8441` が残存）。
 6. **モデム書き換え機能・サービスのオミット**:
@@ -86,23 +88,35 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 16 (WitAqua 16.2 / Lin
 9. **Adreno 540（MSM8998）向け Android 16 RenderEngine 描画安定化**:
    - `debug.renderengine.threaded=false`、`debug.renderengine.graphite=false`、`persist.sys.sf.disable_blurs=1`、`debug.hwui.use_gpu_pixel_buffers=false` および `SettingsProvider` でのアニメーションスケール 3 項目初期値 `0%` 固定により、`kgsl-3d0` の GPU フォールトや画面乱れの抑止・安定化を図る（※`init` の `SetSafetyNetProps()` により実機 `getprop ro.debuggable` は `0` となる一方、上記 `debug.*` の値自体は実機へ反映済み）。
 10. **Linux 4.4 カーネル向け `epoll_pwait2` システムコールバックポート**:
-   - Android 16 ユーザー空間（ART / bionic 等）が要求する `epoll_pwait2`（システムコール番号 441）を `kernel/sony/msm8998` へバックポート。
+   - Android 16 ユーザー空間（ART / bionic 等）が要求する `epoll_pwait2`（システムコール番号 441）を `kernel/sony/msm8998` へバックポートし、`tv_sec` オーバーフロー修正および arm64 compat（32bit）向け ABI 接続を適用。
 11. **WitAquaMagic・XperiaParts の日本語（`values-ja`）ローカライズおよび Android 16 Edge-to-Edge 表示崩れ修正**:
   - `packages/apps/WitAquaMagic`（`values` 72 件中 49 件）および `XperiaParts`（`values` 25 件中 23 件）に日本語リソース（`values-ja`）を追加（一部未翻訳・英語表記あり）。
   - `XperiaParts`（`DeviceSettingsActivity`）に `WindowInsets`（`systemBars` / `displayCutout`）のパディング適用を追加し、Android 16 でのステータスバー・ナビゲーションバーとの重なり（表示崩れ）を解消。
 12. **初期セットアップウィザード（`SetupWizard`）のコンパクト画面向けレイアウト最適化**:
   - SO-02K の論理画面高さ（640dp）でようこそ画面やジェスチャー設定が1画面に収まるよう、ロゴ・アニメーション表示上限と文字・余白寸法を最適化。
-13. **Linux 4.4 カーネル向け eBPF 4.19 相当バックポート・カーネル BTF 公開および `ro.bpf.kver_override=4.19.0` 対応**:
-   - `kernel/sony/msm8998` に `BPF_PROG_TYPE_CGROUP_SOCK_ADDR`（`bind` / `connect` / `sendmsg` / `recvmsg` フック・`BPF_CGROUP_RUN_SA_PROG` 統一・8バイトコンテキストアクセス対応）、`BPF_MAP_TYPE_RINGBUF`、`BPF_MAP_FREEZE` / `BPF_F_{RDONLY,WRONLY}_PROG`、`BPF_PROG_QUERY`、`BPF_PROG_GET_NEXT_ID` / `BPF_MAP_GET_NEXT_ID`、`BPF_OBJ_GET_INFO_BY_FD`、`BPF_PROG_GET_FD_BY_ID` / `BPF_MAP_GET_FD_BY_ID`、`bpf_skb_adjust_room` / `bpf_skb_load_bytes_relative` ヘルパー等をバックポート。
-   - `CONFIG_DEBUG_INFO_BTF` 有効化およびビルド時生成したスタンドアロン `vmlinux.btf` を `/sys/kernel/btf/vmlinux` へ公開（`yoshino-common` 側のバインドマウント設定を含む）し、`ro.bpf.kver_override=4.19.0` と合わせて `clatd`・テザリングオフロード・cgroup ソケット制御 BPF オブジェクトの `/sys/fs/bpf/` へのロード成功を確認済み（`clatd`・テザリングの実通信は未確認。また `packages_modules_Connectivity` の `0005` パッチにより `NetBpfLoad` 側の `BPF_BTF_LOAD` 自体はバイパス）。
-14. **Linux 4.4 カーネル向け `cgroup v2 freezer`・`binderfs`・Binder 拡張・PSI・TCP BBR のバックポート**:
-   - Android 16 のアプリ凍結機構向けに `cgroup.freeze`、`BINDER_FREEZE` / `BINDER_GET_FROZEN_INFO`、`BR_TRANSACTION_PENDING_FROZEN` 整合修正、および `oneway` スパム検知（`BR_ONEWAY_SPAM_SUSPECT`）をバックポート。
-   - `CONFIG_ANDROID_BINDERFS`（`/dev/binderfs/binder_logs/stats` 出力）および SELinux `genfs`（`binder`）サポートをバックポートし、`CachedAppOptimizer` による凍結プロセスの非同期バッファ監視・不足時の事前終了（`kill`）機能に対応（`stats` の `free async space` 出力と `BinderfsStatsReader` の想定形式の一致および `system_server` の読取許可は確認済み、実機での発火実績は未確認。`msm8998` カーネルテキストサイズ制限内に収めるため `CONFIG_FTRACE` は無効化）。
-   - あわせて CPU・メモリ・I/O 負荷計測用の Pressure Stall Information（PSI）および TCP BBR 輻輳制御（既定 qdisc: FQ）をバックポート・有効化。
-15. **TA（Trim Area）パーティション権限設定による `tad` / `miscta` 正常稼働（`yoshino-common` 側）**:
+13. **Linux 4.4 カーネル向け eBPF 4.19 相当バックポート・BPF テザリング基盤および BTF 整理**:
+   - `kernel/sony/msm8998` に `BPF_PROG_TYPE_CGROUP_SOCK_ADDR`、`BPF_MAP_TYPE_RINGBUF`、`BPF_MAP_FREEZE`、`BPF_PROG_QUERY`、各種 ID/FD API、`bpf_skb_adjust_room` / `bpf_skb_load_bytes_relative` / `bpf_ktime_get_boot_ns` ヘルパーおよびメモリ安全性・ABI 修正をバックポート。
+   - BPF テザリングオフロード基盤として `clsact` qdisc / `NET_EGRESS` フック、`rmnet_data` の `mac_header` 修正、`ctnetlink` の `IPS_DYING` 設定を適用。
+   - `CONFIG_DEBUG_INFO_BTF` は無効化し、スタンドアロン `vmlinux.btf` の配置・バインドマウントおよび関連 SEPolicy を削除（`NetBpfLoad` 側の `BPF_BTF_LOAD` は `packages_modules_Connectivity` パッチでバイパス）。
+14. **Linux 4.4 カーネル向け `cgroup v2 freezer`・`binderfs`・PSI 駆動 `lmkd`・TCP BBR のバックポートと安定化**:
+   - Android 16 のアプリ凍結機構向けに `cgroup.freeze`、`BINDER_FREEZE` / `BINDER_GET_FROZEN_INFO`、`BR_TRANSACTION_PENDING_FROZEN`、`oneway` スパム検知（`BR_ONEWAY_SPAM_SUSPECT`）および Binder / `cgroup v2 freezer` の脆弱性・デッドロック修正をバックポート。
+   - `CONFIG_ANDROID_BINDERFS`（`/dev/binderfs/binder_logs/stats` 出力）および SELinux `genfs`（`binder`）サポート、`memfd` の `F_SEAL_FUTURE_WRITE`、`ion_pages_cache_ops()` 境界検証を適用（`msm8998` カーネルテキストサイズ制限のため `CONFIG_FTRACE` は無効化）。
+   - インカーネル LMK を無効化して **PSI 駆動 `lmkd`** へ移行し、PSI 各種修正および `/proc/vmstat`・`/proc/<pid>/status` 互換フィールドをバックポート。あわせて TCP BBR 輻輳制御（既定 qdisc: FQ）の統計・診断修正を適用。
+15. **TA（Trim Area）パーティション権限設定と `ueventd.rc` 配置正規化（`yoshino-common` 側）**:
    - `ueventd.rc` にて `/dev/block/platform/soc/1da4000.ufshc/by-name/TA` に `0770`（`oem_2997`）を設定し、SELinux `Enforcing` 環境下で `tad` および `miscta` HAL が正常稼働するよう修正。
+   - `ueventd.rc` の配置先を旧 `/vendor/ueventd.rc` から `/vendor/etc/ueventd.rc` へ移動。
 16. **上流移植ツリー（sunplex07 氏）からのカーネル改善コミット取り込み**:
-   - [sunplex07](https://github.com/sunplex07) 氏の Yoshino プラットフォーム向けカーネルツリーより、`clearpad` タッチパネルの復帰・ウェイクタッチ改善、`msm8998` GPU CPR 電圧・バス・OPP 調整、`mdss` および LMK の ION プールアカウンティング等の改善コミットを取り込み（cherry-pick）適用。
+   - [sunplex07](https://github.com/sunplex07) 氏の Yoshino プラットフォーム向けカーネルツリーより、`clearpad` タッチパネルの復帰・ウェイクタッチ改善、`msm8998` GPU CPR 電圧・バス・OPP 調整、`mdss` 等の改善コミットを取り込み（cherry-pick）適用。
+17. **電源・サーマル・cpuset・ストレージ・Doze・基本安定性の改善**:
+   - カーネル側ではストック CPU 電圧・CPR・mem-acc 閾値復元、`CONFIG_PM_WAKELOCKS_GC=y`、`CONFIG_DEBUG_ALIGN_RODATA` 無効化、`leds-qpnp` / `mmc/slot-gpio` ログ抑止、`cpuset_v2_mode` 補完を適用。
+   - デバイス側では `/dev/cpuset` をサーマルホットプラグ順と整合（`foreground`/`foreground_window=0-5`、旧 `init.lilac-cpuset.{rc,sh}` および `lilac_cpuset.te` 削除）、`top-app/schedtune.boost=1`、`powerhint.json` / PowerHAL 整理（GPU 最小 180MHz、`LAUNCH` 2s、`AUDIO_STREAMING_LOW_LATENCY` / `LOW_POWER` 対応）、`ro.vendor.sensors.smd=true`（Deep Doze 用 SMD 有効化）、UFS `sysfs_path` 設定、`loglevel=4` / `printk.devkmsg=ratelimit` を適用。
+18. **SELinux・DAC・カーネル設定ハードニング**:
+   - カーネル: `CONFIG_MODULE_SIG_FORCE=y`、`CONFIG_BPF_UNPRIV_DEFAULT_OFF=y`、`oops=panic`、`msm_poweroff.download_mode=0` を設定し、不要機能（BTF・KSM・F2FS・L2TP・PPP・CoreSight・USB QDSS・FIOPS/ZEN 等）を無効化。
+   - SELinux / DAC / init RC: `binder_xperm.te`・`ion_xperm.te` による ioctl 制限、`untrusted_app_hardening.te` および `device/qcom/sepolicy-legacy-um` パッチによる FastRPC（`qdsp_device`/`npu_device`）制限、`/sys/kernel/debug` の `0750` 化、ToF/RGBC-IR ノードの `0660` 化、非標準 TCP 5555 ADB トリガや不要な RC・SEPolicy ルールの削除を実施。
+19. **WPA3 SoftAP 対応・CPU バッテリー統計復旧・メディア修正**:
+   - **WPA3 SoftAP**: `qcacld-3.0` での RSNXE（EID 244）保持・転送対応および `WifiOverlay` の `config_wifi_softap_sae_supported=true` を適用。
+   - **CPU バッテリー統計**: `power_profile.xml` へ `cpu.scaling_step_power` を追加し、`frameworks/base` の `CpuPowerStatsCollector` へ `/proc/uid_time_in_state` フォールバックを適用。
+   - **メディア**: `hardware/qcom-caf/msm8998/media` に `OMX.qti.audio.decoder.alac.sw` 登録および linear HEVC dither オプトイン修正（`vendor.vidc.dec.dither_linear`）を追加。
 
 ---
 
@@ -128,7 +142,7 @@ repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 ```
 
 ### 4. ビルドシステムおよびフレームワークへのパッチ適用
-`device/sony/lilac/patches/` 配下に格納されている 21 個のパッチを適用します。
+`device/sony/lilac/patches/` 配下に格納されている 13 リポジトリ・計 27 個のパッチを適用します。
 ```bash
 # build/make
 git -C build/make am ${PWD}/device/sony/lilac/patches/build_make/*.patch
@@ -136,11 +150,17 @@ git -C build/make am ${PWD}/device/sony/lilac/patches/build_make/*.patch
 # build/soong
 git -C build/soong am ${PWD}/device/sony/lilac/patches/build_soong/*.patch
 
+# device/qcom/sepolicy-legacy-um
+git -C device/qcom/sepolicy-legacy-um am ${PWD}/device/sony/lilac/patches/device_qcom_sepolicy-legacy-um/*.patch
+
 # frameworks/base
 git -C frameworks/base am ${PWD}/device/sony/lilac/patches/frameworks_base/*.patch
 
 # frameworks/opt/telephony
 git -C frameworks/opt/telephony am ${PWD}/device/sony/lilac/patches/frameworks_opt_telephony/*.patch
+
+# hardware/interfaces
+git -C hardware/interfaces am ${PWD}/device/sony/lilac/patches/hardware_interfaces/*.patch
 
 # hardware/qcom-caf/msm8998/media
 git -C hardware/qcom-caf/msm8998/media am ${PWD}/device/sony/lilac/patches/hardware_qcom-caf_msm8998_media/*.patch
@@ -159,6 +179,9 @@ git -C packages/modules/Wifi am ${PWD}/device/sony/lilac/patches/packages_module
 
 # system/memory/libmeminfo
 git -C system/memory/libmeminfo am ${PWD}/device/sony/lilac/patches/system_memory_libmeminfo/*.patch
+
+# system/vold
+git -C system/vold am ${PWD}/device/sony/lilac/patches/system_vold/*.patch
 ```
 
 ### 5. ビルド実行
@@ -173,6 +196,7 @@ m bacon
 ## 適用パッチ一覧（概要）
 - **`build_make`**: `avb_avbtool` が存在しない環境で `avbtool` へフォールバックさせる修正。
 - **`build_soong`**: Soong 定義イメージを使用しない場合に `fsgen` の内部モジュール生成をスキップする修正。
+- **`device_qcom_sepolicy-legacy-um`**: `untrusted_app_all`・`isolated_app_all` から `qdsp_device`（FastRPC）および `npu_device` への直接アクセスを制限する SELinux ハードニング修正。
 - **`frameworks_base`**:
   - 新規ストレージ利用不可時に proto フラグストレージへフォールバックする `AconfigFlags` 修正。
   - `debug.hwui.wait_for_gpu_completion` プロパティの読み込みをサポート（描画完了同期待ちによる競合回避）。
@@ -181,11 +205,16 @@ m bacon
   - `SettingsProvider` のマイグレーション処理（バージョン 231 → 232）にて、`ANIMATOR_DURATION_SCALE` が未設定（`isNull()`）の場合に `def_animator_duration_scale`（`0%`）を投入する修正（1 項目のみ）。
   - SystemUI における音量ダイアログ（ボリュームオーバーレイ）のセンタリング表示対応。
   - レガシーカーネルで `memfd` シーリング失敗時に `ashmem` へフォールバックする `Bitmap` 修正。
+  - `CachedAppOptimizer` の `DEFAULT_USE_COMPACTION` を既定 `false` へ変更。
+  - `CpuPowerStatsCollector` で BPF 非対応時に `/proc/uid_time_in_state` へフォールバックして CPU 電力統計を算出する修正。
 - **`frameworks_opt_telephony`**:
   - シングル SIM 端末における不要な `setPreferredDataModem` 呼び出しをスキップ。
   - レガシー HAL（HAL 1.0 / 1.4+）との互換性維持のための `RadioState` マッピング修正。
+- **`hardware_interfaces`**:
+  - Audio HAL `StreamIn` の `setMicrophoneDirection` / `setMicrophoneFieldDimension` で `NOT_SUPPORTED` を返す修正。
 - **`hardware_qcom-caf_msm8998_media`**:
   - `yoshino-common` の `qcom-caf` 名前空間をインポートする `soong_namespace` 定義を追加。
+  - `OMX.qti.audio.decoder.alac.sw`（`libOmxAlacDecSw.so`）の OMX レジストリ登録および linear HEVC dither オプトイン修正（`vendor.vidc.dec.dither_linear`）を追加。
 - **`packages_apps_SetupWizard`**:
   - 高さ 640dp クラスのコンパクト画面向けにようこそ画面のロゴ・タイトルサイズおよびジェスチャー設定アニメーションの高さを最適化。
 - **`packages_apps_WitAquaMagic`**:
@@ -200,6 +229,8 @@ m bacon
   - レガシー Wi-Fi チップセット非対応による `getCachedScanData` の `ERROR_NOT_SUPPORTED` ログ出力を抑止。
 - **`system_memory_libmeminfo`**:
   - `CONFIG_TRACE_GPU_MEM`（`gpu_mem_total` BPF マップ）が存在しないレガシーカーネル環境でマップ参照を安全にスキップする修正。
+- **`system_vold`**:
+  - `is_metadata_wrapped_key_supported()` において `/metadata` fstab エントリが存在しない場合の null チェックを追加。
 
 ---
 
