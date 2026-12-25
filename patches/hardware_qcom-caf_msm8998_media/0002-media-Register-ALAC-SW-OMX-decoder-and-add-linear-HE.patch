@@ -1,0 +1,93 @@
+From 5c9028f7bd6e3592752c587b0ad53be1394fa662 Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Sat, 26 Dec 2026 02:49:26 +0900
+Subject: [PATCH] media: Register ALAC SW OMX decoder and add linear HEVC
+ dither option
+
+Backported from witaqua-17 device-local msm8998 media tree (35054016):
+- Register OMX.qti.audio.decoder.alac.sw (libOmxAlacDecSw.so) in msm8998 OMX
+  registry tables to match media_codecs.xml and shipped vendor libraries.
+- Enable 10-bit TP10 -> 8-bit NV12 dithering for linear HEVC clients when
+  vendor.vidc.dec.dither_linear is enabled (default false).
+
+Change-Id: I7389920b2473db67c91035f144fa03f8b1bf3bb4
+---
+ mm-core/src/msm8998/registry_table.c          | 15 +++++++++++++++
+ mm-core/src/msm8998/registry_table_android.c  | 15 +++++++++++++++
+ mm-video-v4l2/vidc/vdec/src/omx_vdec_v4l2.cpp |  8 ++++++++
+ 3 files changed, 38 insertions(+)
+
+diff --git a/mm-core/src/msm8998/registry_table.c b/mm-core/src/msm8998/registry_table.c
+index 28da9a4a1..f783d5878 100644
+--- a/mm-core/src/msm8998/registry_table.c
++++ b/mm-core/src/msm8998/registry_table.c
+@@ -39,6 +39,21 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ 
+ omx_core_cb_type core[] =
+ {
++  {
++    "OMX.qti.audio.decoder.alac.sw",
++    NULL,
++    {
++      NULL,
++      NULL,
++      NULL,
++      NULL
++    },
++    NULL,
++    "libOmxAlacDecSw.so",
++    {
++      "audio_decoder.alac"
++    }
++  },
+   {
+     "OMX.qcom.video.decoder.avc",
+     NULL,   // Create instance function
+diff --git a/mm-core/src/msm8998/registry_table_android.c b/mm-core/src/msm8998/registry_table_android.c
+index 6ab65a5d9..f6506ebf9 100644
+--- a/mm-core/src/msm8998/registry_table_android.c
++++ b/mm-core/src/msm8998/registry_table_android.c
+@@ -151,6 +151,21 @@ omx_core_cb_type core[] =
+       "video_decoder.vc1"
+     }
+   },
++  {
++    "OMX.qti.audio.decoder.alac.sw",
++    NULL,
++    {
++      NULL,
++      NULL,
++      NULL,
++      NULL
++    },
++    NULL,
++    "libOmxAlacDecSw.so",
++    {
++      "audio_decoder.alac"
++    }
++  },
+   {
+     "OMX.qcom.video.decoder.hevc.secure",
+     NULL,   // Create instance function
+diff --git a/mm-video-v4l2/vidc/vdec/src/omx_vdec_v4l2.cpp b/mm-video-v4l2/vidc/vdec/src/omx_vdec_v4l2.cpp
+index 3380d7755..d087c9e12 100644
+--- a/mm-video-v4l2/vidc/vdec/src/omx_vdec_v4l2.cpp
++++ b/mm-video-v4l2/vidc/vdec/src/omx_vdec_v4l2.cpp
+@@ -1060,6 +1060,14 @@ OMX_ERRORTYPE omx_vdec::decide_dpb_buffer_mode(bool split_opb_dpb_with_same_colo
+         DEBUG_PRINT_ERROR("Unsupported dither configuration:%d", m_dither_config);
+     }
+ 
++    // Linear HEVC clients such as the HEIF decoder consume 8-bit NV12.
++    if (tp10_enable && cpu_access && !secure_mode &&
++        eCompressionFormat == OMX_VIDEO_CodingHEVC &&
++        !m_enable_android_native_buffers && !dynamic_buf_mode &&
++        property_get_bool("vendor.vidc.dec.dither_linear", false)) {
++        dither_enable = true;
++    }
++
+     if (tp10_enable && !dither_enable) {
+         drv_ctx.output_format = VDEC_YUV_FORMAT_NV12_TP10_UBWC;
+         capture_capability = V4L2_PIX_FMT_NV12_TP10_UBWC;
+-- 
+2.98.0
+
