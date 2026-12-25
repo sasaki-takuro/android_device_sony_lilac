@@ -1,0 +1,52 @@
+From 64d3bad76eb9f67593ad0967c353c358634f3a4f Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Wed, 16 Dec 2026 03:47:49 +0900
+Subject: [PATCH] audio: Return NOT_SUPPORTED for microphone direction and
+ field dimension
+
+Change-Id: I11bcfcb48661f93595cf66416bedc7de7db21bdd
+---
+ audio/core/all-versions/default/StreamIn.cpp | 24 ++++----------------
+ 1 file changed, 4 insertions(+), 20 deletions(-)
+
+diff --git a/audio/core/all-versions/default/StreamIn.cpp b/audio/core/all-versions/default/StreamIn.cpp
+index 2bea425f26..748ea4bfba 100644
+--- a/audio/core/all-versions/default/StreamIn.cpp
++++ b/audio/core/all-versions/default/StreamIn.cpp
+@@ -573,29 +573,13 @@ Return<void> StreamIn::getActiveMicrophones(getActiveMicrophones_cb _hidl_cb) {
+ 
+ #if MAJOR_VERSION >= 5
+ Return<Result> StreamIn::setMicrophoneDirection(MicrophoneDirection direction) {
+-    if (mStream->set_microphone_direction == nullptr) {
+-        return Result::NOT_SUPPORTED;
+-    }
+-    if (!common::utils::isValidHidlEnum(direction)) {
+-        ALOGE("%s: Invalid direction %d", __func__, direction);
+-        return Result::INVALID_ARGUMENTS;
+-    }
+-    return Stream::analyzeStatus(
+-            "set_microphone_direction",
+-            mStream->set_microphone_direction(
+-                    mStream, static_cast<audio_microphone_direction_t>(direction)));
++    (void)direction;
++    return Result::NOT_SUPPORTED;
+ }
+ 
+ Return<Result> StreamIn::setMicrophoneFieldDimension(float zoom) {
+-    if (mStream->set_microphone_field_dimension == nullptr) {
+-        return Result::NOT_SUPPORTED;
+-    }
+-    if (std::isnan(zoom) || zoom < -1 || zoom > 1) {
+-        ALOGE("%s: Invalid zoom %f", __func__, zoom);
+-        return Result::INVALID_ARGUMENTS;
+-    }
+-    return Stream::analyzeStatus("set_microphone_field_dimension",
+-                                 mStream->set_microphone_field_dimension(mStream, zoom));
++    (void)zoom;
++    return Result::NOT_SUPPORTED;
+ }
+ 
+ #endif
+-- 
+2.56.1
+
