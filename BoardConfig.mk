@@ -57,6 +57,10 @@ TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
 endif
 TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop
 
+### SEPOLICY
+PRODUCT_PRIVATE_SEPOLICY_DIRS += device/sony/lilac/sepolicy/private
+BOARD_VENDOR_SEPOLICY_DIRS += device/sony/lilac/sepolicy/vendor
+
 # KernelSU Next Implementation
 ifeq ($(WITH_KSU),true)
 	TARGET_KERNEL_ADDITIONAL_FLAGS += \
