@@ -1,13 +1,13 @@
-# [Unofficial] [BETA] Sony Xperia XZ1 Compact (SO-02K) LineageOS 24.0 (Android 17)
+# [Unofficial] [BETA] Sony Xperia XZ1 Compact (SO-02K) WitAqua 17.0 (Android 17)
 
 ## これは何？
-NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageOS 24.0 (Android 17 / Unofficial) デバイスツリー・パッチ集** です。
+NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**WitAqua 17.0 (v4.0 / Android 17 / LineageOS 24.0 ベース / Unofficial) デバイスツリー・パッチ集** です。
 
 - **対象端末**: Xperia XZ1 Compact（NTTドコモ SO-02K / `lilac_dcm`）
-- **ベースOS**: LineageOS 24.0（Android 17 / Build ID: `CP2A.260605.016` / 非公式・Unofficial）
+- **ベースOS**: WitAqua 17.0 v4.0（LineageOS 24.0 ベース / Android 17 / Build ID: `CP2A.260605.016` / 非公式・Unofficial）
 - **カーネル**: Linux `4.4.302`（`msm8998` / 確認時点 HEAD: `1388f12d4505`）
-- **最新リリース（Pre-release）**: [`lineage_lilac_dcm-signed-20261225-r3`](https://github.com/sasaki-takuro/android_device_sony_lilac/releases/tag/lineage_lilac_dcm-signed-20261225-r3)（target: `lineage-24.0-dcm-stable`）
-- **構成ライン**: `[Unofficial] [BETA] LineageOS 24.0 Android 17 for SO-02K (lilac_dcm) - 20261219` をベースに、検証用の `lineage-24.0-dcm` から分離して立ち上げた安定版ライン（`lineage-24.0-dcm-stable` / 不要機能の削減・最小構成）
+- **最新ビルド**: `WitAqua-17.0-20261225-lilac_dcm-v4.0-UNOFFICIAL-signed.zip`（target: `witaqua-17.0-dcm`）
+- **構成ライン**: `lineage-24.0-dcm-stable` をベースに WitAqua 17.0（`witaqua-17.0-dcm`）へ移植したビルドライン（`release-keys` 署名・`WitAquaMagic` 日本語化込み）
 - **開発ステータス**: **Beta（未検証項目あり / 常用非推奨）**
   - SELinux `Enforcing` での起動、`binderfs`・eBPF 4.19 基盤の稼働、主要機能の実機確認まで進んでいます。
   - 未確認項目や長期安定性の検証が残っているため、**日常使用（Daily Driver）前の検証ビルド** として扱ってください。
@@ -66,7 +66,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 ---
 
 ## 適用パッチ一覧（`patches/`）
-レガシー Linux 4.4 カーネル環境で LineageOS 24.0（Android 17）を起動させるための最小限の互換・ハードニングパッチを `device/sony/lilac/patches/` 配下に格納しています（11 ディレクトリ・計 26 ファイル）。
+レガシー Linux 4.4 カーネル環境で WitAqua 17.0（Android 17）を起動させるための最小限の互換・ハードニングパッチ、および日本語化パッチを `device/sony/lilac/patches/` 配下に格納しています（12 ディレクトリ・計 27 ファイル）。
 
 - **`build_make`**: `sign_target_files_apks` 実行時に `avb_avbtool` が未定義の場合に `avbtool` へフォールバックする修正。
 - **`device_qcom_sepolicy-legacy-um`**: `untrusted_app_all` / `isolated_app_all` から `/dev/adsprpc-smd`（`qdsp_device`）および `/dev/msm_npu`（`npu_device`）への直接アクセスを制限する修正。
@@ -74,6 +74,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 - **`frameworks_native`**: `installd` の `copy_simple_file()` に `copy_file_range()` の `ENOSYS` 時 64 KiB `pread64`/`pwrite64` フォールバックを追加。
 - **`frameworks_opt_telephony`**: シングル SIM 端末での `setPreferredDataModem` スキップおよび HAL 1.0 / 1.4+ QCRIL 両対応の `RadioState` マッピング修正（2 パッチ）。
 - **`hardware_interfaces`**: `libhealthloop` の `filterPowerSupplyEvents` BPF プログラムから `CRITICAL` フラグを除外、および `StreamIn`（`#if MAJOR_VERSION >= 5`）の `setMicrophoneDirection` / `setMicrophoneFieldDimension` を `Result::NOT_SUPPORTED` 固定に変更（2 パッチ）。
+- **`packages_apps_WitAquaMagic`**: `WitAquaMagic`（`Settings.apk` 統合）の日本語リソース（翻訳対象 49/49 = 100%）を追加。
 - **`packages_modules_Connectivity`**: Linux 4.4 カーネル向けに、5.4+ カーネルチェックおよび `NetBpfLoad` での BTF ロードのバイパス、`LRU_HASH` の `BPF_MAP_TYPE_HASH` フォールバック、4.19 向け ingress/egress stats プログラムの上限 API の `MAXAPI` 拡張、`localnet` / `loopback` BPF ringbuf マップ不在時のガード（`0005`）、および不在の `local_net` BPF マップ参照スキップ（`0002`）を元に戻す revert パッチ（`0006`）を格納（6 パッチ）。
 - **`system_core`**: `init` のレガシーカーネル向けセッションキーリング処理を復元。
 - **`system_memory_libmeminfo`**: GPU BPF マップ（`map_gpuMem_gpu_mem_total_map`）不在時の存在チェックガードを追加。
@@ -148,17 +149,17 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 ## 再現手順（ソース取得・パッチ適用・ビルド）
 1. **ベースソースの初期化**（確認時点の `.repo/manifests` `HEAD`: `8f999e2`）:
    ```bash
-   repo init -u https://github.com/LineageOS/android.git -b lineage-24.0
+   repo init -u https://github.com/WitAqua/manifest.git -b 17.0
    ```
 2. **ローカルマニフェスト配置・同期**:
-   - `https://github.com/sasaki-takuro/android_device_sony_lilac`（`lineage-24.0-dcm-stable` ブランチ）の `lilac_manifest.xml` を `.repo/local_manifests/lilac.xml` として配置してから `repo sync` を実行します（`github-sony` リモート・5 リポジトリすべて `revision="lineage-24.0-dcm-stable"`）。
+   - `https://github.com/sasaki-takuro/android_device_sony_lilac`（`witaqua-17.0-dcm` ブランチ）の `lilac_manifest.xml` を `.repo/local_manifests/lilac.xml` として配置してから `repo sync` を実行します（`github-sony` リモート・各リポジトリ `revision="witaqua-17.0-dcm"`）。
    - ※LineageOS 24.0 の `roomservice.py` では `aosp-` 以外の `remote` が無視され `LineageOS/` 固定となるため、`lineage.dependencies` は削除済みです。`lilac_manifest.xml` を使用してください。
    ```bash
    mkdir -p .repo/local_manifests
    # lilac_manifest.xml を .repo/local_manifests/lilac.xml に配置
    repo sync
    ```
-3. **パッチ適用（11 ディレクトリ・計 26 ファイル）**:
+3. **パッチ適用（12 ディレクトリ・計 27 ファイル）**:
    ```bash
    git -C build/make am "$PWD"/device/sony/lilac/patches/build_make/*.patch
    git -C device/qcom/sepolicy-legacy-um am "$PWD"/device/sony/lilac/patches/device_qcom_sepolicy-legacy-um/*.patch
@@ -166,6 +167,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
    git -C frameworks/native am "$PWD"/device/sony/lilac/patches/frameworks_native/*.patch
    git -C frameworks/opt/telephony am "$PWD"/device/sony/lilac/patches/frameworks_opt_telephony/*.patch
    git -C hardware/interfaces am "$PWD"/device/sony/lilac/patches/hardware_interfaces/*.patch
+   git -C packages/apps/WitAquaMagic am "$PWD"/device/sony/lilac/patches/packages_apps_WitAquaMagic/*.patch
    git -C packages/modules/Connectivity am "$PWD"/device/sony/lilac/patches/packages_modules_Connectivity/*.patch
    git -C system/core am "$PWD"/device/sony/lilac/patches/system_core/*.patch
    git -C system/memory/libmeminfo am "$PWD"/device/sony/lilac/patches/system_memory_libmeminfo/*.patch
