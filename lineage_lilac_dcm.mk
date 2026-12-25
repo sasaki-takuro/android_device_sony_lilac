@@ -51,4 +51,9 @@ PRODUCT_PACKAGES += \
     apns-conf-lilac
 
 # Build pure Vanilla ROM without pre-bundled GApps
-TARGET_BUILD_VANILLA := true
+WITH_GMS := false
+
+# WitAqua specific flags
+PROCESSOR_INFO := Qualcomm Snapdragon 835
+WITAQUA_MAINTAINER := sasaki-takuro
+TARGET_BOOTANIMATION_SOUND_SUPPORTED := false
