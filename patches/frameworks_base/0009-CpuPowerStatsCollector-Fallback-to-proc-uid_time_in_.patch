@@ -1,0 +1,265 @@
+From ee3d3ea7f279c232b004cb64c4e0dab25c6da9fa Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Tue, 22 Dec 2026 12:08:41 +0900
+Subject: [PATCH] CpuPowerStatsCollector: Fallback to /proc/uid_time_in_state
+ when BPF is unavailable
+
+Ported from witaqua-17 CpuTimeInStateCollector fallback patch for legacy 4.4 kernels.
+
+Change-Id: I54af53a77227124c07d45c8f6d3d93d043e4057a
+---
+ .../power/stats/CpuPowerStatsCollector.java   | 175 +++++++++++++++++-
+ 1 file changed, 171 insertions(+), 4 deletions(-)
+
+diff --git a/services/core/java/com/android/server/power/stats/CpuPowerStatsCollector.java b/services/core/java/com/android/server/power/stats/CpuPowerStatsCollector.java
+index 1ce9f9cf6f6f..00f6e6966052 100644
+--- a/services/core/java/com/android/server/power/stats/CpuPowerStatsCollector.java
++++ b/services/core/java/com/android/server/power/stats/CpuPowerStatsCollector.java
+@@ -21,6 +21,8 @@ import android.os.BatteryConsumer;
+ import android.os.Handler;
+ import android.os.PersistableBundle;
+ import android.os.Process;
++import android.system.Os;
++import android.system.OsConstants;
+ import android.util.Slog;
+ import android.util.SparseArray;
+ 
+@@ -29,11 +31,13 @@ import com.android.internal.annotations.VisibleForNative;
+ import com.android.internal.annotations.VisibleForTesting;
+ import com.android.internal.os.Clock;
+ import com.android.internal.os.CpuScalingPolicies;
++import com.android.internal.os.KernelCpuProcStringReader;
+ import com.android.internal.os.PowerProfile;
+ import com.android.internal.os.PowerStats;
+ import com.android.server.power.stats.format.CpuPowerStatsLayout;
+ 
+ import java.io.PrintWriter;
++import java.nio.CharBuffer;
+ import java.util.Arrays;
+ import java.util.Locale;
+ 
+@@ -45,9 +49,11 @@ import java.util.Locale;
+  */
+ public class CpuPowerStatsCollector extends PowerStatsCollector {
+     private static final String TAG = "CpuPowerStatsCollector";
++    private static final String PROC_UID_TIME_IN_STATE = "/proc/uid_time_in_state";
+     private static final long NANOS_PER_MILLIS = 1000000;
+     private static final int DEFAULT_CPU_POWER_BRACKETS = 3;
+     private static final int DEFAULT_CPU_POWER_BRACKETS_PER_ENERGY_CONSUMER = 2;
++    private static final int MAX_PROCFS_PARSE_ERRORS = 5;
+ 
+     interface Injector {
+         Handler getHandler();
+@@ -82,6 +88,13 @@ public class CpuPowerStatsCollector extends PowerStatsCollector {
+     private long[] mTempUidStats;
+     private final SparseArray<UidStats> mUidStats = new SparseArray<>();
+     private boolean mIsPerUidTimeInStateSupported;
++    private boolean mUseProcfsFallback;
++    private KernelCpuProcStringReader mProcfsReader;
++    private long[] mProcfsLineBuffer;
++    private SparseArray<long[]> mProcfsLastUidStepTimesMs;
++    private long[] mProcfsTotalByScalingStepMs;
++    private long mJiffyMillis;
++    private int mProcfsParseErrors;
+     private PowerStats.Descriptor mPowerStatsDescriptor;
+     // Reusable instance
+     private PowerStats mCpuPowerStats;
+@@ -114,6 +127,10 @@ public class CpuPowerStatsCollector extends PowerStatsCollector {
+                 mInjector.getDefaultCpuPowerBracketsPerEnergyConsumer();
+ 
+         mIsPerUidTimeInStateSupported = mKernelCpuStatsReader.isSupportedFeature();
++        if (!mIsPerUidTimeInStateSupported) {
++            mUseProcfsFallback = initProcfsFallback();
++            mIsPerUidTimeInStateSupported = mUseProcfsFallback;
++        }
+ 
+         mConsumedEnergyHelper = new ConsumedEnergyHelper(mInjector.getConsumedEnergyRetriever(),
+                 EnergyConsumerType.CPU_CLUSTER);
+@@ -262,6 +279,9 @@ public class CpuPowerStatsCollector extends PowerStatsCollector {
+         }
+ 
+         pw.println("CPU power brackets; cluster/freq in MHz(avg current in mA):");
++        if (mUseProcfsFallback) {
++            pw.println("    (source: " + PROC_UID_TIME_IN_STATE + " fallback)");
++        }
+         for (int bracket = 0; bracket < mLayout.getCpuPowerBracketCount(); bracket++) {
+             pw.print("    ");
+             pw.print(bracket);
+@@ -335,12 +355,19 @@ public class CpuPowerStatsCollector extends PowerStatsCollector {
+         mCpuPowerStats.uidStats.clear();
+ 
+         // TODO(b/305120724): additionally retrieve time-in-cluster for each CPU cluster
+-        long newTimestampNanos = mKernelCpuStatsReader.readCpuStats(this::processUidStats,
+-                mLayout.getScalingStepToPowerBracketMap(), mLastUpdateTimestampNanos,
+-                mTempCpuTimeByScalingStep, mTempUidStats);
++        long newTimestampNanos;
++        if (mUseProcfsFallback) {
++            newTimestampNanos = readCpuStatsFromProcfs(elapsedRealtimeMs,
++                    mLayout.getScalingStepToPowerBracketMap(),
++                    mTempCpuTimeByScalingStep, mTempUidStats);
++        } else {
++            newTimestampNanos = mKernelCpuStatsReader.readCpuStats(this::processUidStats,
++                    mLayout.getScalingStepToPowerBracketMap(), mLastUpdateTimestampNanos,
++                    mTempCpuTimeByScalingStep, mTempUidStats);
++        }
+         for (int step = mLayout.getCpuScalingStepCount() - 1; step >= 0; step--) {
+             mLayout.setTimeByScalingStep(mCpuPowerStats.stats, step,
+-                    mTempCpuTimeByScalingStep[step] - mCpuTimeByScalingStep[step]);
++                    Math.max(0, mTempCpuTimeByScalingStep[step] - mCpuTimeByScalingStep[step]));
+             mCpuTimeByScalingStep[step] = mTempCpuTimeByScalingStep[step];
+         }
+ 
+@@ -407,10 +434,150 @@ public class CpuPowerStatsCollector extends PowerStatsCollector {
+         }
+     }
+ 
++    private boolean initProcfsFallback() {
++        final int scalingStepCount = mCpuScalingPolicies.getScalingStepCount();
++        if (scalingStepCount <= 0) {
++            return false;
++        }
++
++        final int[] expectedFreqs = new int[scalingStepCount];
++        int idx = 0;
++        for (int policy : mCpuScalingPolicies.getPolicies()) {
++            for (int freq : mCpuScalingPolicies.getFrequencies(policy)) {
++                if (idx >= scalingStepCount) {
++                    return false;
++                }
++                expectedFreqs[idx++] = freq;
++            }
++        }
++        if (idx != scalingStepCount) {
++            return false;
++        }
++
++        final KernelCpuProcStringReader reader =
++                new KernelCpuProcStringReader(PROC_UID_TIME_IN_STATE, mInjector.getClock());
++        try (KernelCpuProcStringReader.ProcFileIterator iter = reader.open(true)) {
++            if (iter == null || !iter.hasNextLine()) {
++                return false;
++            }
++            final CharBuffer headerBuf = iter.nextLine();
++            if (headerBuf == null) {
++                return false;
++            }
++            final String header = headerBuf.toString().trim();
++            final String[] tokens = header.split(" ");
++            if (tokens.length != scalingStepCount + 1 || !"uid:".equals(tokens[0])) {
++                Slog.w(TAG, "Disabling procfs fallback: header token count mismatch in "
++                        + PROC_UID_TIME_IN_STATE + " (got " + (tokens.length - 1)
++                        + ", expected " + scalingStepCount + ")");
++                return false;
++            }
++            for (int i = 0; i < scalingStepCount; i++) {
++                final long freq = Long.parseLong(tokens[i + 1], 10);
++                if (freq != expectedFreqs[i]) {
++                    Slog.w(TAG, "Disabling procfs fallback: frequency mismatch at step " + i
++                            + " (procfs=" + freq + ", policy=" + expectedFreqs[i] + ")");
++                    return false;
++                }
++            }
++        } catch (RuntimeException e) {
++            Slog.w(TAG, "Disabling procfs fallback due to parse failure in "
++                    + PROC_UID_TIME_IN_STATE, e);
++            return false;
++        }
++
++        final long clkTck = Os.sysconf(OsConstants._SC_CLK_TCK);
++        mJiffyMillis = (clkTck > 0 && (1000L / clkTck) > 0) ? (1000L / clkTck) : 10L;
++        mProcfsReader = reader;
++        mProcfsLineBuffer = new long[scalingStepCount + 1];
++        mProcfsLastUidStepTimesMs = new SparseArray<>();
++        mProcfsTotalByScalingStepMs = new long[scalingStepCount];
++        Slog.i(TAG, "Using " + PROC_UID_TIME_IN_STATE + " fallback for CPU power stats ("
++                + scalingStepCount + " steps, " + mJiffyMillis + "ms/tick)");
++        return true;
++    }
++
++    private long readCpuStatsFromProcfs(long elapsedRealtimeMs,
++            int[] scalingStepToPowerBracketMap, long[] outCpuTimeByScalingStep,
++            long[] tempForUidStats) {
++        final int scalingStepCount = mProcfsTotalByScalingStepMs.length;
++        if (scalingStepToPowerBracketMap.length != scalingStepCount
++                || outCpuTimeByScalingStep.length != scalingStepCount) {
++            Slog.w(TAG, "Skipping procfs CPU stats read due to array size mismatch");
++            System.arraycopy(mProcfsTotalByScalingStepMs, 0, outCpuTimeByScalingStep, 0,
++                    Math.min(scalingStepCount, outCpuTimeByScalingStep.length));
++            return mLastUpdateTimestampNanos;
++        }
++
++        try (KernelCpuProcStringReader.ProcFileIterator iter = mProcfsReader.open(true)) {
++            if (iter == null || !iter.hasNextLine()) {
++                System.arraycopy(mProcfsTotalByScalingStepMs, 0, outCpuTimeByScalingStep, 0,
++                        scalingStepCount);
++                return mLastUpdateTimestampNanos;
++            }
++            // Skip header line ("uid: <freq1> <freq2> ...")
++            iter.nextLine();
++
++            CharBuffer buf;
++            while ((buf = iter.nextLine()) != null) {
++                final int count = KernelCpuProcStringReader.asLongs(buf, mProcfsLineBuffer);
++                if (count != mProcfsLineBuffer.length) {
++                    if (mProcfsParseErrors < MAX_PROCFS_PARSE_ERRORS) {
++                        mProcfsParseErrors++;
++                        Slog.w(TAG, "Skipping malformed line in " + PROC_UID_TIME_IN_STATE
++                                + " (parsed " + count + ", expected "
++                                + mProcfsLineBuffer.length + ")");
++                    }
++                    continue;
++                }
++
++                final int uid = (int) mProcfsLineBuffer[0];
++                long[] lastStepTimes = mProcfsLastUidStepTimesMs.get(uid);
++                if (lastStepTimes == null) {
++                    lastStepTimes = new long[scalingStepCount];
++                    mProcfsLastUidStepTimesMs.put(uid, lastStepTimes);
++                }
++
++                Arrays.fill(tempForUidStats, 0);
++                for (int step = 0; step < scalingStepCount; step++) {
++                    final long curMs = mProcfsLineBuffer[step + 1] * mJiffyMillis;
++                    final long deltaMs = curMs - lastStepTimes[step];
++                    if (deltaMs > 0) {
++                        mProcfsTotalByScalingStepMs[step] += deltaMs;
++                        lastStepTimes[step] = curMs;
++                    } else if (deltaMs < 0) {
++                        lastStepTimes[step] = curMs;
++                    }
++
++                    final int bracket = scalingStepToPowerBracketMap[step];
++                    if (bracket >= 0 && bracket < tempForUidStats.length) {
++                        tempForUidStats[bracket] += lastStepTimes[step];
++                    }
++                }
++                processUidStats(uid, tempForUidStats);
++            }
++        } catch (RuntimeException e) {
++            if (mProcfsParseErrors < MAX_PROCFS_PARSE_ERRORS) {
++                mProcfsParseErrors++;
++                Slog.w(TAG, "Error reading " + PROC_UID_TIME_IN_STATE, e);
++            }
++            System.arraycopy(mProcfsTotalByScalingStepMs, 0, outCpuTimeByScalingStep, 0,
++                    scalingStepCount);
++            return mLastUpdateTimestampNanos;
++        }
++
++        System.arraycopy(mProcfsTotalByScalingStepMs, 0, outCpuTimeByScalingStep, 0,
++                scalingStepCount);
++        return elapsedRealtimeMs * NANOS_PER_MILLIS;
++    }
++
+     @Override
+     protected void onUidRemoved(int uid) {
+         super.onUidRemoved(uid);
+         mUidStats.remove(uid);
++        if (mProcfsLastUidStepTimesMs != null) {
++            mProcfsLastUidStepTimesMs.remove(uid);
++        }
+     }
+ 
+     /**
+-- 
+2.98.0
+
