@@ -1,4 +1,7 @@
-# [Unofficial] Sony Xperia XZ1 Compact (SO-02K) を Android 16 化するビルド設定・手順書（DerpFest 16.2 / LineageOS 23.2 ベース / 国内VoLTE・SELinux Enforcing対応）
+# [Discontinued / Unofficial] Sony Xperia XZ1 Compact (SO-02K) を Android 16 化するビルド設定・手順書（DerpFest 16.2 / LineageOS 23.2 ベース / 国内VoLTE・SELinux Enforcing対応）
+
+> **⚠️ Discontinued（開発終了）**
+> 本ブランチ（`derpfest-16.2-dcm`）はビルド記録としてのアーカイブ公開です。今後の更新予定はありません。
 
 ## これは何？
 NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 16 (DerpFest 16.2 / LineageOS 23.2 ベース / 非公式・Unofficial)** を導入し、日本国内の **VoLTE 通話・データ通信・カメラ（SELinux Enforcing 維持）を正常に利用可能とするための非公式デバイスツリー・ビルド手順書** です。
