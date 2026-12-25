@@ -49,3 +49,6 @@ PRODUCT_COPY_FILES += \
 # APN configuration
 PRODUCT_PACKAGES += \
     apns-conf-lilac
+
+# Build pure Vanilla ROM without pre-bundled GApps
+WITH_GMS := false
