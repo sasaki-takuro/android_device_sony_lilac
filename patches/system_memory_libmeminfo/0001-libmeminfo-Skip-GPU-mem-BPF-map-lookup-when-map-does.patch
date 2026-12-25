@@ -1,0 +1,43 @@
+From af23bd810efd65a92ff958367a284879e3bd1c25 Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Mon, 14 Dec 2026 20:04:46 +0900
+Subject: [PATCH] libmeminfo: Skip GPU mem BPF map lookup when map does not
+ exist
+
+Change-Id: I057aad0dc4001644fa71820b4c76a14fde8cd659
+---
+ sysmeminfo.cpp | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/sysmeminfo.cpp b/sysmeminfo.cpp
+index 767335f..cf3885a 100644
+--- a/sysmeminfo.cpp
++++ b/sysmeminfo.cpp
+@@ -384,6 +384,10 @@ bool ReadPerProcessGpuMem([[maybe_unused]] std::unordered_map<uint32_t, uint64_t
+ #if defined(__ANDROID__) && !defined(__ANDROID_APEX__) && !defined(__ANDROID_VNDK__)
+     static constexpr const char kBpfGpuMemTotalMap[] = "/sys/fs/bpf/map_gpuMem_gpu_mem_total_map";
+ 
++    if (access(kBpfGpuMemTotalMap, F_OK) != 0) {
++        return false;
++    }
++
+     // Use the read-only wrapper BpfMapRO to properly retrieve the read-only map.
+     auto map = bpf::BpfMapRO<uint64_t, uint64_t>(kBpfGpuMemTotalMap);
+     if (!map.isValid()) {
+@@ -433,6 +437,13 @@ bool ReadProcessGpuUsageKb([[maybe_unused]] uint32_t pid, [[maybe_unused]] uint3
+ #if defined(__ANDROID__) && !defined(__ANDROID_APEX__) && !defined(__ANDROID_VNDK__)
+     static constexpr const char kBpfGpuMemTotalMap[] = "/sys/fs/bpf/map_gpuMem_gpu_mem_total_map";
+ 
++    if (access(kBpfGpuMemTotalMap, F_OK) != 0) {
++        if (size) {
++            *size = 0;
++        }
++        return false;
++    }
++
+     uint64_t gpu_mem;
+ 
+     // BPF Key [32-bits GPU ID | 32-bits PID]
+-- 
+2.56.1
+
