@@ -143,7 +143,7 @@ repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 
 ### 4. ビルドシステムおよびフレームワークへのパッチ適用
 
-`device/sony/lilac/patches/` 配下に格納されている 16 リポジトリ・計 31 個のパッチを適用します。
+`device/sony/lilac/patches/` 配下に格納されている 16 リポジトリ・計 33 個のパッチを適用します。
 
 ```bash
 # build/make
@@ -212,7 +212,7 @@ m derp
   - `0001`: Soong 定義イメージを使用しない場合に `fsgen` の内部モジュール生成をスキップする修正。
 - **`device_qcom_sepolicy-legacy-um`** (1):
   - `0001`: `untrusted_app_all`・`isolated_app_all` から `qdsp_device`（FastRPC）および `npu_device` への直接アクセスを制限する SELinux ハードニング修正。
-- **`frameworks_base`** (9):
+- **`frameworks_base`** (10):
   - `0001`: 新規ストレージ利用不可時に proto フラグストレージへフォールバックする `AconfigFlags` 修正。
   - `0002`: `debug.hwui.wait_for_gpu_completion` プロパティの読み込みをサポート（描画完了同期待ちによる競合回避）。
   - `0003`: ウィンドウ、トランジション、および Animator アニメーションスケールの初期値を 0 倍（無効化）に設定。
@@ -222,6 +222,7 @@ m derp
   - `0007`: `SettingsProvider` における `animator_duration_scale` の読み込みおよびマイグレーション処理の修正。
   - `0008`: `CachedAppOptimizer` の `DEFAULT_USE_COMPACTION` を既定 `false` へ変更。
   - `0009`: `CpuPowerStatsCollector` で BPF 非対応時に `/proc/uid_time_in_state` へフォールバックして CPU 電力統計を算出する修正。
+  - `0010`: `ContactsProvider` 互換のため `SQLiteTokenizer` に `OPTION_CHECK_BRACKETS` を追加。
 - **`frameworks_opt_telephony`** (2):
   - `0001`: シングル SIM 端末における不要な `setPreferredDataModem` 呼び出しをスキップ。
   - `0002`: レガシー HAL（HAL 1.0 / 1.4+）との互換性維持のための `RadioState` マッピング修正。
@@ -239,12 +240,13 @@ m derp
   - `0002`: ロック画面の時計スタイル変更時に、RRO オーバーレイ反映完了を待ってから `SystemUI` 再起動を直列実行するよう修正し、連続切り替え時の UI レイアウト不整合を防止。
 - **`packages_modules_CellBroadcastService`** (1):
   - `0001`: CBR 互換性のためのダミーメトリクスエラー定数を追加。
-- **`packages_modules_Connectivity`** (5):
+- **`packages_modules_Connectivity`** (6):
   - `0001`: レガシー Linux 4.4 カーネル向けに BPF の 4.14+ バージョンチェックをバイパス。
   - `0002`: `BpfNetMaps` の `dump()` 内の `sLocalNetAccessMap` に対する null チェックを修正。
   - `0003`: `BpfNetMaps` でレガシー環境に存在しない `local_net` BPF マップを安全にスキップする修正。
   - `0004`: バックポート済みレガシーカーネルでの `BPF_MAP_TYPE_LPM_TRIE` 使用を許可。
   - `0005`: `BPF_BTF_LOAD` 非対応のレガシーカーネル向けに BTF ロードをバイパス。
+  - `0006`: DerpFest 上流の 25Q4 向けカーネル 5.4+ バージョンチェックをレガシーカーネル用にバイパス。
 - **`packages_modules_Wifi`** (1):
   - `0001`: レガシー Wi-Fi チップセット非対応による `getCachedScanData` の `ERROR_NOT_SUPPORTED` ログ出力を抑止。
 - **`prebuilts_build-tools`** (1):
