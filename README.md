@@ -138,7 +138,7 @@ repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 ```
 
 ### 4. ビルドシステムおよびフレームワークへのパッチ適用
-`device/sony/lilac/patches/` 配下に格納されている 11 リポジトリ・計 25 個のパッチを適用します。
+`device/sony/lilac/patches/` 配下に格納されている 12 リポジトリ・計 26 個のパッチを適用します。
 ```bash
 # build/make
 git -C build/make am ${PWD}/device/sony/lilac/patches/build_make/*.patch
@@ -160,6 +160,9 @@ git -C hardware/interfaces am ${PWD}/device/sony/lilac/patches/hardware_interfac
 
 # hardware/qcom-caf/msm8998/media
 git -C hardware/qcom-caf/msm8998/media am ${PWD}/device/sony/lilac/patches/hardware_qcom-caf_msm8998_media/*.patch
+
+# packages/apps/Settings
+git -C packages/apps/Settings am ${PWD}/device/sony/lilac/patches/packages_apps_Settings/*.patch
 
 # packages/apps/SetupWizard
 git -C packages/apps/SetupWizard am ${PWD}/device/sony/lilac/patches/packages_apps_SetupWizard/*.patch
@@ -208,6 +211,8 @@ ax -b
 - **`hardware_qcom-caf_msm8998_media`** (2):
   - `0001`: `yoshino-common` の `qcom-caf` 名前空間をインポートする `soong_namespace` 定義を追加。
   - `0002`: `OMX.qti.audio.decoder.alac.sw`（`libOmxAlacDecSw.so`）の OMX レジストリ登録および linear HEVC dither オプトイン修正（`vendor.vidc.dec.dither_linear`）を追加。
+- **`packages_apps_Settings`** (1):
+  - `0001`: Wi-Fi MAC プライバシー設定の Spinner 選択位置と `WifiEntry.Privacy` 値（`3`/`1`/`0`）の相互変換・新規追加時既定値修正、全非英語ロケールの旧 2 項目 `wifi_privacy_entries` 整理および日本語訳追加、`ConfigureWifiEntryFragment` の `getActivity()` null チェック・`onDetach()` リスナー解除を適用。
 - **`packages_apps_SetupWizard`** (1):
   - `0001`: 高さ 640dp クラスのコンパクト画面向けにようこそ画面のロゴ・タイトルサイズおよびジェスチャー設定アニメーションの高さを最適化。
 - **`packages_modules_Connectivity`** (5):
