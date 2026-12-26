@@ -1,4 +1,7 @@
-# [Unofficial] Sony Xperia XZ1 Compact (SO-02K) を Android 15 化するビルド設定・手順書（BlissRoms 18.7 ベース / 国内VoLTE対応）
+# [Discontinued / Unofficial] Sony Xperia XZ1 Compact (SO-02K) を Android 15 化するビルド設定・手順書（BlissRoms 18.7 ベース / 国内VoLTE対応）
+
+> **⚠️ Discontinued（開発終了）**
+> 本ブランチ（`bliss-15-dcm`）はビルド記録としてのアーカイブ公開です。今後の更新予定はありません。
 
 ## これは何？
 NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 15 (BlissRoms 18.7 / 非公式・Unofficial)** を導入し、日本国内の **VoLTE 通話やデータ通信を正常に利用可能とするための非公式デバイスツリー・ビルド手順書** です。
@@ -57,7 +60,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 15 (BlissRoms 18.7 / �
     * `ro.boot.flash.locked`: `0`
     * `ro.boot.verifiedbootstate`: `orange`
 - **プロダクト判定とアサート正規化**:
-  * グローバル共通ツリーに引きずられた `G8441` の誤認を排除するため、`TARGET_BOOTLOADER_BOARD_NAME := lilac` に正規化し、インストールアサート対象を `SO-02K`, `lilac`, `lilac_dcm` に統一しています。
+  * グローバル共通ツリーに引きずられた `G8441` の誤認を排除するため、`TARGET_BOOTLOADER_BOARD_NAME := SO-02K` に正規化し、インストールアサート対象を `lilac`, `SO-02K`, `so-02k`, `lilac_dcm`, `lilac_docomo` に統一しています。
 - **起動時警告画面の描画乱れ対策（xfl 書き戻し）**:
   * アンロック作業時に流し込んだ改変イメージ（`xfl-o77.mbn` 等）をそのまま残していると、起動時のアンロック警告（鍵アイコン）の表示が化けて乱れます。アンロック完了後はバックアップしておいた元の純正 `xfl` を書き戻す必要があります。
 
@@ -82,11 +85,12 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 15 (BlissRoms 18.7 / �
    * PSI（Pressure Stall Information）有効化・in-kernel LMK 無効化および `lmkd` 向け `vmstat` / `/proc/<pid>/status` 出力拡張。
    * TCP BBR 輻輳制御・FQ qdisc デフォルト化、`clsact` qdisc / `NET_EGRESS`、`qcacld-3.0` WPA3 SoftAP（RSNXE EID 244）および PMF 修正。
    * ストック CPU/GPU 電圧・CPR・周波数テーブル復元、`clearpad` タッチ / `fpc1145` 指紋ウェイク修正、`pstore`/`pmsg` 拡張、`cpuset_v2_mode`、`memfd` future-write sealing、ION キャッシュ操作境界検証、defconfig ハードニング（`ARCH_MMAP_RND_BITS=24`、`MODULE_SIG_FORCE`、`BPF_UNPRIV_DEFAULT_OFF`、未使用 Netfilter / PPP / L2TP / CoreSight / F2FS / I/O スケジューラ無効化等）。
-   * ※ eBPF 4.19 バックポート / `ro.bpf.kver_override=4.19.0` / BTF は、Android 15 の `NetBpfLoad` が Linux 4.4 のまま動作するため意図的に対象外としています。
+   * ※ eBPF 4.19 バックポート / `ro.bpf.kver_override=4.19.0` / `packages/modules/Connectivity` BPF 互換パッチ / BTF は、Android 15 の `NetBpfLoad` が Linux 4.4 のまま動作するため意図的に対象外としています。
 7. **デバイス設定・電源・SELinux ハードニング（`yoshino-common` / `lilac`）**:
    * `ueventd.rc` による TA パーティション権限設定、`fstab.yoshino` UFS ストレージ寿命参照先指定、`WifiOverlay` の WPA3-SAE SoftAP 有効化、`ro.vendor.sensors.smd=true`（Deep Doze）、既定起動 ADB 無効化、`loglevel=4` / `oops=panic` / QCOM download mode 無効化、不要 init RC エントリ整理。
    * `cpuset` マスクのサーマルホットプラグ順整合・`schedtune.boost` 初期値同期、`powerhint.json` 整理（GPU 180MHz・`LAUNCH` 2s・`AUDIO_STREAMING_LOW_LATENCY`・`LOW_POWER` 追加・no-op 削除）、`power_profile.xml` への `cpu.scaling_step_power` 追加。
    * SELinux / 権限ハードニング（`hwbinder`/`vndbinder` および `ion_device` への `allowxperm` / `neverallowxperm` 制限、FastRPC `qdsp`/`xdsp`/`dsp` への `neverallow`、debugfs `0750`・センサノード `0660`・未使用 init/debugfs/kgsl ルール整理）。
+   * ※ SoftAP 既定動作注記: `WifiOverlay` で `config_wifi_softap_sae_supported=true` を有効化したことにより、未構成・新規初期化時のテザリング既定セキュリティは WPA2-PSK から WPA2/WPA3 トランジションモード（`SECURITY_TYPE_WPA3_SAE_TRANSITION`）へ変更されます。既存の保存済み設定は維持され、設定画面から WPA2-Personal / WPA3-Personal / WPA2+WPA3 を引き続き選択可能です。
 
 ---
 
@@ -96,7 +100,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 15 (BlissRoms 18.7 / �
 ```bash
 mkdir -p ~/bliss15
 cd ~/bliss15
-repo init -u https://github.com/BlissRoms/stable_releases.git -b v18.7-stable-voyager --git-lfs
+repo init -u https://github.com/BlissRoms/stable_releases.git -b refs/tags/v18.7-stable-voyager --git-lfs
 ```
 
 ### 2. ローカルマニフェストの配置
