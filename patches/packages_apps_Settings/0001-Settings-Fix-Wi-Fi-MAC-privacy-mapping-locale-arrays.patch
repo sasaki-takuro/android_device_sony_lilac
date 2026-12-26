@@ -1,0 +1,1681 @@
+From 49f1dac4fc4a2695acfdde596080a947d60dcdbb Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Sat, 26 Dec 2026 10:17:36 +0900
+Subject: [PATCH] Settings: Fix Wi-Fi MAC privacy mapping, locale arrays, and
+ fragment NPE
+
+Following commit c0fe506aa5c ("[feature] adding per-connection mac
+randomization"), fix three issues in Wi-Fi configuration UI:
+
+1. WifiConfigController2 / WifiConfigController:
+   Convert between Spinner item positions and WifiEntry.Privacy values
+   (3 / 1 / 0) via R.array.wifi_privacy_values instead of passing raw
+   Spinner indices directly to WifiPrivacyPreferenceController2. Also
+   default the Spinner selection to PRIVACY_RANDOMIZED_MAC ("1") when
+   configuring a new/unsaved network.
+
+2. Wi-Fi privacy resources:
+   Mark wifi_privacy_entries as translatable="false" in res/values/arrays.xml
+   (since all three entries reference @string/*), remove the stale 2-item
+   wifi_privacy_entries overrides across all 85 non-default locale arrays.xml
+   files so every locale inherits the 3-item array matching
+   wifi_privacy_values, and add Japanese translations for the 3 options in
+   res/values-ja/strings.xml.
+
+3. ConfigureWifiEntryFragment:
+   Guard getActivity() against null in WifiEntryCallback.onUpdated() and
+   clear the WifiEntry listener in onDetach() to prevent NPE crashes when
+   callbacks fire after the fragment detaches.
+
+Change-Id: I7c4a9349385fac7682af2482c5d489bf8619913a
+---
+ res/values-af/arrays.xml                      |  4 --
+ res/values-am/arrays.xml                      |  4 --
+ res/values-ar/arrays.xml                      |  4 --
+ res/values-as/arrays.xml                      |  4 --
+ res/values-az/arrays.xml                      |  4 --
+ res/values-b+sr+Latn/arrays.xml               |  4 --
+ res/values-be/arrays.xml                      |  4 --
+ res/values-bg/arrays.xml                      |  4 --
+ res/values-bn/arrays.xml                      |  4 --
+ res/values-bs/arrays.xml                      |  4 --
+ res/values-ca/arrays.xml                      |  4 --
+ res/values-cs/arrays.xml                      |  4 --
+ res/values-da/arrays.xml                      |  4 --
+ res/values-de/arrays.xml                      |  4 --
+ res/values-el/arrays.xml                      |  4 --
+ res/values-en-rAU/arrays.xml                  |  4 --
+ res/values-en-rCA/arrays.xml                  |  4 --
+ res/values-en-rGB/arrays.xml                  |  4 --
+ res/values-en-rIN/arrays.xml                  |  4 --
+ res/values-en-rXC/arrays.xml                  |  4 --
+ res/values-es-rUS/arrays.xml                  |  4 --
+ res/values-es/arrays.xml                      |  4 --
+ res/values-et/arrays.xml                      |  4 --
+ res/values-eu/arrays.xml                      |  4 --
+ res/values-fa/arrays.xml                      |  4 --
+ res/values-fi/arrays.xml                      |  4 --
+ res/values-fr-rCA/arrays.xml                  |  4 --
+ res/values-fr/arrays.xml                      |  4 --
+ res/values-gl/arrays.xml                      |  4 --
+ res/values-gu/arrays.xml                      |  4 --
+ res/values-hi/arrays.xml                      |  4 --
+ res/values-hr/arrays.xml                      |  4 --
+ res/values-hu/arrays.xml                      |  4 --
+ res/values-hy/arrays.xml                      |  4 --
+ res/values-in/arrays.xml                      |  4 --
+ res/values-is/arrays.xml                      |  4 --
+ res/values-it/arrays.xml                      |  4 --
+ res/values-iw/arrays.xml                      |  4 --
+ res/values-ja/arrays.xml                      |  4 --
+ res/values-ja/strings.xml                     |  3 +
+ res/values-ka/arrays.xml                      |  4 --
+ res/values-kk/arrays.xml                      |  4 --
+ res/values-km/arrays.xml                      |  4 --
+ res/values-kn/arrays.xml                      |  4 --
+ res/values-ko/arrays.xml                      |  4 --
+ res/values-ky/arrays.xml                      |  4 --
+ res/values-lo/arrays.xml                      |  4 --
+ res/values-lt/arrays.xml                      |  4 --
+ res/values-lv/arrays.xml                      |  4 --
+ res/values-mk/arrays.xml                      |  4 --
+ res/values-ml/arrays.xml                      |  4 --
+ res/values-mn/arrays.xml                      |  4 --
+ res/values-mr/arrays.xml                      |  4 --
+ res/values-ms/arrays.xml                      |  4 --
+ res/values-my/arrays.xml                      |  4 --
+ res/values-nb/arrays.xml                      |  4 --
+ res/values-ne/arrays.xml                      |  4 --
+ res/values-nl/arrays.xml                      |  4 --
+ res/values-or/arrays.xml                      |  4 --
+ res/values-pa/arrays.xml                      |  4 --
+ res/values-pl/arrays.xml                      |  4 --
+ res/values-pt-rBR/arrays.xml                  |  4 --
+ res/values-pt-rPT/arrays.xml                  |  4 --
+ res/values-pt/arrays.xml                      |  4 --
+ res/values-ro/arrays.xml                      |  4 --
+ res/values-ru/arrays.xml                      |  4 --
+ res/values-si/arrays.xml                      |  4 --
+ res/values-sk/arrays.xml                      |  4 --
+ res/values-sl/arrays.xml                      |  4 --
+ res/values-sq/arrays.xml                      |  4 --
+ res/values-sr/arrays.xml                      |  4 --
+ res/values-sv/arrays.xml                      |  4 --
+ res/values-sw/arrays.xml                      |  4 --
+ res/values-ta/arrays.xml                      |  4 --
+ res/values-te/arrays.xml                      |  4 --
+ res/values-th/arrays.xml                      |  4 --
+ res/values-tl/arrays.xml                      |  4 --
+ res/values-tr/arrays.xml                      |  4 --
+ res/values-uk/arrays.xml                      |  4 --
+ res/values-ur/arrays.xml                      |  4 --
+ res/values-uz/arrays.xml                      |  4 --
+ res/values-vi/arrays.xml                      |  4 --
+ res/values-zh-rCN/arrays.xml                  |  4 --
+ res/values-zh-rHK/arrays.xml                  |  4 --
+ res/values-zh-rTW/arrays.xml                  |  4 --
+ res/values-zu/arrays.xml                      |  4 --
+ res/values/arrays.xml                         |  2 +-
+ .../wifi/ConfigureWifiEntryFragment.java      | 28 ++++++--
+ .../settings/wifi/WifiConfigController.java   | 65 ++++++++++++++++---
+ .../settings/wifi/WifiConfigController2.java  | 41 +++++++++++-
+ 90 files changed, 119 insertions(+), 360 deletions(-)
+
+diff --git a/res/values-af/arrays.xml b/res/values-af/arrays.xml
+index 7799ba53cb8..0a2110fcf76 100644
+--- a/res/values-af/arrays.xml
++++ b/res/values-af/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Hanteer as beperk"</item>
+     <item msgid="2047166446768045816">"Hanteer as onbeperk"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Gebruik ewekansige MAC"</item>
+-    <item msgid="741680937828608749">"Gebruik toestel-MAC"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Stuur toestelnaam na netwerk toe"</item>
+     <item msgid="7928900271137707489">"Moenie toestelnaam na netwerk toe stuur nie"</item>
+diff --git a/res/values-am/arrays.xml b/res/values-am/arrays.xml
+index c558c95ac49..f9466a163c1 100644
+--- a/res/values-am/arrays.xml
++++ b/res/values-am/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"እንደ ተለካ አስተናግድ"</item>
+     <item msgid="2047166446768045816">"እንደ ያልተለካ አስተናግድ"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"የዘፈቀደ ማክ ተጠቀም"</item>
+-    <item msgid="741680937828608749">"የመሣሪያ ማክ ይጠቀሙ"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"የመሣሪያውን ስም ወደ አውታረ መረብ ይላኩ"</item>
+     <item msgid="7928900271137707489">"የመሣሪያውን ስም ወደ አውታረ መረብ አይላኩ"</item>
+diff --git a/res/values-ar/arrays.xml b/res/values-ar/arrays.xml
+index d4c08004760..1eac2848b50 100644
+--- a/res/values-ar/arrays.xml
++++ b/res/values-ar/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"معاملة الشبكة باعتبارها تفرض تكلفة استخدام"</item>
+     <item msgid="2047166446768045816">"معاملة الشبكة باعتبارها لا تفرض تكلفة استخدام"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"‏استخدام عنوان MAC عشوائي"</item>
+-    <item msgid="741680937828608749">"‏استخدام عنوان MAC للجهاز"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"إرسال اسم الجهاز إلى الشبكة"</item>
+     <item msgid="7928900271137707489">"عدم إرسال اسم الجهاز إلى الشبكة"</item>
+diff --git a/res/values-as/arrays.xml b/res/values-as/arrays.xml
+index 277d39c3988..25f3ec1deab 100644
+--- a/res/values-as/arrays.xml
++++ b/res/values-as/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"নিৰিখ-নিৰ্দিষ্ট হিচাপে ব্যৱহাৰ কৰক"</item>
+     <item msgid="2047166446768045816">"নিৰিখ অনিৰ্দিষ্ট বুলি গণ্য কৰক"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"যাদৃচ্ছিকীকৰণ কৰা MAC ব্যৱহাৰ কৰক"</item>
+-    <item msgid="741680937828608749">"ডিভাইচৰ MAC ব্যৱহাৰ কৰক"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"ডিভাইচৰ নাম নেটৱৰ্কলৈ পঠিয়াওক"</item>
+     <item msgid="7928900271137707489">"ডিভাইচৰ নাম নেটৱৰ্কলৈ নপঠিয়াব"</item>
+diff --git a/res/values-az/arrays.xml b/res/values-az/arrays.xml
+index 198e892aace..18a8dafd926 100644
+--- a/res/values-az/arrays.xml
++++ b/res/values-az/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Tarifikasiya ilə işlədin"</item>
+     <item msgid="2047166446768045816">"Tarifikasiyasız işlədin"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Təsadüfi MAC istifadə edin"</item>
+-    <item msgid="741680937828608749">"Cihazın MAC-ünvanını istifadə edin"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Cihaz adını şəbəkəyə göndərin"</item>
+     <item msgid="7928900271137707489">"Cihaz adını şəbəkəyə göndərməyin"</item>
+diff --git a/res/values-b+sr+Latn/arrays.xml b/res/values-b+sr+Latn/arrays.xml
+index ffe6f4cd518..9ac2c7cc0fc 100644
+--- a/res/values-b+sr+Latn/arrays.xml
++++ b/res/values-b+sr+Latn/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Tretiraj kao mrežu sa ograničenjem"</item>
+     <item msgid="2047166446768045816">"Tretiraj kao mrežu bez ograničenja"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Koristi nasumičnu MAC adresu"</item>
+-    <item msgid="741680937828608749">"Koristi MAC adresu uređaja"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Šalji naziv uređaja mreži"</item>
+     <item msgid="7928900271137707489">"Ne šalji naziv uređaja mreži"</item>
+diff --git a/res/values-be/arrays.xml b/res/values-be/arrays.xml
+index 5944d373fcd..4a2f24929f8 100644
+--- a/res/values-be/arrays.xml
++++ b/res/values-be/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"З падлікам трафіка"</item>
+     <item msgid="2047166446768045816">"Без падліку трафіка"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Выкарыстоўваць выпадковы MAC-адрас"</item>
+-    <item msgid="741680937828608749">"Выкарыстоўваць MAC-адрас прылады"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Паведаміць сетцы назву прылады"</item>
+     <item msgid="7928900271137707489">"Не паведамляць сетцы назву прылады"</item>
+diff --git a/res/values-bg/arrays.xml b/res/values-bg/arrays.xml
+index 165b16ca376..66522c30a90 100644
+--- a/res/values-bg/arrays.xml
++++ b/res/values-bg/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Третиране като мрежа с отчитане"</item>
+     <item msgid="2047166446768045816">"Третиране като мрежа без отчитане"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Използване на рандомизиран MAC"</item>
+-    <item msgid="741680937828608749">"Използване на MAC адреса на устройството"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Изпращане на името на у-вото до мрежата"</item>
+     <item msgid="7928900271137707489">"Без изпращане на името на устройството до мрежата"</item>
+diff --git a/res/values-bn/arrays.xml b/res/values-bn/arrays.xml
+index d0c2c4d7d6b..d0e124d7e0b 100644
+--- a/res/values-bn/arrays.xml
++++ b/res/values-bn/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"সীমিত ইন্টারনেট ডেটা"</item>
+     <item msgid="2047166446768045816">"সীমিত নয় এমন ইন্টারনেট ডেটা"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"র‍্যান্ডমাইজড MAC ব্যবহার করুন"</item>
+-    <item msgid="741680937828608749">"ডিভাইসের MAC ব্যবহার করুন"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"নেটওয়ার্কে ডিভাইসের নাম পাঠান"</item>
+     <item msgid="7928900271137707489">"নেটওয়ার্কে ডিভাইসের নাম পাঠাবেন না"</item>
+diff --git a/res/values-bs/arrays.xml b/res/values-bs/arrays.xml
+index 8109c49fb03..5b11c739dd2 100644
+--- a/res/values-bs/arrays.xml
++++ b/res/values-bs/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Tretiraj kao vezu s naplatom"</item>
+     <item msgid="2047166446768045816">"Tretiraj kao vezu bez naplate"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Koristi nasumično odabran MAC"</item>
+-    <item msgid="741680937828608749">"Koristi MAC uređaja"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Šalji naziv uređaja na mrežu"</item>
+     <item msgid="7928900271137707489">"Nemoj slati naziv uređaja na mrežu"</item>
+diff --git a/res/values-ca/arrays.xml b/res/values-ca/arrays.xml
+index 29efb638aa5..60af3b68882 100644
+--- a/res/values-ca/arrays.xml
++++ b/res/values-ca/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Tracta com a xarxa d\'ús mesurat"</item>
+     <item msgid="2047166446768045816">"Tracta com a xarxa d\'ús no mesurat"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Utilitza adreça MAC aleatòria"</item>
+-    <item msgid="741680937828608749">"Utilitza adreça MAC del dispositiu"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Envia el nom del dispositiu a la xarxa"</item>
+     <item msgid="7928900271137707489">"No enviïs el nom del dispositiu a la xarxa"</item>
+diff --git a/res/values-cs/arrays.xml b/res/values-cs/arrays.xml
+index 7d4294d5970..bfb59da7213 100644
+--- a/res/values-cs/arrays.xml
++++ b/res/values-cs/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Považovat za měřenou síť"</item>
+     <item msgid="2047166446768045816">"Považovat za neměřenou síť"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Používat náhodnou MAC adresu"</item>
+-    <item msgid="741680937828608749">"Používat MAC adresu zařízení"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Odesílat název zařízení do sítě"</item>
+     <item msgid="7928900271137707489">"Neodesílat název zařízení do sítě"</item>
+diff --git a/res/values-da/arrays.xml b/res/values-da/arrays.xml
+index 493ae3950eb..7cb3af698d8 100644
+--- a/res/values-da/arrays.xml
++++ b/res/values-da/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Håndter som forbrugsafregnet netværk"</item>
+     <item msgid="2047166446768045816">"Håndter som ubegrænset netværk"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Brug randomiseret MAC"</item>
+-    <item msgid="741680937828608749">"Anvend enhedens MAC"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Send enhedsnavnet til netværket"</item>
+     <item msgid="7928900271137707489">"Send ikke enhedsnavnet til netværket"</item>
+diff --git a/res/values-de/arrays.xml b/res/values-de/arrays.xml
+index 3558d5f3426..e4cc715044d 100644
+--- a/res/values-de/arrays.xml
++++ b/res/values-de/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Wie „kostenpflichtig“ behandeln"</item>
+     <item msgid="2047166446768045816">"Wie „ohne Datenlimit“ behandeln"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Zufällige MAC-Adresse verwenden"</item>
+-    <item msgid="741680937828608749">"MAC-Adresse des Geräts verwenden"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Gerätenamen an Netzwerk senden"</item>
+     <item msgid="7928900271137707489">"Gerätenamen nicht an das Netzwerk senden"</item>
+diff --git a/res/values-el/arrays.xml b/res/values-el/arrays.xml
+index ceef6cb8177..e2235ae5068 100644
+--- a/res/values-el/arrays.xml
++++ b/res/values-el/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Δίκτυο με περιορισμούς"</item>
+     <item msgid="2047166446768045816">"Δίκτυο χωρίς περιορισμούς"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Χρήση τυχαίας διεύθυνσης MAC"</item>
+-    <item msgid="741680937828608749">"Χρήση MAC συσκευής"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Αποστολή ονόματος συσκευής στο δίκτυο"</item>
+     <item msgid="7928900271137707489">"Να μην αποσταλεί το όνομα συσκευής στο δίκτυο"</item>
+diff --git a/res/values-en-rAU/arrays.xml b/res/values-en-rAU/arrays.xml
+index c75aa5599ce..764a8847a98 100644
+--- a/res/values-en-rAU/arrays.xml
++++ b/res/values-en-rAU/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Treat as metered"</item>
+     <item msgid="2047166446768045816">"Treat as unmetered"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Use randomised MAC"</item>
+-    <item msgid="741680937828608749">"Use device MAC"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Send device name to network"</item>
+     <item msgid="7928900271137707489">"Don\'t send device name to network"</item>
+diff --git a/res/values-en-rCA/arrays.xml b/res/values-en-rCA/arrays.xml
+index c757c8c6fb6..4b19b36cd4e 100644
+--- a/res/values-en-rCA/arrays.xml
++++ b/res/values-en-rCA/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Treat as metered"</item>
+     <item msgid="2047166446768045816">"Treat as unmetered"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Use randomized MAC"</item>
+-    <item msgid="741680937828608749">"Use device MAC"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Send device name to network"</item>
+     <item msgid="7928900271137707489">"Don\'t send device name to network"</item>
+diff --git a/res/values-en-rGB/arrays.xml b/res/values-en-rGB/arrays.xml
+index c75aa5599ce..764a8847a98 100644
+--- a/res/values-en-rGB/arrays.xml
++++ b/res/values-en-rGB/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Treat as metered"</item>
+     <item msgid="2047166446768045816">"Treat as unmetered"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Use randomised MAC"</item>
+-    <item msgid="741680937828608749">"Use device MAC"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Send device name to network"</item>
+     <item msgid="7928900271137707489">"Don\'t send device name to network"</item>
+diff --git a/res/values-en-rIN/arrays.xml b/res/values-en-rIN/arrays.xml
+index c75aa5599ce..764a8847a98 100644
+--- a/res/values-en-rIN/arrays.xml
++++ b/res/values-en-rIN/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Treat as metered"</item>
+     <item msgid="2047166446768045816">"Treat as unmetered"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Use randomised MAC"</item>
+-    <item msgid="741680937828608749">"Use device MAC"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Send device name to network"</item>
+     <item msgid="7928900271137707489">"Don\'t send device name to network"</item>
+diff --git a/res/values-en-rXC/arrays.xml b/res/values-en-rXC/arrays.xml
+index f8a20c76b0e..314d67f2653 100644
+--- a/res/values-en-rXC/arrays.xml
++++ b/res/values-en-rXC/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"‎‏‎‎‎‎‎‏‎‏‏‏‎‎‎‎‎‎‏‎‎‏‎‎‎‏‎‏‏‏‏‏‎‏‏‎‏‎‎‎‏‏‏‎‎‏‎‎‎‎‎‏‎‎‎‎‏‎‎‏‎‎‎‏‎‏‎‎‎‏‏‏‎‎‎‎‏‎‎‏‎‏‏‏‏‎‏‎‎‏‏‎‏‏‏‎Treat as metered‎‏‎‎‏‎"</item>
+     <item msgid="2047166446768045816">"‎‏‎‎‎‎‎‏‎‏‏‏‎‎‎‎‎‎‏‎‎‏‎‎‎‏‎‏‏‏‏‎‏‏‏‏‎‎‎‏‏‎‏‎‎‎‏‏‏‏‏‏‏‏‎‎‎‎‏‎‎‏‎‏‏‏‎‏‏‏‏‎‏‏‎‏‎‏‎‎‏‏‏‏‏‎‏‏‏‏‏‎‎‎‎Treat as unmetered‎‏‎‎‏‎"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"‎‏‎‎‎‎‎‏‎‏‏‏‎‎‎‎‎‎‏‎‎‏‎‎‎‏‎‏‏‏‎‎‏‏‎‏‎‎‎‏‎‎‎‎‎‏‎‏‏‎‎‏‏‏‏‏‎‏‎‎‏‏‎‏‎‎‎‏‎‏‎‏‎‎‎‏‎‏‏‎‏‎‏‏‏‎‏‏‎‎‎Use randomized MAC‎‏‎‎‏‎"</item>
+-    <item msgid="741680937828608749">"‎‏‎‎‎‎‎‏‎‏‏‏‎‎‎‎‎‎‏‎‎‏‎‎‎‏‎‏‏‏‏‎‎‏‎‏‎‎‏‎‎‏‎‏‎‏‏‏‏‏‎‏‎‏‏‏‎‎‎‏‎‎‎‏‎‎‎‏‏‏‏‏‏‎‎‏‏‏‏‏‎‏‎‏‎‏‏‏‎‏‏‎‏‎Use device MAC‎‏‎‎‏‎"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"‎‏‎‎‎‎‎‏‎‏‏‏‎‎‎‎‎‎‏‎‎‏‎‎‎‏‎‏‏‏‏‏‎‏‎‎‎‏‏‎‎‏‎‎‏‏‎‎‏‏‏‎‎‎‏‏‏‎‏‎‏‎‎‎‏‎‎‎‏‎‎‏‏‏‎‎‏‏‏‎‎‏‏‏‏‏‏‏‎‏‎‏‏‎‎‎Send device name to network‎‏‎‎‏‎"</item>
+     <item msgid="7928900271137707489">"‎‏‎‎‎‎‎‏‎‏‏‏‎‎‎‎‎‎‏‎‎‏‎‎‎‏‎‏‏‏‏‏‏‏‏‎‏‏‏‎‎‎‎‎‏‎‎‏‎‎‎‏‏‏‎‎‏‏‎‎‏‎‎‏‏‎‎‏‏‎‎‎‏‎‏‎‏‎‎‏‎‏‎‏‎‏‎‏‏‏‏‎‎‎‎‏‎Don\'t send device name to network‎‏‎‎‏‎"</item>
+diff --git a/res/values-es-rUS/arrays.xml b/res/values-es-rUS/arrays.xml
+index f0f168a015b..69fb4f9e319 100644
+--- a/res/values-es-rUS/arrays.xml
++++ b/res/values-es-rUS/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Tratar como red de uso medido"</item>
+     <item msgid="2047166446768045816">"Tratar como red de uso no medido"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Usar MAC aleatorio"</item>
+-    <item msgid="741680937828608749">"Usar MAC del dispositivo"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Enviar nombre del dispositivo a la red"</item>
+     <item msgid="7928900271137707489">"No enviar nombre del dispositivo a la red"</item>
+diff --git a/res/values-es/arrays.xml b/res/values-es/arrays.xml
+index d4cc3a936b3..d0057ac276d 100644
+--- a/res/values-es/arrays.xml
++++ b/res/values-es/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Tratar como red de uso medido"</item>
+     <item msgid="2047166446768045816">"Tratar como red de uso no medido"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Usar MAC aleatoria"</item>
+-    <item msgid="741680937828608749">"Usar MAC del dispositivo"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Enviar nombre de dispositivo a la red"</item>
+     <item msgid="7928900271137707489">"No enviar el nombre del dispositivo a la red"</item>
+diff --git a/res/values-et/arrays.xml b/res/values-et/arrays.xml
+index 8005a7d44e0..e3f34030d7c 100644
+--- a/res/values-et/arrays.xml
++++ b/res/values-et/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Käsitle mahupõhisena"</item>
+     <item msgid="2047166446768045816">"Käsitle mittemahupõhisena"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Kasuta juhuslikustatud MAC-aadressi"</item>
+-    <item msgid="741680937828608749">"Kasuta seadme MAC-aadressi"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Saada seadme nimi võrku"</item>
+     <item msgid="7928900271137707489">"Ära saada seadme nime võrku"</item>
+diff --git a/res/values-eu/arrays.xml b/res/values-eu/arrays.xml
+index ef22ff04861..96e7ec328e3 100644
+--- a/res/values-eu/arrays.xml
++++ b/res/values-eu/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Tratatu sare neurtu gisa"</item>
+     <item msgid="2047166446768045816">"Tratatu neurtu gabeko sare gisa"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Erabili ausaz antolatutako MAC bat"</item>
+-    <item msgid="741680937828608749">"Erabili gailuaren MAC helbidea"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Bidali gailuaren izena sarera"</item>
+     <item msgid="7928900271137707489">"Ez bidali gailuaren izena sarera"</item>
+diff --git a/res/values-fa/arrays.xml b/res/values-fa/arrays.xml
+index 5cc77280c48..eff2bf034ac 100644
+--- a/res/values-fa/arrays.xml
++++ b/res/values-fa/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"محدودشده حساب شود"</item>
+     <item msgid="2047166446768045816">"محدودنشده حساب شود"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"‏استفاده کردن از MAC تصادفی"</item>
+-    <item msgid="741680937828608749">"‏استفاده از MAC دستگاه"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"ارسال کردن نام دستگاه به شبکه"</item>
+     <item msgid="7928900271137707489">"ارسال نکردن نام دستگاه به شبکه"</item>
+diff --git a/res/values-fi/arrays.xml b/res/values-fi/arrays.xml
+index 5dc04fba36d..e47d78399d4 100644
+--- a/res/values-fi/arrays.xml
++++ b/res/values-fi/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Merkitse maksulliseksi"</item>
+     <item msgid="2047166446768045816">"Merkitse maksuttomaksi"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Käytä satunnaistettua MACia"</item>
+-    <item msgid="741680937828608749">"Käytä laitteen MAC-osoitetta"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Lähetä laitteen nimi verkolle"</item>
+     <item msgid="7928900271137707489">"Älä lähetä laitteen nimeä verkolle"</item>
+diff --git a/res/values-fr-rCA/arrays.xml b/res/values-fr-rCA/arrays.xml
+index c33133062eb..74edc5c3f28 100644
+--- a/res/values-fr-rCA/arrays.xml
++++ b/res/values-fr-rCA/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Considérer comme facturé à l\'usage"</item>
+     <item msgid="2047166446768045816">"Considérer comme non facturé à l\'usage"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Utiliser une adresse MAC aléatoire"</item>
+-    <item msgid="741680937828608749">"Utiliser l\'adresse MAC de l\'appareil"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Envoyer le nom de l\'appareil au réseau"</item>
+     <item msgid="7928900271137707489">"Ne pas envoyer le nom de l\'appareil au réseau"</item>
+diff --git a/res/values-fr/arrays.xml b/res/values-fr/arrays.xml
+index c5d76054b3a..aa5e854aaa4 100644
+--- a/res/values-fr/arrays.xml
++++ b/res/values-fr/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Facturé à l\'usage"</item>
+     <item msgid="2047166446768045816">"Non facturé à l\'usage"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Utiliser une adresse MAC aléatoire"</item>
+-    <item msgid="741680937828608749">"Utiliser l\'adresse MAC de l\'appareil"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Envoyer nom appareil au réseau"</item>
+     <item msgid="7928900271137707489">"Ne pas envoyer le nom de l\'appareil au réseau"</item>
+diff --git a/res/values-gl/arrays.xml b/res/values-gl/arrays.xml
+index 2aaa5090f5e..0b7d853d44e 100644
+--- a/res/values-gl/arrays.xml
++++ b/res/values-gl/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Tratar como rede sen tarifa plana"</item>
+     <item msgid="2047166446768045816">"Tratar como rede con tarifa plana"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Usar MAC aleatorio"</item>
+-    <item msgid="741680937828608749">"Usar MAC do dispositivo"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Enviar nome do dispositivo á rede"</item>
+     <item msgid="7928900271137707489">"Non enviar nome do dispositivo á rede"</item>
+diff --git a/res/values-gu/arrays.xml b/res/values-gu/arrays.xml
+index ac33cd2ca30..b50468a3580 100644
+--- a/res/values-gu/arrays.xml
++++ b/res/values-gu/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"મીટર કરેલું તરીકે ગણો"</item>
+     <item msgid="2047166446768045816">"મીટર ન કરેલું તરીકે ગણો"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"કોઈપણ ક્રમમાં ગોઠવણ કરેલા MACનો ઉપયોગ કરો"</item>
+-    <item msgid="741680937828608749">"ડિવાઇસના MACનો ઉપયોગ કરો"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"ડિવાઇસનું નામ નેટવર્કને મોકલો"</item>
+     <item msgid="7928900271137707489">"ડિવાઇસનું નામ નેટવર્કને ન મોકલો"</item>
+diff --git a/res/values-hi/arrays.xml b/res/values-hi/arrays.xml
+index 379729c89cb..3f702369853 100644
+--- a/res/values-hi/arrays.xml
++++ b/res/values-hi/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"सीमित डेटा वाले नेटवर्क के तौर पर मानें"</item>
+     <item msgid="2047166446768045816">"असीमित डेटा वाले नेटवर्क के तौर पर मानें"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"रैंडम तौर पर चुने गए एमएसी का इस्तेमाल करें"</item>
+-    <item msgid="741680937828608749">"डिवाइस एमएसी का इस्तेमाल करें"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"डिवाइस का नाम नेटवर्क को भेजें"</item>
+     <item msgid="7928900271137707489">"डिवाइस का नाम नेटवर्क को न भेजें"</item>
+diff --git a/res/values-hr/arrays.xml b/res/values-hr/arrays.xml
+index ca8293c2364..0a8d0cdc6c1 100644
+--- a/res/values-hr/arrays.xml
++++ b/res/values-hr/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Mreža s ograničenim prometom"</item>
+     <item msgid="2047166446768045816">"Mreža bez ograničenog prometa"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Koristi nasumičnu MAC adresu"</item>
+-    <item msgid="741680937828608749">"Koristi MAC adresu uređaja"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Pošalji naziv uređaja mreži"</item>
+     <item msgid="7928900271137707489">"Nemoj slati naziv uređaja mreži"</item>
+diff --git a/res/values-hu/arrays.xml b/res/values-hu/arrays.xml
+index c6c08fb37bf..f2b1166d827 100644
+--- a/res/values-hu/arrays.xml
++++ b/res/values-hu/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Kezelje forgalomkorlátosként"</item>
+     <item msgid="2047166446768045816">"Kezelje nem forgalomkorlátosként"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Véletlenszerű MAC-cím használata"</item>
+-    <item msgid="741680937828608749">"Az eszköz MAC-címének használata"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Eszköznév elküldése a hálózatnak"</item>
+     <item msgid="7928900271137707489">"Ne küldje el az eszköz nevét a hálózatnak"</item>
+diff --git a/res/values-hy/arrays.xml b/res/values-hy/arrays.xml
+index 1f2cd02023b..401a64f94b3 100644
+--- a/res/values-hy/arrays.xml
++++ b/res/values-hy/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Սահմանափակ"</item>
+     <item msgid="2047166446768045816">"Անսահմանափակ"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Օգտագործել պատահական MAC հասցե"</item>
+-    <item msgid="741680937828608749">"Օգտագործել սարքի MAC հասցեն"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Ուղարկել սարքի անվանումը ցանցին"</item>
+     <item msgid="7928900271137707489">"Չուղարկել սարքի անվանումը ցանցին"</item>
+diff --git a/res/values-in/arrays.xml b/res/values-in/arrays.xml
+index 571db663120..8dd59253d63 100644
+--- a/res/values-in/arrays.xml
++++ b/res/values-in/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Perlakukan sebagai berkuota"</item>
+     <item msgid="2047166446768045816">"Perlakukan sebagai tanpa kuota"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Gunakan MAC acak"</item>
+-    <item msgid="741680937828608749">"Gunakan MAC perangkat"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Kirim nama perangkat ke jaringan"</item>
+     <item msgid="7928900271137707489">"Jangan kirim nama perangkat ke jaringan"</item>
+diff --git a/res/values-is/arrays.xml b/res/values-is/arrays.xml
+index 7c83e80ad69..3f781945a44 100644
+--- a/res/values-is/arrays.xml
++++ b/res/values-is/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Meðhöndla sem mælt"</item>
+     <item msgid="2047166446768045816">"Meðhöndla sem ótakmarkað"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Nota MAC-vistfang af handahófi"</item>
+-    <item msgid="741680937828608749">"Nota MAC-vistfang tækis"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Senda heiti tækis til netkerfis"</item>
+     <item msgid="7928900271137707489">"Ekki senda heiti tækis til netkerfis"</item>
+diff --git a/res/values-it/arrays.xml b/res/values-it/arrays.xml
+index 35b3d504622..8929db65ff9 100644
+--- a/res/values-it/arrays.xml
++++ b/res/values-it/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Considera a consumo"</item>
+     <item msgid="2047166446768045816">"Considera non a consumo"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Usa MAC randomizzato"</item>
+-    <item msgid="741680937828608749">"Usa MAC del dispositivo"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Invia nome dispositivo a rete"</item>
+     <item msgid="7928900271137707489">"Non inviare nome dispositivo a rete"</item>
+diff --git a/res/values-iw/arrays.xml b/res/values-iw/arrays.xml
+index f4753a8c67c..c57b56a2541 100644
+--- a/res/values-iw/arrays.xml
++++ b/res/values-iw/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"הגדרה כרשת עם חיוב לפי שימוש בנתונים"</item>
+     <item msgid="2047166446768045816">"הגדרה כרשת שבה החיוב הוא לא לפי שימוש בנתונים"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"‏שימוש בכתובת MAC אקראית"</item>
+-    <item msgid="741680937828608749">"‏שימוש בכתובת ה-MAC של המכשיר"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"שליחה של שם המכשיר לרשת"</item>
+     <item msgid="7928900271137707489">"לא לשלוח את שם המכשיר לרשת"</item>
+diff --git a/res/values-ja/arrays.xml b/res/values-ja/arrays.xml
+index 9df2ecb3c2f..b36002b850a 100644
+--- a/res/values-ja/arrays.xml
++++ b/res/values-ja/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"従量制として扱う"</item>
+     <item msgid="2047166446768045816">"定額制として扱う"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"ランダム MAC を使用する"</item>
+-    <item msgid="741680937828608749">"デバイスの MAC を使用する"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"ネットワークにデバイス名を送信する"</item>
+     <item msgid="7928900271137707489">"ネットワークにデバイス名を送信しない"</item>
+diff --git a/res/values-ja/strings.xml b/res/values-ja/strings.xml
+index 9c2835ab9f4..071e9e31f34 100644
+--- a/res/values-ja/strings.xml
++++ b/res/values-ja/strings.xml
+@@ -1149,6 +1149,9 @@
+     <string name="wifi_subscription" msgid="4432423938285430113">"定期購入"</string>
+     <string name="wifi_subscription_summary" msgid="18802471063384598">"定期購入を確認、変更できます"</string>
+     <string name="wifi_privacy_settings_ephemeral_summary" msgid="8502084692297249372">"ランダム MAC"</string>
++    <string name="wifi_privacy_randomize_each_connection">"接続ごとにランダム化する"</string>
++    <string name="wifi_privacy_per_network_randomized_mac">"ランダム MAC を使用する"</string>
++    <string name="wifi_privacy_device_mac">"デバイスの MAC を使用する"</string>
+     <string name="wifi_dpp_add_device_to_network" msgid="6141246783457722976">"デバイスを追加"</string>
+     <string name="wifi_dpp_center_qr_code" msgid="5270782275746178104">"「<xliff:g id="SSID">%1$s</xliff:g>」にデバイスを追加するには、下の枠に QR コードを合わせてください"</string>
+     <string name="wifi_dpp_scan_qr_code" msgid="3543923817779444434">"QR コードをスキャン"</string>
+diff --git a/res/values-ka/arrays.xml b/res/values-ka/arrays.xml
+index b1b9e925375..5c1e366eeec 100644
+--- a/res/values-ka/arrays.xml
++++ b/res/values-ka/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"ლიმიტირებულად ჩათვლა"</item>
+     <item msgid="2047166446768045816">"არალიმიტირებულად ჩათვლა"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"შემთხვევითი MAC-ის გამოყენება"</item>
+-    <item msgid="741680937828608749">"მოწყობილობის MAC-მისამართის გამოყენება"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"მოწყობილობის სახელის გაგზავნა ქსელში"</item>
+     <item msgid="7928900271137707489">"არ გააგზავნოთ მოწყობილობის სახელი ქსელში"</item>
+diff --git a/res/values-kk/arrays.xml b/res/values-kk/arrays.xml
+index 2c8ad3c3550..1670af385af 100644
+--- a/res/values-kk/arrays.xml
++++ b/res/values-kk/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Трафик саналады"</item>
+     <item msgid="2047166446768045816">"Трафик саналмайды"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Кездейсоқ MAC мекенжайын қолдану"</item>
+-    <item msgid="741680937828608749">"Құрылғының MAC мекенжайын пайдалану"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Құрылғы атауын желіге жіберу"</item>
+     <item msgid="7928900271137707489">"Құрылғы атауын желіге жібермеу"</item>
+diff --git a/res/values-km/arrays.xml b/res/values-km/arrays.xml
+index 68f027264b1..7347707e347 100644
+--- a/res/values-km/arrays.xml
++++ b/res/values-km/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"ចាត់​ទុកថាផ្អែកតាមទិន្នន័យដែលប្រើ"</item>
+     <item msgid="2047166446768045816">"​ចាត់​ទុកថាមិនផ្អែកតាមទិន្នន័យដែលប្រើ"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"ប្រើ MAC ចៃដន្យ"</item>
+-    <item msgid="741680937828608749">"ប្រើ MAC ឧបករណ៍"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"បញ្ជូនឈ្មោះឧបករណ៍ទៅបណ្ដាញ"</item>
+     <item msgid="7928900271137707489">"កុំបញ្ជូនឈ្មោះឧបករណ៍ទៅបណ្ដាញ"</item>
+diff --git a/res/values-kn/arrays.xml b/res/values-kn/arrays.xml
+index 9ebd8de0be1..9630bff2b5b 100644
+--- a/res/values-kn/arrays.xml
++++ b/res/values-kn/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"ಮೀಟರ್ ಮಾಡಿದೆ ಎಂದು ಪರಿಗಣಿಸಿ"</item>
+     <item msgid="2047166446768045816">"ಮೀಟರ್ ಮಾಡಲಾಗಿಲ್ಲ ಎಂದು ಪರಿಗಣಿಸಿ"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"ರ್‍ಯಾಂಡಮೈಸ್ಡ್ MAC ಅನ್ನು ಬಳಸಿ"</item>
+-    <item msgid="741680937828608749">"ಸಾಧನದ MAC ಬಳಸಿ"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"ಸಾಧನದ ಹೆಸರನ್ನು ನೆಟ್‌ವರ್ಕ್‌ಗೆ ಕಳುಹಿಸಿ"</item>
+     <item msgid="7928900271137707489">"ಸಾಧನದ ಹೆಸರನ್ನು ನೆಟ್‌ವರ್ಕ್‌ಗೆ ಕಳುಹಿಸಬೇಡಿ"</item>
+diff --git a/res/values-ko/arrays.xml b/res/values-ko/arrays.xml
+index e5d16ea0518..9eb8c44858d 100644
+--- a/res/values-ko/arrays.xml
++++ b/res/values-ko/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"제한이 있는 Wi-Fi로 취급"</item>
+     <item msgid="2047166446768045816">"무제한 Wi-Fi로 취급"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"무작위로 지정된 MAC 사용"</item>
+-    <item msgid="741680937828608749">"기기 MAC 사용"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"네트워크로 기기 이름 보내기"</item>
+     <item msgid="7928900271137707489">"네트워크로 기기 이름을 보내지 않음"</item>
+diff --git a/res/values-ky/arrays.xml b/res/values-ky/arrays.xml
+index d00bc12e1fe..de3ca1b9f51 100644
+--- a/res/values-ky/arrays.xml
++++ b/res/values-ky/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Ченелет"</item>
+     <item msgid="2047166446768045816">"Ченелбейт"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Башаламан иретте түзүлгөн MAC дареги колдонулат"</item>
+-    <item msgid="741680937828608749">"MAC түзмөгү колдонулат"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Түзмөктүн аталышы тармакка жөнөтүлсүн"</item>
+     <item msgid="7928900271137707489">"Түзмөктүн аталышы тармакка жөнөтүлбөсүн"</item>
+diff --git a/res/values-lo/arrays.xml b/res/values-lo/arrays.xml
+index 34a5dd0579d..c53cd26f772 100644
+--- a/res/values-lo/arrays.xml
++++ b/res/values-lo/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"ໃຊ້ແບບວັດແທກປະລິມານ"</item>
+     <item msgid="2047166446768045816">"ໃຊ້ແບບບໍ່ວັດແທກປະລິມານ"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"ໃຊ້ MAC ແບບສຸ່ມ"</item>
+-    <item msgid="741680937828608749">"ໃຊ້ MAC ອຸປະກອນ"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"ສົ່ງຊື່ອຸປະກອນຫາເຄືອຂ່າຍ"</item>
+     <item msgid="7928900271137707489">"ຢ່າສົ່ງຊື່ອຸປະກອນຫາເຄືອຂ່າຍ"</item>
+diff --git a/res/values-lt/arrays.xml b/res/values-lt/arrays.xml
+index 1273eb2fc36..05d6ca73e7d 100644
+--- a/res/values-lt/arrays.xml
++++ b/res/values-lt/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Laikyti matuojamu"</item>
+     <item msgid="2047166446768045816">"Laikyti nematuojamu"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Naudoti atsitiktinai parinktą MAC adresą"</item>
+-    <item msgid="741680937828608749">"Naudoti įrenginio MAC"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Siųsti įrenginio pavadinimą į tinklą"</item>
+     <item msgid="7928900271137707489">"Nesiųsti įrenginio pavadinimo į tinklą"</item>
+diff --git a/res/values-lv/arrays.xml b/res/values-lv/arrays.xml
+index 95846c2a460..88263480810 100644
+--- a/res/values-lv/arrays.xml
++++ b/res/values-lv/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Maksas"</item>
+     <item msgid="2047166446768045816">"Bezmaksas"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Izmantot nejauši atlasītu MAC adresi"</item>
+-    <item msgid="741680937828608749">"Izmantot ierīces MAC adresi"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Sūtīt ierīces nosaukumu tīklam"</item>
+     <item msgid="7928900271137707489">"Nesūtīt ierīces nosaukumu tīklam"</item>
+diff --git a/res/values-mk/arrays.xml b/res/values-mk/arrays.xml
+index 2b4f4261bc7..137aaa73bcc 100644
+--- a/res/values-mk/arrays.xml
++++ b/res/values-mk/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Сметај како ограничена мрежа"</item>
+     <item msgid="2047166446768045816">"Сметај како неограничена мрежа"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Користи рандомизирана MAC-адреса"</item>
+-    <item msgid="741680937828608749">"Користи ја MAC-адресата на уредот"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Испраќај го името на уредот до мрежата"</item>
+     <item msgid="7928900271137707489">"Не испраќај го името на уредот до мрежата"</item>
+diff --git a/res/values-ml/arrays.xml b/res/values-ml/arrays.xml
+index 25eb7d5a462..6604fa865e7 100644
+--- a/res/values-ml/arrays.xml
++++ b/res/values-ml/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"മീറ്റർ ചെയ്തതായി കണക്കാക്കുക"</item>
+     <item msgid="2047166446768045816">"മീറ്റർ ചെയ്യാത്തതായി കണക്കാക്കുക"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"ക്രമരഹിതമാക്കിയ MAC ഉപയോഗിക്കുക"</item>
+-    <item msgid="741680937828608749">"ഉപകരണ MAC ഉപയോഗിക്കുക"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"നെറ്റ്‌വർക്കിലേക്ക് ഉപകരണത്തിന്റെ പേര് അയയ്ക്കുക"</item>
+     <item msgid="7928900271137707489">"നെറ്റ്‌വർക്കിലേക്ക് ഉപകരണത്തിന്റെ പേര് അയയ്ക്കരുത്"</item>
+diff --git a/res/values-mn/arrays.xml b/res/values-mn/arrays.xml
+index 3caedad0c81..8fe925546b2 100644
+--- a/res/values-mn/arrays.xml
++++ b/res/values-mn/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Хязгаартайгаар тохируулах"</item>
+     <item msgid="2047166446768045816">"Хязгааргүйгээр тохируулах"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Санамсаргүй байдлаар эмхэлсэн MAC-г ашиглах"</item>
+-    <item msgid="741680937828608749">"Төхөөрөмжийн MAC-г ашиглах"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Сүлжээ рүү төхөөрөмжийн нэрийг илгээнэ"</item>
+     <item msgid="7928900271137707489">"Сүлжээ рүү төхөөрөмжийн нэрийг илгээхгүй"</item>
+diff --git a/res/values-mr/arrays.xml b/res/values-mr/arrays.xml
+index 8304087e0ac..8357d56f77a 100644
+--- a/res/values-mr/arrays.xml
++++ b/res/values-mr/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"मीटर्ड नेटवर्क म्हणून हाताळा"</item>
+     <item msgid="2047166446768045816">"नॉन-मीटर्ड नेटवर्क म्हणून हाताळा"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"रँडमाइझ केलेले MAC वापरा"</item>
+-    <item msgid="741680937828608749">"डिव्हाइस MAC वापरा"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"नेटवर्कला डिव्हाइसचे नाव पाठवा"</item>
+     <item msgid="7928900271137707489">"नेटवर्कला डिव्हाइसचे नाव पाठवू नका"</item>
+diff --git a/res/values-ms/arrays.xml b/res/values-ms/arrays.xml
+index 681ea9f4e17..c3b53d49fa4 100644
+--- a/res/values-ms/arrays.xml
++++ b/res/values-ms/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Anggap sebagai bermeter"</item>
+     <item msgid="2047166446768045816">"Anggap sebagai tidak bermeter"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Gunakan MAC terawak"</item>
+-    <item msgid="741680937828608749">"Gunakan MAC peranti"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Hantar nama peranti kepada rangkaian"</item>
+     <item msgid="7928900271137707489">"Jangan hantar nama peranti kepada rangkaian"</item>
+diff --git a/res/values-my/arrays.xml b/res/values-my/arrays.xml
+index eff5f2293cc..b5160c93159 100644
+--- a/res/values-my/arrays.xml
++++ b/res/values-my/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"အခပေးအဖြစ် သတ်မှတ်ရန်"</item>
+     <item msgid="2047166446768045816">"အခမဲ့အဖြစ် သတ်မှတ်ရန်"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"ကျပန်းပြုလုပ်ထားသော MAC သုံးရန်"</item>
+-    <item msgid="741680937828608749">"စက်၏ MAC သုံးရန်"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"ကွန်ရက်သို့ စက်အမည် ပို့ရန်"</item>
+     <item msgid="7928900271137707489">"ကွန်ရက်သို့ စက်အမည် မပို့ပါနှင့်"</item>
+diff --git a/res/values-nb/arrays.xml b/res/values-nb/arrays.xml
+index 75fe870caef..aa22e11961e 100644
+--- a/res/values-nb/arrays.xml
++++ b/res/values-nb/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Behandle som med datamåling"</item>
+     <item msgid="2047166446768045816">"Behandle som uten datamåling"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Bruk tilfeldig MAC"</item>
+-    <item msgid="741680937828608749">"Bruk enhetens MAC-adresse"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Send enhetsnavn til nettverk"</item>
+     <item msgid="7928900271137707489">"Ikke send enhetsnavn til nettverk"</item>
+diff --git a/res/values-ne/arrays.xml b/res/values-ne/arrays.xml
+index 78625952c87..6bf4c3294df 100644
+--- a/res/values-ne/arrays.xml
++++ b/res/values-ne/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"सशुल्क Wi-Fi का रूपमा लिनुहोस्"</item>
+     <item msgid="2047166446768045816">"नि:शुल्क Wi-Fi का रूपमा लिनुहोस्"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"र्‍यान्डमाइज गरिएको MAC प्रयोग गर्नुहोस्"</item>
+-    <item msgid="741680937828608749">"डिभाइसको MAC प्रयोग गर्नुहोस्"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"नेटवर्कमा डिभाइसको नाम पठाउनुहोस्"</item>
+     <item msgid="7928900271137707489">"नेटवर्कमा डिभाइसको नाम नपठाउनुहोस्"</item>
+diff --git a/res/values-nl/arrays.xml b/res/values-nl/arrays.xml
+index 23a755d8867..ff080b31fd0 100644
+--- a/res/values-nl/arrays.xml
++++ b/res/values-nl/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Behandelen als wifi met datalimiet"</item>
+     <item msgid="2047166446768045816">"Behandelen als wifi zonder datalimiet"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Willekeurig MAC-adres gebruiken"</item>
+-    <item msgid="741680937828608749">"MAC-adres van apparaat gebruiken"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Apparaatnaam naar netwerk sturen"</item>
+     <item msgid="7928900271137707489">"Apparaatnaam niet naar netwerk sturen"</item>
+diff --git a/res/values-or/arrays.xml b/res/values-or/arrays.xml
+index 1e55d5f9c34..7d1474963aa 100644
+--- a/res/values-or/arrays.xml
++++ b/res/values-or/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"ମିଟର ହୋଇଥିବା ରୂପେ ବିବେଚନା କରନ୍ତୁ"</item>
+     <item msgid="2047166446768045816">"ମିଟର ହୋଇନଥିବା ରୂପେ ବିବେଚନା କରନ୍ତୁ"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"ରେଣ୍ଡମାଇଜ କରାଯାଇଥିବା MAC ବ୍ୟବହାର କରନ୍ତୁ"</item>
+-    <item msgid="741680937828608749">"MAC ଡିଭାଇସ ବ୍ୟବହାର କରନ୍ତୁ"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"ନେଟୱାର୍କକୁ ଡିଭାଇସର ନାମ ପଠାନ୍ତୁ"</item>
+     <item msgid="7928900271137707489">"ନେଟୱାର୍କକୁ ଡିଭାଇସର ନାମ ପଠାନ୍ତୁ ନାହିଁ"</item>
+diff --git a/res/values-pa/arrays.xml b/res/values-pa/arrays.xml
+index 500ed005348..81345f5eab0 100644
+--- a/res/values-pa/arrays.xml
++++ b/res/values-pa/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"ਮੀਟਰਬੱਧ ਮੰਨੋ"</item>
+     <item msgid="2047166446768045816">"ਗੈਰ-ਮੀਟਰਬੱਧ ਮੰਨੋ"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"ਬੇਤਰਤੀਬ MAC ਦੀ ਵਰਤੋਂ ਕਰੋ"</item>
+-    <item msgid="741680937828608749">"ਡੀਵਾਈਸ MAC ਵਰਤੋ"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"ਨੈੱਟਵਰਕ ਨੂੰ ਡੀਵਾਈਸ ਦਾ ਨਾਮ ਭੇਜੋ"</item>
+     <item msgid="7928900271137707489">"ਨੈੱਟਵਰਕ ਨੂੰ ਡੀਵਾਈਸ ਦਾ ਨਾਮ ਨਾ ਭੇਜੋ"</item>
+diff --git a/res/values-pl/arrays.xml b/res/values-pl/arrays.xml
+index 8b4e7245712..c6812296666 100644
+--- a/res/values-pl/arrays.xml
++++ b/res/values-pl/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Traktuj jako sieć z pomiarem użycia danych"</item>
+     <item msgid="2047166446768045816">"Traktuj jako sieć bez pomiaru użycia danych"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Używaj randomizowanego adresu MAC"</item>
+-    <item msgid="741680937828608749">"Używaj adresu MAC urządzenia"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Wysyłaj nazwę urządzenia do sieci"</item>
+     <item msgid="7928900271137707489">"Nie wysyłaj nazwy urządzenia do sieci"</item>
+diff --git a/res/values-pt-rBR/arrays.xml b/res/values-pt-rBR/arrays.xml
+index af8c5c41ad9..7197a813ffd 100644
+--- a/res/values-pt-rBR/arrays.xml
++++ b/res/values-pt-rBR/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Tratar como limitada"</item>
+     <item msgid="2047166446768045816">"Tratar como ilimitada"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Usar MAC aleatório"</item>
+-    <item msgid="741680937828608749">"Usar MAC do dispositivo"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Enviar nome do dispositivo à rede"</item>
+     <item msgid="7928900271137707489">"Não enviar nome do dispositivo à rede"</item>
+diff --git a/res/values-pt-rPT/arrays.xml b/res/values-pt-rPT/arrays.xml
+index 975e9930f9b..e6e7672481a 100644
+--- a/res/values-pt-rPT/arrays.xml
++++ b/res/values-pt-rPT/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Tratar como acesso limitado"</item>
+     <item msgid="2047166446768045816">"Tratar como acesso ilimitado"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Usar MAC aleatório"</item>
+-    <item msgid="741680937828608749">"Usar MAC do dispositivo"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Enviar nome do dispositivo à rede"</item>
+     <item msgid="7928900271137707489">"Não enviar nome do dispositivo à rede"</item>
+diff --git a/res/values-pt/arrays.xml b/res/values-pt/arrays.xml
+index af8c5c41ad9..7197a813ffd 100644
+--- a/res/values-pt/arrays.xml
++++ b/res/values-pt/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Tratar como limitada"</item>
+     <item msgid="2047166446768045816">"Tratar como ilimitada"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Usar MAC aleatório"</item>
+-    <item msgid="741680937828608749">"Usar MAC do dispositivo"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Enviar nome do dispositivo à rede"</item>
+     <item msgid="7928900271137707489">"Não enviar nome do dispositivo à rede"</item>
+diff --git a/res/values-ro/arrays.xml b/res/values-ro/arrays.xml
+index 4c8519c2ce2..e6b4f2170c8 100644
+--- a/res/values-ro/arrays.xml
++++ b/res/values-ro/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Tratează ca fiind contorizată"</item>
+     <item msgid="2047166446768045816">"Tratează ca fiind necontorizată"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Folosește o adresă MAC aleatorie"</item>
+-    <item msgid="741680937828608749">"Folosește adresa MAC a dispozitivului"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Trimite numele dispozitivului către rețea"</item>
+     <item msgid="7928900271137707489">"Nu trimite numele dispozitivului către rețea"</item>
+diff --git a/res/values-ru/arrays.xml b/res/values-ru/arrays.xml
+index b33b7594fa4..ad7944bf58f 100644
+--- a/res/values-ru/arrays.xml
++++ b/res/values-ru/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"С тарификацией"</item>
+     <item msgid="2047166446768045816">"Без тарификации"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Случайный MAC-адрес"</item>
+-    <item msgid="741680937828608749">"MAC-адрес устройства"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Сообщить сети название устройства"</item>
+     <item msgid="7928900271137707489">"Не сообщать сети название устройства"</item>
+diff --git a/res/values-si/arrays.xml b/res/values-si/arrays.xml
+index 6367f0d4935..587322d38fc 100644
+--- a/res/values-si/arrays.xml
++++ b/res/values-si/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"මනින ලද ලෙස සලකන්න"</item>
+     <item msgid="2047166446768045816">"නොමනින ලද ලෙස සලකන්න"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"සසම්භාවී MAC භාවිතා කරන්න"</item>
+-    <item msgid="741680937828608749">"MAC උපාංගය භාවිත කරන්න"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"උපාංග නම ජාලයට යවන්න"</item>
+     <item msgid="7928900271137707489">"උපාංග නම ජාලයට නොයවන්න"</item>
+diff --git a/res/values-sk/arrays.xml b/res/values-sk/arrays.xml
+index 6d14ea08d04..d366d78e8f2 100644
+--- a/res/values-sk/arrays.xml
++++ b/res/values-sk/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Považovať za meranú sieť"</item>
+     <item msgid="2047166446768045816">"Považovať za nemeranú sieť"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Používať randomizovanú adresu MAC"</item>
+-    <item msgid="741680937828608749">"Používať adresu MAC zariadenia"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Odosielať názov zariadenia sieti"</item>
+     <item msgid="7928900271137707489">"Neodosielať názov zariadenia sieti"</item>
+diff --git a/res/values-sl/arrays.xml b/res/values-sl/arrays.xml
+index 9f17858c79c..fd8b3140fc0 100644
+--- a/res/values-sl/arrays.xml
++++ b/res/values-sl/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Obravnavaj kot: omejen prenos podatkov"</item>
+     <item msgid="2047166446768045816">"Obravnavaj kot: neomejen prenos podatkov"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Uporabi naključni naslov MAC"</item>
+-    <item msgid="741680937828608749">"Uporabi naslov MAC naprave"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Pošlji ime naprave v omrežje"</item>
+     <item msgid="7928900271137707489">"Ne pošlji imena naprave v omrežje"</item>
+diff --git a/res/values-sq/arrays.xml b/res/values-sq/arrays.xml
+index 34ccb4e04d6..18d324785eb 100644
+--- a/res/values-sq/arrays.xml
++++ b/res/values-sq/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Trajto si me matje"</item>
+     <item msgid="2047166446768045816">"Trajto si pa matje"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Përdor kodin e rastësishëm MAC"</item>
+-    <item msgid="741680937828608749">"Përdor adresën MAC të pajisjes"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Dërgo emrin e pajisjes te rrjeti"</item>
+     <item msgid="7928900271137707489">"Mos e dërgo emrin e pajisjes te rrjeti"</item>
+diff --git a/res/values-sr/arrays.xml b/res/values-sr/arrays.xml
+index 7de81445a69..2f7fa1e494d 100644
+--- a/res/values-sr/arrays.xml
++++ b/res/values-sr/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Третирај као мрежу са ограничењем"</item>
+     <item msgid="2047166446768045816">"Третирај као мрежу без ограничења"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Користи насумичну MAC адресу"</item>
+-    <item msgid="741680937828608749">"Користи MAC адресу уређаја"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Шаљи назив уређаја мрежи"</item>
+     <item msgid="7928900271137707489">"Не шаљи назив уређаја мрежи"</item>
+diff --git a/res/values-sv/arrays.xml b/res/values-sv/arrays.xml
+index f6463f187f3..cf5a9dc3e0f 100644
+--- a/res/values-sv/arrays.xml
++++ b/res/values-sv/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Behandla som nätverk med datapriser"</item>
+     <item msgid="2047166446768045816">"Behandla som nätverk utan datapriser"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Använd slumpgenererad MAC"</item>
+-    <item msgid="741680937828608749">"Använd enhetens MAC-adress"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Skicka enhetsnamn till nätverk"</item>
+     <item msgid="7928900271137707489">"Skicka inte enhetsnamn till nätverk"</item>
+diff --git a/res/values-sw/arrays.xml b/res/values-sw/arrays.xml
+index 5aefb498a25..cf9e4af8477 100644
+--- a/res/values-sw/arrays.xml
++++ b/res/values-sw/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Tumia kama mtandao unaopima data"</item>
+     <item msgid="2047166446768045816">"Tumia kama mtandao usiopima data"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Tumia anwani za MAC zinazowekwa kwa unasibu"</item>
+-    <item msgid="741680937828608749">"Tumia anwani ya MAC ya kifaa"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Tuma jina la kifaa kwa mtandao"</item>
+     <item msgid="7928900271137707489">"Usitume jina la kifaa kwa mtandao"</item>
+diff --git a/res/values-ta/arrays.xml b/res/values-ta/arrays.xml
+index 43879ad9976..befee4465f1 100644
+--- a/res/values-ta/arrays.xml
++++ b/res/values-ta/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"டேட்டா அளவிடப்பட்டது"</item>
+     <item msgid="2047166446768045816">"டேட்டா அளவிடப்படாதது"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"ரேண்டம் ஆக்கப்பட்ட MACயைப் பயன்படுத்து"</item>
+-    <item msgid="741680937828608749">"சாதன MACகைப் பயன்படுத்து"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"சாதனத்தின் பெயரை நெட்வொர்க்கிற்கு அனுப்பு"</item>
+     <item msgid="7928900271137707489">"சாதனத்தின் பெயரை அனுப்ப வேண்டாம்"</item>
+diff --git a/res/values-te/arrays.xml b/res/values-te/arrays.xml
+index f7b683efc2e..e59f52fadfe 100644
+--- a/res/values-te/arrays.xml
++++ b/res/values-te/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"డేటా కౌంట్ అవుతుంది అని పరిగణించండి"</item>
+     <item msgid="2047166446768045816">"డేటా కౌంట్ అవదు అని పరిగణించండి"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"ర్యాండమైజ్‌డ్ MACని ఉపయోగించండి"</item>
+-    <item msgid="741680937828608749">"డివైజ్ MAC అడ్రస్‌ను ఉపయోగించండి"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"నెట్‌వర్క్‌కు డివైజ్ పేరును పంపండి"</item>
+     <item msgid="7928900271137707489">"నెట్‌వర్క్‌కు డివైజ్ పేరును పంపకండి"</item>
+diff --git a/res/values-th/arrays.xml b/res/values-th/arrays.xml
+index c186761fd6b..645ee8d78c8 100644
+--- a/res/values-th/arrays.xml
++++ b/res/values-th/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"ถือว่ามีการจำกัดปริมาณอินเทอร์เน็ต"</item>
+     <item msgid="2047166446768045816">"ถือว่าไม่มีการจำกัดปริมาณอินเทอร์เน็ต"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"ใช้ MAC แบบสุ่ม"</item>
+-    <item msgid="741680937828608749">"ใช้ MAC ของอุปกรณ์"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"ส่งชื่ออุปกรณ์ไปยังเครือข่าย"</item>
+     <item msgid="7928900271137707489">"ไม่ต้องส่งชื่ออุปกรณ์ไปยังเครือข่าย"</item>
+diff --git a/res/values-tl/arrays.xml b/res/values-tl/arrays.xml
+index 59635423a2a..a9175bd584a 100644
+--- a/res/values-tl/arrays.xml
++++ b/res/values-tl/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Ituring bilang nakametro"</item>
+     <item msgid="2047166446768045816">"Ituring bilang hindi nakametro"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Gumamit ng naka-randomize na MAC"</item>
+-    <item msgid="741680937828608749">"Gamitin ang device MAC"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Ipadala ang pangalan ng device sa network"</item>
+     <item msgid="7928900271137707489">"Huwag ipadala ang pangalan ng device sa network"</item>
+diff --git a/res/values-tr/arrays.xml b/res/values-tr/arrays.xml
+index 049e0331131..70ad47d205d 100644
+--- a/res/values-tr/arrays.xml
++++ b/res/values-tr/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Sayaçlı gibi kullan"</item>
+     <item msgid="2047166446768045816">"Sayaçsız gibi kullan"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Rastgele MAC kullan"</item>
+-    <item msgid="741680937828608749">"Cihazın MAC adresini kullan"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Cihaz adını ağa gönder"</item>
+     <item msgid="7928900271137707489">"Cihaz adını ağa gönderme"</item>
+diff --git a/res/values-uk/arrays.xml b/res/values-uk/arrays.xml
+index 95d46bc4cf6..4acbb3da40c 100644
+--- a/res/values-uk/arrays.xml
++++ b/res/values-uk/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Вважати тарифікованою"</item>
+     <item msgid="2047166446768045816">"Вважати нетарифікованою"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Довільна MAC-адреса"</item>
+-    <item msgid="741680937828608749">"MAC-адреса пристрою"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Надсилати назву пристрою в мережу"</item>
+     <item msgid="7928900271137707489">"Не надсилати назву пристрою в мережу"</item>
+diff --git a/res/values-ur/arrays.xml b/res/values-ur/arrays.xml
+index 468504541a0..2533a883fed 100644
+--- a/res/values-ur/arrays.xml
++++ b/res/values-ur/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"میٹر شدہ کے بطور خیال کریں"</item>
+     <item msgid="2047166446768045816">"غیر میٹر شدہ کے بطور خیال کریں"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"‏بے ترتیب MAC استعمال کریں"</item>
+-    <item msgid="741680937828608749">"‏آلہ کا MAC استعمال کریں"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"نیٹ ورک پر آلہ کا نام بھیجیں"</item>
+     <item msgid="7928900271137707489">"نیٹ ورک پر آلہ کا نام نہ بھیجیں"</item>
+diff --git a/res/values-uz/arrays.xml b/res/values-uz/arrays.xml
+index 34c217b802d..56d963e2c96 100644
+--- a/res/values-uz/arrays.xml
++++ b/res/values-uz/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Bu – pulli tarmoq"</item>
+     <item msgid="2047166446768045816">"Bu – bepul tarmoq"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Tasodifiy MAC ishlatish"</item>
+-    <item msgid="741680937828608749">"Qurilmaning MAC manzili"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Qurilma nomi tarmoqqa yuborilsin"</item>
+     <item msgid="7928900271137707489">"Qurilma nomi tarmoqqa yuborilmasin"</item>
+diff --git a/res/values-vi/arrays.xml b/res/values-vi/arrays.xml
+index 78ee95c3bd6..da7d510e465 100644
+--- a/res/values-vi/arrays.xml
++++ b/res/values-vi/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Coi như có đo lượng dữ liệu"</item>
+     <item msgid="2047166446768045816">"Coi như không đo lượng dữ liệu"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Sử dụng MAC được sắp xếp ngẫu nhiên"</item>
+-    <item msgid="741680937828608749">"Dùng MAC của thiết bị"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Gửi tên thiết bị đến mạng"</item>
+     <item msgid="7928900271137707489">"Không gửi tên thiết bị đến mạng"</item>
+diff --git a/res/values-zh-rCN/arrays.xml b/res/values-zh-rCN/arrays.xml
+index 39fa646fc28..0408c48d72e 100644
+--- a/res/values-zh-rCN/arrays.xml
++++ b/res/values-zh-rCN/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"视为按流量计费"</item>
+     <item msgid="2047166446768045816">"视为不按流量计费"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"使用随机分配的 MAC"</item>
+-    <item msgid="741680937828608749">"使用设备 MAC"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"将设备名称发送到网络"</item>
+     <item msgid="7928900271137707489">"不要将设备名称发送到网络"</item>
+diff --git a/res/values-zh-rHK/arrays.xml b/res/values-zh-rHK/arrays.xml
+index 66afcff3508..c3c32685ab6 100644
+--- a/res/values-zh-rHK/arrays.xml
++++ b/res/values-zh-rHK/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"視為按用量收費"</item>
+     <item msgid="2047166446768045816">"視為非按用量收費"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"使用隨機 MAC"</item>
+-    <item msgid="741680937828608749">"使用裝置 MAC"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"將裝置名稱傳送至網絡"</item>
+     <item msgid="7928900271137707489">"不要將裝置名稱傳送至網絡"</item>
+diff --git a/res/values-zh-rTW/arrays.xml b/res/values-zh-rTW/arrays.xml
+index b35c7401a86..f702d37c4b0 100644
+--- a/res/values-zh-rTW/arrays.xml
++++ b/res/values-zh-rTW/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"視為計量付費"</item>
+     <item msgid="2047166446768045816">"視為非計量付費"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"使用隨機 MAC"</item>
+-    <item msgid="741680937828608749">"使用裝置 MAC"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"將裝置名稱傳送到網路"</item>
+     <item msgid="7928900271137707489">"不要將裝置名稱傳送到網路"</item>
+diff --git a/res/values-zu/arrays.xml b/res/values-zu/arrays.xml
+index 0a1acb95907..dc56add00e9 100644
+--- a/res/values-zu/arrays.xml
++++ b/res/values-zu/arrays.xml
+@@ -415,10 +415,6 @@
+     <item msgid="3779092145391320375">"Phatha njengokulinganisiwe"</item>
+     <item msgid="2047166446768045816">"Phatha njengokungalinganisiwe"</item>
+   </string-array>
+-  <string-array name="wifi_privacy_entries">
+-    <item msgid="91222619458919148">"Sebenzisa i-MAC engahleliwe"</item>
+-    <item msgid="741680937828608749">"Sebenzisa i-MAC yedivayisi"</item>
+-  </string-array>
+   <string-array name="wifi_dhcp_entries">
+     <item msgid="2532836996945493932">"Thumela igama lenethiwekhi"</item>
+     <item msgid="7928900271137707489">"Ungathumeli igama ledivayisi kunethiwekhi"</item>
+diff --git a/res/values/arrays.xml b/res/values/arrays.xml
+index f79edd61acb..9c97538477c 100644
+--- a/res/values/arrays.xml
++++ b/res/values/arrays.xml
+@@ -1112,7 +1112,7 @@
+         <item>Treat as unmetered</item>
+     </string-array>
+ 
+-    <string-array name="wifi_privacy_entries">
++    <string-array name="wifi_privacy_entries" translatable="false">
+         <item>@string/wifi_privacy_randomize_each_connection</item>
+         <item>@string/wifi_privacy_per_network_randomized_mac</item>
+         <item>@string/wifi_privacy_device_mac</item>
+diff --git a/src/com/android/settings/wifi/ConfigureWifiEntryFragment.java b/src/com/android/settings/wifi/ConfigureWifiEntryFragment.java
+index 91646917690..9ae7b4eeedb 100644
+--- a/src/com/android/settings/wifi/ConfigureWifiEntryFragment.java
++++ b/src/com/android/settings/wifi/ConfigureWifiEntryFragment.java
+@@ -82,14 +82,28 @@ public class ConfigureWifiEntryFragment extends InstrumentedFragment implements
+ 
+         setupNetworkDetailsTracker();
+         mWifiEntry = mNetworkDetailsTracker.getWifiEntry();
+-        mWifiEntry.setListener(new WifiEntry.WifiEntryCallback() {
+-            @Override
+-            public void onUpdated() {
+-                if (mWifiEntry.getConnectedState() == CONNECTED_STATE_CONNECTED) {
+-                    getActivity().finish();
++        if (mWifiEntry != null) {
++            mWifiEntry.setListener(new WifiEntry.WifiEntryCallback() {
++                @Override
++                public void onUpdated() {
++                    if (mWifiEntry != null
++                            && mWifiEntry.getConnectedState() == CONNECTED_STATE_CONNECTED) {
++                        final Activity activity = getActivity();
++                        if (activity != null) {
++                            activity.finish();
++                        }
++                    }
+                 }
+-            }
+-        });
++            });
++        }
++    }
++
++    @Override
++    public void onDetach() {
++        if (mWifiEntry != null) {
++            mWifiEntry.setListener(null);
++        }
++        super.onDetach();
+     }
+ 
+     @Override
+diff --git a/src/com/android/settings/wifi/WifiConfigController.java b/src/com/android/settings/wifi/WifiConfigController.java
+index 5abd64d0005..5491ecf1195 100644
+--- a/src/com/android/settings/wifi/WifiConfigController.java
++++ b/src/com/android/settings/wifi/WifiConfigController.java
+@@ -70,6 +70,7 @@ import com.android.settings.network.SubscriptionUtil;
+ import com.android.settings.utils.AndroidKeystoreAliasLoader;
+ import com.android.settings.widget.EnhancedSettingsSpinnerAdapter;
+ import com.android.settings.wifi.details2.WifiPrivacyPreferenceController;
++import com.android.settings.wifi.details2.WifiPrivacyPreferenceController2;
+ import com.android.settings.wifi.dpp.WifiDppUtils;
+ import com.android.settings.wifi.utils.TextInputGroup;
+ import com.android.settings.wifi.utils.TextInputValidator;
+@@ -151,8 +152,9 @@ public class WifiConfigController implements TextWatcher,
+     };
+ 
+     // Should be the same index value as wifi_privacy_entries in arrays.xml
+-    @VisibleForTesting static final int PRIVACY_SPINNER_INDEX_RANDOMIZED_MAC = 0;
+-    @VisibleForTesting static final int PRIVACY_SPINNER_INDEX_DEVICE_MAC = 1;
++    @VisibleForTesting static final int PRIVACY_SPINNER_INDEX_NON_PERSISTENT_MAC = 0;
++    @VisibleForTesting static final int PRIVACY_SPINNER_INDEX_RANDOMIZED_MAC = 1;
++    @VisibleForTesting static final int PRIVACY_SPINNER_INDEX_DEVICE_MAC = 2;
+ 
+     // Should be the same index value as wifi_dhcp_entries in arrays.xml
+     @VisibleForTesting static final int DHCP_SPINNER_INDEX_SEND_DHCP_HOST_NAME_ENABLE = 0;
+@@ -213,6 +215,7 @@ public class WifiConfigController implements TextWatcher,
+     private boolean mRequestFocus = true;
+ 
+     private String[] mLevels;
++    private String[] mPrivacyValues;
+     private int mMode;
+ 
+     private TextInputValidator mValidator = new TextInputValidator();
+@@ -270,6 +273,7 @@ public class WifiConfigController implements TextWatcher,
+         final Resources res = mContext.getResources();
+ 
+         mLevels = res.getStringArray(R.array.wifi_signal);
++        mPrivacyValues = res.getStringArray(R.array.wifi_privacy_values);
+         if (!Utils.isMobileDataCapable(mContext) || !mContext.getResources().getBoolean(
+                 com.android.internal.R.bool.config_eap_sim_based_auth_supported)) {
+             mPhase2PeapAdapter = getSpinnerAdapter(R.array.wifi_peap_phase2_entries);
+@@ -312,6 +316,8 @@ public class WifiConfigController implements TextWatcher,
+         mHiddenSettingsSpinner.setAdapter(getSpinnerAdapter(R.array.wifi_hidden_entries));
+         mPrivacySettingsSpinner = mView.findViewById(R.id.privacy_settings);
+         mPrivacySettingsSpinner.setAdapter(getSpinnerAdapter(R.array.wifi_privacy_entries));
++        mPrivacySettingsSpinner.setSelection(
++                getPrivacySpinnerPosition(WifiEntry.PRIVACY_RANDOMIZED_MAC));
+         mDhcpSettingsSpinner = mView.findViewById(R.id.dhcp_settings);
+         mDhcpSettingsSpinner.setAdapter(getSpinnerAdapter(R.array.wifi_dhcp_entries));
+         if (mWifiManager.isConnectedMacRandomizationSupported()) {
+@@ -342,9 +348,21 @@ public class WifiConfigController implements TextWatcher,
+                         ? HIDDEN_NETWORK
+                         : NOT_HIDDEN_NETWORK);
+ 
+-                mPrivacySettingsSpinner.setSelection(
+-                        config.macRandomizationSetting == WifiConfiguration.RANDOMIZATION_PERSISTENT
+-                        ? PRIVACY_SPINNER_INDEX_RANDOMIZED_MAC : PRIVACY_SPINNER_INDEX_DEVICE_MAC);
++                final int privacy;
++                switch (config.macRandomizationSetting) {
++                    case WifiConfiguration.RANDOMIZATION_NONE:
++                        privacy = WifiEntry.PRIVACY_DEVICE_MAC;
++                        break;
++                    case WifiConfiguration.RANDOMIZATION_NON_PERSISTENT:
++                        privacy = WifiEntry.PRIVACY_NON_PERSISTENT_MAC;
++                        break;
++                    case WifiConfiguration.RANDOMIZATION_PERSISTENT:
++                    case WifiConfiguration.RANDOMIZATION_AUTO:
++                    default:
++                        privacy = WifiEntry.PRIVACY_RANDOMIZED_MAC;
++                        break;
++                }
++                mPrivacySettingsSpinner.setSelection(getPrivacySpinnerPosition(privacy));
+ 
+                 mDhcpSettingsSpinner.setSelection(
+                         config.isSendDhcpHostnameEnabled()
+@@ -813,10 +831,10 @@ public class WifiConfigController implements TextWatcher,
+         }
+ 
+         if (mPrivacySettingsSpinner != null) {
+-            config.macRandomizationSetting = mPrivacySettingsSpinner.getSelectedItemPosition()
+-                    == PRIVACY_SPINNER_INDEX_RANDOMIZED_MAC
+-                    ? WifiConfiguration.RANDOMIZATION_PERSISTENT
+-                    : WifiConfiguration.RANDOMIZATION_NONE;
++            final int prefMacValue = getPrivacyValueFromSpinnerPosition(
++                    mPrivacySettingsSpinner.getSelectedItemPosition());
++            config.macRandomizationSetting = WifiPrivacyPreferenceController2
++                    .translatePrefValueToWifiConfigSetting(prefMacValue);
+         }
+ 
+         if (mDhcpSettingsSpinner != null) {
+@@ -1815,6 +1833,35 @@ public class WifiConfigController implements TextWatcher,
+         return accessibleEntries;
+     }
+ 
++    private int getPrivacySpinnerPosition(int privacyValue) {
++        if (mPrivacyValues != null) {
++            final String target = Integer.toString(privacyValue);
++            for (int i = 0; i < mPrivacyValues.length; i++) {
++                if (target.equals(mPrivacyValues[i])) {
++                    return i;
++                }
++            }
++            final String defaultValue = Integer.toString(WifiEntry.PRIVACY_RANDOMIZED_MAC);
++            for (int i = 0; i < mPrivacyValues.length; i++) {
++                if (defaultValue.equals(mPrivacyValues[i])) {
++                    return i;
++                }
++            }
++        }
++        return 0;
++    }
++
++    private int getPrivacyValueFromSpinnerPosition(int position) {
++        if (mPrivacyValues != null && position >= 0 && position < mPrivacyValues.length) {
++            try {
++                return Integer.parseInt(mPrivacyValues[position]);
++            } catch (NumberFormatException e) {
++                Log.w(TAG, "Invalid wifi_privacy_values entry at position " + position, e);
++            }
++        }
++        return WifiEntry.PRIVACY_RANDOMIZED_MAC;
++    }
++
+     /**
+      * Provides a validator to verify that the Wi-Fi configuration is ready.
+      */
+diff --git a/src/com/android/settings/wifi/WifiConfigController2.java b/src/com/android/settings/wifi/WifiConfigController2.java
+index 4e0ac008a0f..2e5d4caa27d 100644
+--- a/src/com/android/settings/wifi/WifiConfigController2.java
++++ b/src/com/android/settings/wifi/WifiConfigController2.java
+@@ -228,6 +228,7 @@ public class WifiConfigController2 implements TextWatcher,
+     private StaticIpConfiguration mStaticIpConfiguration = null;
+ 
+     private String[] mLevels;
++    private String[] mPrivacyValues;
+     private final int mMode;
+     private final boolean mHideMeteredAndPrivacy;
+     private final WifiManager mWifiManager;
+@@ -290,6 +291,7 @@ public class WifiConfigController2 implements TextWatcher,
+         final Resources res = mContext.getResources();
+ 
+         mLevels = res.getStringArray(R.array.wifi_signal);
++        mPrivacyValues = res.getStringArray(R.array.wifi_privacy_values);
+         if (!Utils.isMobileDataCapable(mContext) || !mContext.getResources().getBoolean(
+                 com.android.internal.R.bool.config_eap_sim_based_auth_supported)) {
+             mPhase2PeapAdapter = getSpinnerAdapter(R.array.wifi_peap_phase2_entries);
+@@ -338,6 +340,8 @@ public class WifiConfigController2 implements TextWatcher,
+         if (!mHideMeteredAndPrivacy && mWifiManager.isConnectedMacRandomizationSupported()) {
+             mPrivacySettingsSpinner = mView.findViewById(R.id.privacy_settings);
+             mPrivacySettingsSpinner.setAdapter(getSpinnerAdapter(R.array.wifi_privacy_entries));
++            mPrivacySettingsSpinner.setSelection(
++                    getPrivacySpinnerPosition(WifiEntry.PRIVACY_RANDOMIZED_MAC));
+             if (Flags.androidVWifiApi()) {
+                 mDhcpSettingsSpinner = mView.findViewById(R.id.dhcp_settings);
+                 mDhcpSettingsSpinner.setAdapter(getSpinnerAdapter(R.array.wifi_dhcp_entries));
+@@ -398,7 +402,8 @@ public class WifiConfigController2 implements TextWatcher,
+                 if (mPrivacySettingsSpinner != null) {
+                     final int prefMacValue = WifiPrivacyPreferenceController2
+                             .translateWifiEntryPrivacyToPrefValue(mWifiEntry.getPrivacy());
+-                    mPrivacySettingsSpinner.setSelection(prefMacValue);
++                    mPrivacySettingsSpinner.setSelection(
++                            getPrivacySpinnerPosition(prefMacValue));
+                 }
+ 
+                 if (mDhcpSettingsSpinner != null) {
+@@ -880,9 +885,10 @@ public class WifiConfigController2 implements TextWatcher,
+         }
+ 
+         if (mPrivacySettingsSpinner != null) {
++            final int prefMacValue = getPrivacyValueFromSpinnerPosition(
++                    mPrivacySettingsSpinner.getSelectedItemPosition());
+             config.macRandomizationSetting = WifiPrivacyPreferenceController2
+-                    .translatePrefValueToWifiConfigSetting(mPrivacySettingsSpinner
+-                            .getSelectedItemPosition());
++                    .translatePrefValueToWifiConfigSetting(prefMacValue);
+         }
+ 
+         if (mDhcpSettingsSpinner != null) {
+@@ -1994,6 +2000,35 @@ public class WifiConfigController2 implements TextWatcher,
+         return spinner;
+     }
+ 
++    private int getPrivacySpinnerPosition(int privacyValue) {
++        if (mPrivacyValues != null) {
++            final String target = Integer.toString(privacyValue);
++            for (int i = 0; i < mPrivacyValues.length; i++) {
++                if (target.equals(mPrivacyValues[i])) {
++                    return i;
++                }
++            }
++            final String defaultValue = Integer.toString(WifiEntry.PRIVACY_RANDOMIZED_MAC);
++            for (int i = 0; i < mPrivacyValues.length; i++) {
++                if (defaultValue.equals(mPrivacyValues[i])) {
++                    return i;
++                }
++            }
++        }
++        return 0;
++    }
++
++    private int getPrivacyValueFromSpinnerPosition(int position) {
++        if (mPrivacyValues != null && position >= 0 && position < mPrivacyValues.length) {
++            try {
++                return Integer.parseInt(mPrivacyValues[position]);
++            } catch (NumberFormatException e) {
++                Log.w(TAG, "Invalid wifi_privacy_values entry at position " + position, e);
++            }
++        }
++        return WifiEntry.PRIVACY_RANDOMIZED_MAC;
++    }
++
+     /**
+      * Provides a validator to verify that the Wi-Fi configuration is ready.
+      */
+-- 
+2.98.0
+
