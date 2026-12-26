@@ -76,6 +76,16 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K) に **Android 15 (カスタムROM : 
    * 不意のベースバンド書き換えや競合を防ぐため、`sony-modem-switcher` サービスの自動起動停止および `OpenCustomizationSelector`（モデム切り替え機能）をオミット・無効化。
 5. **KernelSU（KernelSU Next）のデフォルト非搭載**:
    * ビルド時に `WITH_KSU=true` を明示しない限りカーネル組み込みを行わない構成とし、標準リリースではオミット（標準のクリーンなカーネル状態を維持）。
+6. **カーネル 4.4 機能バックポート・ハードニング（`kernel/sony/msm8998`）**:
+   * `cgroup v2 freezer`（`cgroup.freeze`）・`BINDER_FREEZE` / `BINDER_GET_FROZEN_INFO`・oneway spam 検出・`binderfs`（SELinux `genfs` 対応、`CONFIG_ANDROID_BINDERFS=y`）をバックポート。
+   * PSI（Pressure Stall Information）有効化・in-kernel LMK 無効化および `lmkd` 向け `vmstat` / `/proc/<pid>/status` 出力拡張。
+   * TCP BBR 輻輳制御・FQ qdisc デフォルト化、`clsact` qdisc / `NET_EGRESS`、`qcacld-3.0` WPA3 SoftAP（RSNXE EID 244）および PMF 修正。
+   * ストック CPU/GPU 電圧・CPR・周波数テーブル復元、`clearpad` タッチ / `fpc1145` 指紋ウェイク修正、`pstore`/`pmsg` 拡張、`cpuset_v2_mode`、`memfd` future-write sealing、ION キャッシュ操作境界検証、defconfig ハードニング（`ARCH_MMAP_RND_BITS=24`、`MODULE_SIG_FORCE`、`BPF_UNPRIV_DEFAULT_OFF`、未使用 Netfilter / PPP / L2TP / CoreSight / F2FS / I/O スケジューラ無効化等）。
+   * ※ eBPF 4.19 バックポート / `ro.bpf.kver_override=4.19.0` / BTF は、Android 15 の `NetBpfLoad` が Linux 4.4 のまま動作するため意図的に対象外としています。
+7. **デバイス設定・電源・SELinux ハードニング（`yoshino-common` / `lilac`）**:
+   * `ueventd.rc` による TA パーティション権限設定、`fstab.yoshino` UFS ストレージ寿命参照先指定、`WifiOverlay` の WPA3-SAE SoftAP 有効化、`ro.vendor.sensors.smd=true`（Deep Doze）、既定起動 ADB 無効化、`loglevel=4` / `oops=panic` / QCOM download mode 無効化、不要 init RC エントリ整理。
+   * `cpuset` マスクのサーマルホットプラグ順整合・`schedtune.boost` 初期値同期、`powerhint.json` 整理（GPU 180MHz・`LAUNCH` 2s・`AUDIO_STREAMING_LOW_LATENCY`・`LOW_POWER` 追加・no-op 削除）、`power_profile.xml` への `cpu.scaling_step_power` 追加。
+   * SELinux / 権限ハードニング（`hwbinder`/`vndbinder` および `ion_device` への `allowxperm` / `neverallowxperm` 制限、FastRPC `qdsp`/`xdsp`/`dsp` への `neverallow`、debugfs `0750`・センサノード `0660`・未使用 init/debugfs/kgsl ルール整理）。
 
 ---
 
@@ -101,13 +111,16 @@ repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 ```
 
 ### 4. ビルドシステムおよびフレームワークへのパッチ適用
-`device/sony/lilac/patches/` 配下に格納されている 12 個の必須パッチを適用します。
+`device/sony/lilac/patches/` 配下に格納されている 19 個のパッチ（12 リポジトリ）を適用します。
 ```bash
 # build/make
 git -C build/make am ${PWD}/device/sony/lilac/patches/build_make/*.patch
 
 # build/soong
 git -C build/soong am ${PWD}/device/sony/lilac/patches/build_soong/*.patch
+
+# device/qcom/sepolicy-legacy-um
+git -C device/qcom/sepolicy-legacy-um am ${PWD}/device/sony/lilac/patches/device_qcom_sepolicy-legacy-um/*.patch
 
 # frameworks/base
 git -C frameworks/base am ${PWD}/device/sony/lilac/patches/frameworks_base/*.patch
@@ -118,11 +131,23 @@ git -C frameworks/native am ${PWD}/device/sony/lilac/patches/frameworks_native/*
 # frameworks/opt/telephony
 git -C frameworks/opt/telephony am ${PWD}/device/sony/lilac/patches/frameworks_opt_telephony/*.patch
 
+# hardware/interfaces
+git -C hardware/interfaces am ${PWD}/device/sony/lilac/patches/hardware_interfaces/*.patch
+
+# hardware/qcom-caf/msm8998/media
+git -C hardware/qcom-caf/msm8998/media am ${PWD}/device/sony/lilac/patches/hardware_qcom-caf_msm8998_media/*.patch
+
 # packages/modules/Wifi
 git -C packages/modules/Wifi am ${PWD}/device/sony/lilac/patches/packages_modules_Wifi/*.patch
 
 # packages/apps/TilesWallpaper
 git -C packages/apps/TilesWallpaper am ${PWD}/device/sony/lilac/patches/packages_apps_TilesWallpaper/*.patch
+
+# system/memory/libmeminfo
+git -C system/memory/libmeminfo am ${PWD}/device/sony/lilac/patches/system_memory_libmeminfo/*.patch
+
+# system/vold
+git -C system/vold am ${PWD}/device/sony/lilac/patches/system_vold/*.patch
 ```
 
 ### 5. ビルド実行
@@ -137,20 +162,31 @@ mka bacon
 ## 適用パッチ一覧（概要）
 * **`build_make`**: `avb_avb` が存在しない環境で `avbtool` へフォールバックさせる修正。
 * **`build_soong`**: Soong 定義イメージを使用しない場合に `fsgen` の内部モジュール生成をスキップする修正。
-- **`frameworks_base`**:
+* **`device_qcom_sepolicy-legacy-um`**: `untrusted_app` / `isolated_app` からの `qdsp_device` / `npu_device` 直接アクセスを制限する修正（`lilac` 側 `untrusted_app_hardening.te` の `neverallow` と対）。
+* **`frameworks_base`**:
   * `debug.hwui.wait_for_gpu_completion` プロパティの読み込みをサポート（描画完了同期待ちによる競合回避）。
   * ウィンドウ、トランジション、および Animator アニメーションスケールの初期値を 0 倍（無効化）に設定。
   * SystemUI における音量ダイアログ（ボリュームオーバーレイ）のセンタリング表示対応。
-- **`frameworks_native`**:
+  * `SettingsProvider` で `animator_duration_scale` の初期値 0 とアップグレード時移行を適用。
+  * `CachedAppOptimizer` の `use_compaction` 既定値を無効化。
+  * `CpuPowerStatsCollector` で BPF 非対応環境向けに `/proc/uid_time_in_state` フォールバックを追加。
+* **`frameworks_native`**:
   * `SurfaceFlinger` の `captureScreenshot` における `RenderArea` 参照の解放後使用（Use-After-Free）を修正。
 * **`frameworks_opt_telephony`**:
   * シングル SIM 端末における不要な `setPreferredDataModem` 呼び出しをスキップ。
   * レガシー HAL との互換性維持のための `RadioState` マッピング修正。
-- **`packages_modules_Wifi`**:
+* **`hardware_interfaces`**:
+  * Audio HAL `StreamIn` の microphone direction / field dimension で `NOT_SUPPORTED` を返却。
+* **`hardware_qcom-caf_msm8998_media`**:
+  * `OMX.qti.audio.decoder.alac.sw` 登録および linear HEVC 10bit->8bit dither オプション追加。
+* **`packages_modules_Wifi`**:
   * レガシー Wi-Fi チップセット非対応による `getCachedScanData failed (code 4)` の頻回なログ出力を抑止。
-
-- **`packages_apps_TilesWallpaper`**:
+* **`packages_apps_TilesWallpaper`**:
   * Adreno 540 環境における GPU フォールト・VBO 処理・シェーダー描画の修正、および不要な明示的 `glFlush` 呼び出しの除去による描画パイプラインの安定化。
+* **`system_memory_libmeminfo`**:
+  * `/sys/fs/bpf/map_gpuMem_gpu_mem_total_map` 不在時の事前スキップ（Linux 4.4 環境での不要な BPF エラー抑止）。
+* **`system_vold`**:
+  * `is_metadata_wrapped_key_supported()` における `metadata` fstab エントリの NULL チェック追加。
 
 ---
 
@@ -166,5 +202,7 @@ Special thanks to all the upstream developers and communities whose dedicated wo
   * カスタマイズ性に優れた ROM 本体の提供 / Providing a highly customizable and clean ROM
 * **[justinlin099 (Justin Lin)](https://github.com/justinlin099) 氏**
   * Xperia XZ1 Compact (Lilac / SO-02K) 向けデバイスツリーの構築・メンテナンスおよび成果の公開 / Maintaining and sharing device trees for Xperia XZ1 Compact (Lilac / SO-02K)
+* **[sunplex07](https://github.com/sunplex07) 氏**
+  * msm8998 / Xperia XZ1 Compact (Lilac) 向けカーネルバックポート・DTS/ドライバ修正の公開 / Publishing msm8998 / lilac kernel backports and DTS/driver fixes
 * **Sony Open Devices プロジェクトおよび Xperia 開発コミュニティの皆様**
   * Sony Open Devices Project and the Xperia development community
