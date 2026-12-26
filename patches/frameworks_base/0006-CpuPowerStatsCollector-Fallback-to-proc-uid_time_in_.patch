@@ -1,4 +1,4 @@
-From ee3d3ea7f279c232b004cb64c4e0dab25c6da9fa Mon Sep 17 00:00:00 2001
+From ad1d98427e652fc55f31c04b0f9981059ea66e55 Mon Sep 17 00:00:00 2001
 From: Takuro <ssk.ktai@gmail.com>
 Date: Tue, 22 Dec 2026 12:08:41 +0900
 Subject: [PATCH] CpuPowerStatsCollector: Fallback to /proc/uid_time_in_state
@@ -12,7 +12,7 @@ Change-Id: I54af53a77227124c07d45c8f6d3d93d043e4057a
  1 file changed, 171 insertions(+), 4 deletions(-)
 
 diff --git a/services/core/java/com/android/server/power/stats/CpuPowerStatsCollector.java b/services/core/java/com/android/server/power/stats/CpuPowerStatsCollector.java
-index 1ce9f9cf6f6f..00f6e6966052 100644
+index dd6484dad812..6cba9161404a 100644
 --- a/services/core/java/com/android/server/power/stats/CpuPowerStatsCollector.java
 +++ b/services/core/java/com/android/server/power/stats/CpuPowerStatsCollector.java
 @@ -21,6 +21,8 @@ import android.os.BatteryConsumer;
@@ -94,7 +94,7 @@ index 1ce9f9cf6f6f..00f6e6966052 100644
 -                mTempCpuTimeByScalingStep, mTempUidStats);
 +        long newTimestampNanos;
 +        if (mUseProcfsFallback) {
-+            newTimestampNanos = readCpuStatsFromProcfs(elapsedRealtimeMs,
++            newTimestampNanos = readCpuStatsFromProcfs(mClock.elapsedRealtime(),
 +                    mLayout.getScalingStepToPowerBracketMap(),
 +                    mTempCpuTimeByScalingStep, mTempUidStats);
 +        } else {
@@ -109,7 +109,7 @@ index 1ce9f9cf6f6f..00f6e6966052 100644
              mCpuTimeByScalingStep[step] = mTempCpuTimeByScalingStep[step];
          }
  
-@@ -407,10 +434,150 @@ public class CpuPowerStatsCollector extends PowerStatsCollector {
+@@ -408,10 +435,150 @@ public class CpuPowerStatsCollector extends PowerStatsCollector {
          }
      }
  
