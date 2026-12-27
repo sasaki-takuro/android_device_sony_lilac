@@ -23,5 +23,5 @@ persist.vendor.radio.volte_switch=1
 persist.vendor.radio.imsregrequired=1
 
 # Graphics / HWUI
-debug.hwui.wait_for_gpu_completion=true
+debug.hwui.wait_for_gpu_completion=false
 
