@@ -5,7 +5,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 
 - **対象端末**: Xperia XZ1 Compact（NTTドコモ SO-02K / `lilac_dcm`）
 - **ベースOS**: LineageOS 24.0（Android 17 / Build ID: `CP2A.260605.016` / 非公式・Unofficial）
-- **カーネル**: Linux `4.4.302`（`msm8998` / 確認時点 HEAD: `1388f12d4505`）
+- **カーネル**: Linux `4.4.302`（`msm8998` / 確認時点 HEAD: `4ef2bf244425`）
 - **最新リリース（Pre-release）**: [`lineage_lilac_dcm-signed-20261225-r3`](https://github.com/sasaki-takuro/android_device_sony_lilac/releases/tag/lineage_lilac_dcm-signed-20261225-r3)（target: `lineage-24.0-dcm-stable`）
 - **構成ライン**: `[Unofficial] [BETA] LineageOS 24.0 Android 17 for SO-02K (lilac_dcm) - 20261219` をベースに、検証用の `lineage-24.0-dcm` から分離して立ち上げた安定版ライン（`lineage-24.0-dcm-stable` / 不要機能の削減・最小構成）
 - **開発ステータス**: **Beta（未検証項目あり / 常用非推奨）**
@@ -96,6 +96,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
   - `BINDER_FREEZE`、`BINDER_GET_FROZEN_INFO`、`BR_ONEWAY_SPAM_SUSPECT`、`BR_TRANSACTION_PENDING_FROZEN`（`kernel/sony/msm8998/include/uapi/linux/android/binder.h`）。
   - `CONFIG_ANDROID_BINDERFS=y`、`kernel/sony/msm8998/security/selinux/hooks.c` で `"binder"` に `SE_SBGENFS` を付与、`system/sepolicy/private/system_server.te` で `binderfs_logs` / `binderfs_logs_stats` の読取許可を確認済み。`CachedAppOptimizer.java` では `mBinderMonitorEnabled` が `false` の場合に `BINDER_ERROR_MSG` → `binderErrorInternal()` 経路へ入る分岐（実機での発火実績は未確認）。
   - 追加修正（`SO-02K` 実機確認済み、`c95839c39a15`）: `BINDER_GET_FROZEN_INFO` の `info->sync_recv` bit 1（`TXNS_PENDING_WHILE_FROZEN`）返却を追加し、`BINDER_WORK_RETURN_ERROR` の `binder_stat_br()` 集計を `e->cmd = BR_OK` 代入前の `cmd` に修正。`features/oneway_spam_detection` および `binder_logs/*_hashed` / `binder_logs/proc/` は様子見（現時点の `userdebug` 検証環境では支障未確認）。
+  - 追加バックポート（`9aae599e6f38`, `916bb7ce1f33`）: `BC_REQUEST_FREEZE_NOTIFICATION` / `BC_CLEAR_FREEZE_NOTIFICATION` / `BC_FREEZE_NOTIFICATION_DONE` / `BR_FROZEN_BINDER` / `BR_CLEAR_FREEZE_NOTIFICATION_DONE` および `/dev/binderfs/features/freeze_notification` をバックポートし、`is_frozen` 中に `proc->todo` 待機をブロックしないよう修正。
   - `defconfig` で `# CONFIG_FTRACE is not set` のほか、`CONFIG_DEBUG_ALIGN_RODATA`、`CONFIG_KSM`、`CONFIG_F2FS_FS`、`CONFIG_IOSCHED_MAPLE` 等の不要・デバッグ系設定を無効化。
   - 監査結果（`SO-02K` 実機確認済み）: `rmnet_data` の `mac_header` 補正・`ctnetlink` の `IPS_DYING` / `ENOENT`・`tracefs` / `traced` / `vold` / `lmkd` の動作は整合。重複していた `# CONFIG_KSM is not set` を削除（`b87b67f61a5f`）。`clsact` egress（`ffff:fff3` / 464XLAT 等）の実パケット転送は未検証。`init.yoshino.rc` の旧 LMK sysfs 書き込み残存は後述の P3-A で削除済み。
 - **PSI・TCP BBR・`epoll_pwait2`**:
@@ -142,6 +143,20 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
     - ZRAM: 3 GiB（`3221225472` B）、`comp_algorithm`: `[lz4]`
     - `sda` I/O スケジューラ: `noop deadline [cfq]`（`fiops` / `zen` なし）
     - `vmpressure` `allocstall_threshold`: `70`
+- **Multi-Gen LRU（MGLRU / zone-based 実装）**:
+  - `kernel/sony/msm8998`（`5c58a30b4c65`〜`b21a37637cb6`, `4ef2bf244425`）: 上流 Linux の Multi-Gen LRU 設計（Yu Zhao, Google LLC）を参考に、Linux 4.4 の zone 単位 `lruvec` 向けに `mm/lru_gen.c` として新規実装（`SPDX-License-Identifier: GPL-2.0` および上流設計クレジット記載済み、`4ef2bf244425`）。`lineage-msm8998-yoshino-lilac_dcm_defconfig` にて `CONFIG_LRU_GEN=y`・`CONFIG_LRU_GEN_ENABLED=y` を有効化（起動時既定 `enabled=0x0003`: コア aging/eviction + ページテーブルウォーク / 64 PTE look-around・`!CONFIG_ARM64_HW_AFDBM` 向けバッチ TLB flush・`mm/workingset.c` のファイルキャッシュ refault 連携・4.4 kswapd/direct reclaim 整合の `min_ttl_ms` 保護）。あわせて `fs/fuse/dev.c` の `fuse_check_page()` における `PG_workingset` / `LRU_GEN_MASK` / `LRU_REFS_MASK` 除外マスクを整合（`edeeba82e136`）。
+  - 制御・確認ノード: `/sys/kernel/mm/lru_gen/{enabled,min_ttl_ms}`（`0x0` / `0x1` / `0x3` のランタイム切替対応、HW AF 更新が必要な non-leaf young bit `0x4` は未対応で `-EOPNOTSUPP`）および `/sys/kernel/debug/lru_gen`。
+  - `device/sony/yoshino-common`（`f075cb4b`）: `config/init/init.yoshino.rc` の `on property:sys.boot_completed=1` で `/sys/kernel/mm/lru_gen/min_ttl_ms` へ `1000` を設定し、`sepolicy/vendor/{file.te,genfs_contexts,vendor_init.te}` で `sysfs_lru_gen_min_ttl_ms` ラベルおよび `vendor_init` 書込許可を追加。
+  - 制約: anon workingset refault および `0x4`（non-leaf young bit）は未実装。`CONFIG_LRU_GEN=y` は `lilac_dcm_defconfig` のみ有効（非 DCM `lilac_defconfig` は未設定）。
+- **Util Clamping（uclamp / タスク単位）および PowerHAL ADPF（`SO-02K` 実機検証済み）**:
+  - `kernel/sony/msm8998`（`a8129e7906b6`, `6967976695bb`）: `lineage-msm8998-yoshino-lilac_dcm_defconfig` にて `CONFIG_UCLAMP_TASK=y`・`CONFIG_UCLAMP_BUCKETS_COUNT=20` を有効化。Phase 1（`a8129e7906b6`）で `struct sched_attr` VER1（56 B、`sched_util_{min,max}`）・`SCHED_FLAG_KEEP_ALL`・`SCHED_FLAG_UTIL_CLAMP`・`sched_reset_on_fork` 時の `uclamp_fork()` リセット・`/proc/sys/kernel/sched_util_clamp_{min,max}`（既定 `0` / `1024`）を実装し、Phase 2（`6967976695bb`）で `rq` バケット追跡、`fair` / `rt` / `cpufreq_schedutil`（1.25x headroom 適用後の uclamp 制約およびリモート CPU `sugov_get_util` 対応）統合、および `/proc/sched_debug` 出力を追加。
+  - カーネル実機確認（`SO-02K`）: `uclamp_min=512` での軽負荷タスク BIG コア移行（`cpu4/6/7`）および `policy4=1267200〜1344000` 引き上げ（既定 `0` では `806400` 維持）、`uclamp_max=256` でのビジーループ `policy4=806400` 頭打ち、`dmesg` に `uclamp_rq_` 系 `WARN_ON_ONCE` / `BUG` / `Oops` なしを確認済み。
+  - `device/sony/yoshino-common`（`8043086b`）: `vendor.prop` に `vendor.powerhal.adpf.{rate=16666666,uclamp=true,uclamp_min.high_limit=512,uclamp_min.low_limit=0,uclamp_min.granularity=5}` を設定して既存 AIDL V2 PowerHAL（`android.hardware.power-service.yoshino-libperfmgr`）の ADPF を有効化。`PowerSessionManager.{cpp,h}` から cgroup uclamp 非対応環境で空振りする `ResetUclampGrp` / `NoResetUclampGrp` の `SetTaskProfiles` 呼び出しを削除、`Power::dump()` に `AdpfRateNs` 出力を追加し、`sepolicy/vendor/hal_power_default.te` に `mlstrustedsubject`・`self:capability sys_nice`・`{ appdomain system_server }:process setsched` を追加。
+  - PowerHAL 実機確認（`SO-02K` / SELinux `Enforcing`）: `Power::dump()`（`HintManager Running: true` / `AdpfRateNs: 16666666`）、`dumpsys performance_hint`（`HintSessionPreferredRate: 16666666` / `Hint Session Support: true`）、起動直後からの `com.android.systemui` セッション、`debug.hwui.use_hint_manager=true` 一時設定時の HWUI セッション生成、`avc: denied` および PowerHAL エラーログ 0 件を確認済み。
+  - 制約・注意事項:
+    - タスク単位の `sched_setattr` ベースであり、cgroup 単位 uclamp（`CONFIG_UCLAMP_TASK_GROUP` / `/dev/cpuctl/*/cpu.uclamp.*`）は未実装（`/vendor/etc/cgroups.json` は `schedtune` の `cgroups_28.json` を維持）。
+    - PowerHAL は AIDL V2 構成のため、`debug.hwui.use_hint_manager` は既定 `false` 維持（V2 既定 PID の初期ブースト／`sPidIInit` による電力・発熱増および V4 `setThreads`/`sendHint` 非対応を考慮）。SurfaceFlinger ADPF（`debug.sf.enable_adpf_cpu_hint`）も V2 の `sendHint` 非対応のため既定 `false` 維持。
+    - `CONFIG_UCLAMP_TASK=y` は `lilac_dcm_defconfig` のみ有効（非 DCM `lilac_defconfig` は未設定）。
 
 ---
 
@@ -182,8 +197,8 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 ---
 
 ## 動作確認状況（Beta）
-- **動作確認済み（基本動作）**: 起動（SELinux `Enforcing`）、テレフォニー、Wi-Fi、Bluetooth、カメラ、オーディオ（スピーカー/BT）、センサー（`ro.vendor.sensors.smd=true` 認識確認済み、移動時発火は未確認）、GPS（許容範囲）、USB（ADB/MTP）、Wi-Fi テザリング / SoftAP（`wlan2`・BPF オフロード・`rmnet_data0` 上流で実通信確認済み、WPA2 / WPA3 / WPA2+WPA3 移行モードの SoftAP 動作を `SO-02K` 実機で確認済み）、USB テザリング（`rndis0`・`rmnet_data0` 上流で実通信確認済み）、バッテリーセーバー（`LOW_POWER` ヒントによる CPU/GPU クランプ確認済み）、充電・ディープスリープ（Deep Doze は 2 時間静止放置で確認済み、移動時解除・長期消費電力は未確認）
-- **未確認**: NFC / FeliCa、SMD 移動検知による Deep Doze 解除、有線イヤホン、microSD、通知 LED 点滅、長期安定性
+- **動作確認済み（基本動作）**: 起動（SELinux `Enforcing`）、テレフォニー、Wi-Fi、Bluetooth、カメラ、オーディオ（スピーカー/BT）、センサー（`ro.vendor.sensors.smd=true` 認識確認済み、移動時発火は未確認）、GPS（許容範囲）、USB（ADB/MTP）、Wi-Fi テザリング / SoftAP（`wlan2`・BPF オフロード・`rmnet_data0` 上流で実通信確認済み、WPA2 / WPA3 / WPA2+WPA3 移行モードの SoftAP 動作を `SO-02K` 実機で確認済み）、USB テザリング（`rndis0`・`rmnet_data0` 上流で実通信確認済み）、バッテリーセーバー（`LOW_POWER` ヒントによる CPU/GPU クランプ確認済み）、uclamp / PowerHAL ADPF（`sched_setattr` 周波数・BIG 移行、`dumpsys performance_hint`、Enforcing 無エラー確認済み）、充電・ディープスリープ（Deep Doze は 2 時間静止放置で確認済み、移動時解除・長期消費電力は未確認）
+- **未確認**: NFC / FeliCa、SMD 移動検知による Deep Doze 解除、有線イヤホン、microSD、通知 LED 点滅、Binder `freeze_notification` の実機発火、MGLRU・uclamp / ADPF の長期安定性および待機・実使用消費電力（SystemUI 常駐セッションの待機時 stale 復帰や CPU hotplug 後の `uclamp` バケット整合を含む）
 - **対象外**: IPv6 テザリング
 - **既知の制限（BPF/eBPF 監査結果・全項目現状維持）**: Linux 4.4 非対応・カーネル構成のため、`SO-02K` のコールドブート直後ログで、以下の BPF オブジェクトのロード失敗を確認しています（`NetBpfLoad` は `btf:0` で成功、`netd` cgroup 系 11 プログラムのアタッチ（うち LNP / Loopback データパスは `4.19`/`API(T)` のため未実行、`connect4/6`・`udp4/6_sendmsg`・`udp4/6_recvmsg` の 6 本は `BPF_ALLOW` スタブ）・`lmkd` の PSI 監視登録・`vmstats` フォールバックも確認済み）。いずれもクラッシュ・再起動ループ・高頻度ログスパムは確認されておらず、フォールバックや安全終了で収束しているため、緊急修正なし（現状維持）としています。
   - `BpfLoader-rs`（失敗 9 件 / `/system/etc/bpf` 配下全 11 件）: 以下の 9 件はいずれも `os error 22` / `3` / `2` でロード失敗（統計・計測系以外に FUSE-BPF やメモリイベント通知系を含む）。なお残り 2 件のうち `bpfRingbufProg.bpf` は `critical: true` としてロード成功、`lock_contention/bpfLockContention.bpf` は `KVER_6_1` / フラグ条件によりスキップ。
