@@ -9,8 +9,8 @@
     <item name="wifi.on">1.64</item>
     <item name="wifi.active">87.43</item>
     <item name="wifi.scan">268.24</item>
-    <item name="dsp.audio">21.94</item>
-    <item name="dsp.video">240.74</item>
+    <item name="audio">21.94</item>
+    <item name="video">240.74</item>
     <item name="camera.avg">495.99</item>
     <item name="camera.flashlight">58.42</item>
     <item name="radio.active">85.49</item>
