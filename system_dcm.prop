@@ -1,10 +1,6 @@
 ### USB
 ro.vendor.usb.pid_suffix=1F4
 
-### DISPLAY
-# Skip HDR Tone map on Lilac
-sys.hwc_disable_hdr=1
-
 ### RADIO
 ro.telephony.default_network=9
 
@@ -23,18 +19,11 @@ ro.semc.version.fs_revision=47.1.F.1.105
 ro.semc.product.name=Xperia XZ1 Compact
 ro.semc.product.device=G84
 
-# Tell SurfaceFlinger not to rely on ConfigStore
-android.hardware.configstore.1.0-service=0
-
 # Android 16 Kernel 4.4 Compatibility
 ro.bpf.kver_override=4.19.0
 
-# Disable UBWC on framebuffer and Android 16 RenderEngine features causing Adreno 540 faults
-debug.gralloc.enable_fb_ubwc=0
-debug.hwui.renderer=skiagl
-debug.renderengine.backend=skiagl
+# Disable RenderEngine Graphite Vulkan backend on Adreno 540
 debug.renderengine.graphite=false
-persist.sys.sf.disable_blurs=1
 
 # Default USB config (ADB disabled on boot)
 persist.sys.usb.config=mtp
