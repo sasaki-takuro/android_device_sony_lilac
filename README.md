@@ -5,7 +5,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 
 - **対象端末**: Xperia XZ1 Compact（NTTドコモ SO-02K / `lilac_dcm`）
 - **ベースOS**: LineageOS 24.0（Android 17 / Build ID: `CP2A.260605.016` / 非公式・Unofficial）
-- **カーネル**: Linux `4.4.302`（`msm8998` / 確認時点 HEAD: `4ef2bf244425`）
+- **カーネル**: Linux `4.4.302`（`msm8998` / 確認時点 HEAD: `26413ac7a30c`）
 - **最新リリース（Pre-release）**: [`lineage_lilac_dcm-signed-20261225-r3`](https://github.com/sasaki-takuro/android_device_sony_lilac/releases/tag/lineage_lilac_dcm-signed-20261225-r3)（target: `lineage-24.0-dcm-stable`）
 - **構成ライン**: `[Unofficial] [BETA] LineageOS 24.0 Android 17 for SO-02K (lilac_dcm) - 20261219` をベースに、検証用の `lineage-24.0-dcm` から分離して立ち上げた安定版ライン（`lineage-24.0-dcm-stable` / 不要機能の削減・最小構成）
 - **開発ステータス**: **Beta（未検証項目あり / 常用非推奨）**
@@ -60,8 +60,9 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
   - ※非 `_dcm` の `else` 分岐には `G8441`（`TARGET_BOOTLOADER_BOARD_NAME := G8441`、`TARGET_OTA_ASSERT_DEVICE := lilac,G8441`）が残存。
 - **`BUILD_FINGERPRINT`**:
   - `device/sony/lilac/lineage_lilac.mk` の `Sony/G8441/G8441:9/47.2.A.11.228/3311891731:user/release-keys` をそのまま継承（実機 `SO-02K` の `ro.build.fingerprint` でも同値を確認済み）。
-- **`system_dcm.prop`**:
+- **`system_dcm.prop` / `lineage_lilac_dcm.mk`**:
   - `ro.bpf.kver_override=4.19.0` を設定（実機 `SO-02K` の `getprop ro.bpf.kver_override` でも同値を確認済み）。
+  - `device/sony/lilac`（`fce9b86`）にて `lineage_lilac_dcm.mk` の `TARGET_BUILD_VANILLA := true`（Vanilla ビルド固定）および `system_dcm.prop` の `persist.sys.usb.config=mtp`（起動時 ADB 無効・MTP 既定）を設定。
 
 ---
 
@@ -92,7 +93,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 - **`cgroup v2 freezer`・Binder 拡張・`binderfs`**:
   - `CONFIG_CGROUP_FREEZER=y`、`cgroup.freeze`（`kernel/sony/msm8998/kernel/cgroup.c`）。
   - 監査結果（`SO-02K` 実機確認済み）: `cgroup.freeze`・`cgroup.events`（`populated`/`frozen`）・`POLLPRI` 通知・SELinux ラベル（`u:object_r:cgroup_v2:s0`）とも整合。`SIGSTOP`/`ptrace` 時の `frozen` 未計上および `cgroup_destroy_locked()` 後の親 `cgroup_update_frozen()` は現時点の実機検証の範囲では支障が確認されていないため様子見。
-  - セキュリティハードニング（`SO-02K` 実機確認済み、`01230903eb1f` / `device/sony/lilac` `2409a74`）: Binder（`BINDER_FREEZE` 権限/コンテキスト分離・UAF/リーク・`freeze_lock` 直列化等）、`cgroup v2 freezer`（`spin_lock_irq` 統一・`JOBCTL_TRAP_FREEZE` 整理・`cgroup_fork()` の `child->frozen = false` 初期化・`e_freeze` 直列化）、eBPF（IDR 先行公開 UAF・`lpm_trie`/`ringbuf`/`bpf_skb_adjust_room` 境界検査・`bpf_trace_printk` TOCTOU・`BPF_F_RDONLY_PROG`/`WRONLY_PROG` verifier 強制）の計 18 コミットと、`sepolicy/private/binder_xperm.te`（`hwbinder`/`vndbinder` の `allowxperm` 制限・`neverallowxperm`）を適用済み。`CONFIG_BPF_UNPRIV_DEFAULT_OFF=y` も有効化しているが、起動完了後は `NetBpfLoad` が `/proc/sys/kernel/unprivileged_bpf_disabled` を `0` へ戻すため、起動後の非特権 `bpf()` 遮断は SELinux 依存。
+  - セキュリティハードニング（`SO-02K` 実機確認済み、`01230903eb1f` / `device/sony/lilac` `2409a74`）: Binder（`BINDER_FREEZE` 権限/コンテキスト分離・UAF/リーク・`freeze_lock` 直列化等）、`cgroup v2 freezer`（`spin_lock_irq` 統一・`JOBCTL_TRAP_FREEZE` 整理・`cgroup_fork()` の `child->frozen = false` 初期化・`e_freeze` 直列化）、eBPF（IDR 先行公開 UAF・`lpm_trie`/`ringbuf`/`bpf_skb_adjust_room` 境界検査・`bpf_trace_printk` TOCTOU・`BPF_F_RDONLY_PROG`/`WRONLY_PROG` verifier 強制）の計 18 コミットと、`sepolicy/private/binder_xperm.te`（`hwbinder`/`vndbinder` の `allowxperm` 制限・`neverallowxperm`）を適用済み。`01afc29b917f` にてモジュールロード強化（`CONFIG_MODULE_SIG_FORCE=y`、`# CONFIG_MODULE_FORCE_UNLOAD is not set`）と `CONFIG_BPF_UNPRIV_DEFAULT_OFF=y` も適用しているが、起動完了後は `NetBpfLoad` が `/proc/sys/kernel/unprivileged_bpf_disabled` を `0` へ戻すため、起動後の非特権 `bpf()` 遮断は SELinux 依存。
   - `BINDER_FREEZE`、`BINDER_GET_FROZEN_INFO`、`BR_ONEWAY_SPAM_SUSPECT`、`BR_TRANSACTION_PENDING_FROZEN`（`kernel/sony/msm8998/include/uapi/linux/android/binder.h`）。
   - `CONFIG_ANDROID_BINDERFS=y`、`kernel/sony/msm8998/security/selinux/hooks.c` で `"binder"` に `SE_SBGENFS` を付与、`system/sepolicy/private/system_server.te` で `binderfs_logs` / `binderfs_logs_stats` の読取許可を確認済み。`CachedAppOptimizer.java` では `mBinderMonitorEnabled` が `false` の場合に `BINDER_ERROR_MSG` → `binderErrorInternal()` 経路へ入る分岐（実機での発火実績は未確認）。
   - 追加修正（`SO-02K` 実機確認済み、`c95839c39a15`）: `BINDER_GET_FROZEN_INFO` の `info->sync_recv` bit 1（`TXNS_PENDING_WHILE_FROZEN`）返却を追加し、`BINDER_WORK_RETURN_ERROR` の `binder_stat_br()` 集計を `e->cmd = BR_OK` 代入前の `cmd` に修正。`features/oneway_spam_detection` および `binder_logs/*_hashed` / `binder_logs/proc/` は様子見（現時点の `userdebug` 検証環境では支障未確認）。
@@ -101,7 +102,8 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
   - 監査結果（`SO-02K` 実機確認済み）: `rmnet_data` の `mac_header` 補正・`ctnetlink` の `IPS_DYING` / `ENOENT`・`tracefs` / `traced` / `vold` / `lmkd` の動作は整合。重複していた `# CONFIG_KSM is not set` を削除（`b87b67f61a5f`）。`clsact` egress（`ffff:fff3` / 464XLAT 等）の実パケット転送は未検証。`init.yoshino.rc` の旧 LMK sysfs 書き込み残存は後述の P3-A で削除済み。
 - **PSI・TCP BBR・`epoll_pwait2`**:
   - `CONFIG_PSI=y`（`psi_poll_work` 等の修正を含む）を有効化し、in-kernel LMK（`CONFIG_ANDROID_LOW_MEMORY_KILLER`）を無効化。`mm/vmstat` の合算カウンタ（`pgrefill`・`pgscan_*`）および `/proc/<pid>/status` の `RssAnon`・`RssFile`・`RssShmem` 出力を追加。
-  - 追加修正（`SO-02K` 実機確認済み）: `window_update()` / `update_triggers()` の旧 stall 持ち越し修正および `PSI_CPU_FULL` トリガ拒否（`EINVAL`、`ccce6fffdf7f`）、`__alloc_pages_direct_compact()` / `try_to_free_mem_cgroup_pages()` の `psi_memstall` 計上（`8569bc4db20d`）。`do_swap_page()`（swapin）および `mm/filemap.c`（refault）へのフックは様子見。
+  - 追加修正（`SO-02K` 実機確認済み）: `window_update()` / `update_triggers()` の旧 stall 持ち越し修正および `PSI_CPU_FULL` トリガ拒否（`EINVAL`、`ccce6fffdf7f`）、`__alloc_pages_direct_compact()` / `try_to_free_mem_cgroup_pages()` の `psi_memstall` 計上（`8569bc4db20d`）。
+  - 追加拡張（`06581640b8f8` / 実機個別検証は未確認）: `NR_MEMSTALL_RUNNING` / `TSK_MEMSTALL_RUNNING` を追加して `PSI_MEM_FULL` 判定（`tasks[NR_RUNNING] == tasks[NR_MEMSTALL_RUNNING]`）を修正し、`do_swap_page()`（`mm/memory.c`、swapin）および `workingset_refault()`（`mm/workingset.c`、`SetPageWorkingset`）・ページロック待機（`mm/filemap.c`、`!PageUptodate && PageWorkingset`）の `psi_memstall` フックを追加。
   - `CONFIG_TCP_CONG_BBR=y`、`CONFIG_DEFAULT_BBR=y`、`CONFIG_DEFAULT_TCP_CONG="bbr"`、`CONFIG_NET_SCH_FQ=y`（実機 `SO-02K` で `tcp_congestion_control=bbr` / `default_qdisc=fq` を確認済み）。重複 `CONFIG_TCP_CONG_ADVANCED` 指定と未使用の `BIC` / `HTCP` を削除・無効化し、BBR / `tcp_info` 互換修正を適用。
   - `__NR_epoll_pwait2`（441、`kernel/sony/msm8998/include/uapi/asm-generic/unistd.h`）。
   - 追加修正・監査結果（`SO-02K` 実機確認済み）: `do_epoll_pwait2()` の極大 `tv_sec` オーバーフロー防止クランプ（`749cae45e3c9`）、32-bit compat の 64-bit `timespec`（16B）ABI 修正および `arch/arm64/include/asm/unistd32.h` への 441 番登録（`5437599f3403`、arm64/arm32 スモークテスト各 11 項目 PASS）。`epoll_pwait2` の ms 粒度丸め、`/proc/<pid>/status` の `RssShmem` 固定 `0 kB`（`RssFile` 合算）、および TCP BBR + `fq` ペーシングが Wi-Fi（`wlan0`）側のみ稼働しモバイルデータ（`rmnet_data*`）側では `htb` qdisc と `net/rmnet_data/rmnet_data_vnd.c` `rmnet_vnd_start_xmit()` の `skb_orphan()` により下層 `rmnet_ipa0` の `fq` でもペーシング非稼働（cwnd 制御・TSO sizing のみ稼働）となる点は 4.4 制約として現状維持。
@@ -118,6 +120,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
   - **カーネル `defconfig` ハードニング・攻撃面削減（P1・P3-A・P3-B）**:
     - `kernel/sony/msm8998`（`16a36d20baab` / `c597892faea8` / `42ff8e13891a`）: `ARCH_MMAP_RND_BITS=24`、`DEBUG_LIST`、`BUG_ON_DATA_CORRUPTION`、`SCHED_STACK_END_CHECK`、`SECURITY_DMESG_RESTRICT`、`SYN_COOKIES`、`PANIC_ON_OOPS`、`DEBUG_SET_MODULE_RONX` を有効化。未使用デバッグ・サブシステム（`REGMAP_ALLOW_WRITE_DEBUGFS`, `VIDEO_ADV_DEBUG`, `MMC_TEST`, `USB_EHSET_TEST_FIXTURE`, `BT_DEBUGFS`, `CMA_DEBUGFS`, `SDFAT_DEBUG`, `SECURITY_SMACK`, `ECRYPT_FS`, `MEDIA_DIGITAL_TV_SUPPORT`, `IP_PNP`）、L2TP / PPP（17 項目）、未使用 Netfilter ALG・旧プロトコル・`BRIDGE_NF_EBTABLES`・`IP_NF_ARPTABLES`・未使用 XT Target（`HARDIDLETIMER`/`NETMAP`/`NOTRACK`/`TEE`/`TRACE`）、および `CORESIGHT` 配下 12 項目＋`USB_F_QDSS` / `USB_CONFIGFS_F_QDSS`（計 14 項目）を無効化。
     - ※`netd` テザリング（`TetherController`）必須の 7 項目（`NETFILTER_XT_TARGET_CT`, `NF_CONNTRACK_{FTP,PPTP}`, `NF_NAT_{FTP,PPTP}`, `NF_CT_PROTO_GRE`, `NF_NAT_PROTO_GRE`）および `ARM_AMBA` は維持し、Wi-Fi テザリング（`wlan2`・BPF オフロード）・GPU（`kgsl`）・USB（MTP/ADB）・ディープスリープの正常動作を実機確認済み。
+    - 電源・安定性関連の既適用設定: `965fd61bc7d6` にて `msm8998` の CPU 電圧・CPR・mem-acc しきい値を純正値へ復元、`30b21e24e083` にて `CONFIG_PM_WAKELOCKS_GC=y`（解放済みユーザー空間 wakelock の GC）を有効化。
   - **Power HAL / `init` RC 清掃（P3-A）**:
     - `device/sony/lilac`（`2a6f5ec`）: `config/power/powerhint.json` からデッド定義（`ThermalMode` / `VIDEO_ENCODE` / `CAMERA_STREAMING` / `AUDIO_STREAMING`）を削除し、`VR_MODE` を `Power.cpp` 整合の `VR` へリネーム、さらに `LOW_POWER` ヒントを追加（バッテリーセーバー時の Little max `1478400` / Big max `1574400` / GPU max `414000000` クランプと復帰を実機確認済み）。なお `/dev/stune/top-app/schedtune.boost` が常に `1` を示す挙動はカーネル既存コミット `56c713115382`（`kernel/sched/tune.c` `boost_write()` の `top-app` 向けハードコード `boost = 1`）による仕様であり、後述の監査整理で `powerhint.json` 側の空振り定義（`TASchedtuneBoost`）を削除。
     - `device/sony/yoshino-common`（`fade603c`）: `init.yoshino.{qcom,srv,}.rc` から `/sys/kernel/debug/msm_core/{enable,ptable}` の `chown`、非標準 TCP 5555 ADB トリガー（`adb.network.port.es`）、不在の `qbcharger`・`lowmemorykiller`・`msm_sdcc`・`MPU6050`/`apds9930`・`hci_smd`/`hci_uart`/`radio_iris_transport`・重複 `mkdir`/`wake_lock` を削除（`chmod 440 /proc/net/unix` はコメント整理のうえ維持）。
@@ -157,6 +160,28 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
     - タスク単位の `sched_setattr` ベースであり、cgroup 単位 uclamp（`CONFIG_UCLAMP_TASK_GROUP` / `/dev/cpuctl/*/cpu.uclamp.*`）は未実装（`/vendor/etc/cgroups.json` は `schedtune` の `cgroups_28.json` を維持）。
     - PowerHAL は AIDL V2 構成のため、`debug.hwui.use_hint_manager` は既定 `false` 維持（V2 既定 PID の初期ブースト／`sPidIInit` による電力・発熱増および V4 `setThreads`/`sendHint` 非対応を考慮）。SurfaceFlinger ADPF（`debug.sf.enable_adpf_cpu_hint`）も V2 の `sendHint` 非対応のため既定 `false` 維持。
     - `CONFIG_UCLAMP_TASK=y` は `lilac_dcm_defconfig` のみ有効（非 DCM `lilac_defconfig` は未設定）。
+- **メモリ管理バックポート拡張および Phase 1 チューニング（未検証／要確認）**:
+  - `kernel/sony/msm8998`（`43dfe7221530`, `26413ac7a30c`）:
+    - `43dfe7221530`: Linux 4.6 由来の `/proc/sys/vm/watermark_scale_factor` sysctl（範囲 `1..1000`、既定 `10`、`__setup_per_zone_wmarks()` でのゾーン watermark 間隔再計算）をバックポート（`init` 側の上書きは未設定で既定 `10` を維持）。
+    - `26413ac7a30c`: `__NR_process_mrelease`（448、arm64 および 32-bit compat `arch/arm64/include/asm/unistd32.h` 両対応）、`pidfd_get_pid()`、`MMF_OOM_SKIP` / `MMF_UNSTABLE`（`handle_mm_fault()` の `VM_FAULT_SIGBUS` 返却）、および `__oom_reap_task_mm()` をバックポート（`flags == 0`、終了中かつ非 coredump プロセスの匿名・非共有 VMA を解放）。
+  - `device/sony/yoshino-common`（`5541b544`）:
+    - `config/init/fstab.yoshino`: `/data`（ext4）マウントオプションへ `lazytime` を追加。
+    - `config/init/init.yoshino.pwr.rc`（`on property:sys.boot_completed=1`）: `/sys/kernel/rcu_expedited` へ `0` を設定（`sepolicy/vendor/{file.te,genfs_contexts,vendor_init.te}` で `sysfs_rcu_expedited` ラベルおよび `vendor_init` 書込許可を追加）し、`soc:qcom,memlat-cpu0` / `soc:qcom,memlat-cpu4` の `mem_latency` ガバナ（`polling_interval=10`, `ratio_ceil=400`）を有効化。
+    - `config/init/init.yoshino.rc`: `on boot` で `tcp_slow_start_after_idle=0`・`tcp_notsent_lowat=131072` を設定、`on property:sys.boot_completed=1` で `vm/page-cluster=0` を追加。
+    - `vendor.prop`: LMKD 向けに `ro.lmk.{kill_heaviest_task=true,kill_timeout_ms=100,swap_free_low_percentage=20,psi_partial_stall_ms=70,thrashing_limit=100,thrashing_limit_decay=10}` を設定。
+  - 検証状況: コード反映・プッシュ済みだが、各 sysctl / sysfs / マウントオプションの実機反映確認および高負荷・長期稼働時の挙動・効果は未検証（要確認）。
+- **報告専用 AIDL Thermal HAL（`android.hardware.thermal-service.pixel` / `SO-02K` 実機検証済み）**:
+  - `device/sony/yoshino-common`（`f683208f`, `0cc2a130`）:
+    - `platform.mk`（`PRODUCT_SOONG_NAMESPACES` へ `hardware/google/pixel/{pixelstats,thermal}` 追加）・`platform/hardware.mk`・`platform/config-files.mk` にて、報告専用の AIDL V3 Thermal HAL（`android.hardware.thermal-service.pixel`）を導入。実制御・シャットダウン権限は既存 Sony `thermal-engine` に残置。
+    - `config/thermal/thermal_info_config.json`: `"CoolingDevices": []`、`SendPowerHint: false`、全センサ `HotThreshold[6]`（SHUTDOWN）を `"NAN"` 固定。物理センサ `msm_therm` / `bms` を `Hidden: true, SendCallback: false` として仮想センサ `VIRTUAL-SKIN`（`Multiplier: 0.1`、`HotThreshold: ["NAN", 43.0, 46.9, 50.5, 53.5, 56.6, "NAN"]`）および `VIRTUAL-BATTERY`（`Multiplier: 0.001`、`HotThreshold: ["NAN", 42.0, 45.0, 50.0, 55.0, 60.0, "NAN"]`、`PollingDelay: 5000` / `PassiveDelay: 2000`）でラップ監視し、CPU 8 センサ（`tsens_tz_sensor1..4, 7..10`）および GPU（`tsens_tz_sensor13`）はオンデマンド読取専用（`SendCallback: false`）で定義。
+    - `config/init/init.yoshino.srv.rc`（`on boot` で `vendor.thermal.link_ready=1`）および `sepolicy/vendor/{file_contexts,hal_thermal_default.te,property.te,property_contexts,vendor_init.te}` を追加（`hal_thermal_default` の `sysfs_thermal` 権限は `r_dir_file` のみで `w_file_perms` なし、`vendor_thermal_prop` / `hal_power` / `fwk_stats_service` 付与）。
+    - `0cc2a130`: `vendor.thermal.` の `vendor_thermal_prop` ラベル化に伴い、`device/sony/yoshino-common/config/power/powerhint.json` に残存していた未使用の `ThermalMode`（`vendor.thermal.vr_mode`）ノードおよび `VR_MODE` / `VR_SUSTAINED_PERFORMANCE` アクションを削除（`lilac` 固有の `config/power/powerhint.json` 側では `2a6f5ec` で削除済み）。
+  - 実機検証済み（`SO-02K` / SELinux `Enforcing`）:
+    - `ThermalHAL AIDL 3 connected: yes`、`thermal-engine` との共存（両プロセス再起動・異常終了なし）、`avc: denied` 0 件を確認済み。
+    - 軽負荷試験（CPU 負荷約 25 秒＋負荷後 30 秒）にて `VIRTUAL-SKIN`（`19.0 → 22.8 / ピーク 22.9 → 20.5°C`）・`VIRTUAL-BATTERY`（`18.5 → 19.5 → 20.5 → 20.2°C`）・CPU/GPU 温度追従、`cmd thermalservice headroom 10` 推移（`0.0 → 0.020 → 0.0767 → 0.0`）、および `pixel-thermal` からの `sysfs_thermal` 非干渉（`trip_point_*` / `mode` / `policy` 書込ゼロ）を確認済み。
+  - 制約・未確認:
+    - `"CoolingDevices": []` 構成のため、`dumpsys thermalservice` 実行時に `ThermalManagerService$ThermalHalWrapper: Couldn't getCurrentCoolingDevices due to invalid status`（`EX_ILLEGAL_STATE`）が 1 件出力されるが、温度報告・`headroom` 取得・HAL 安定性への実害なし。
+    - `VIRTUAL-SKIN >= 43.0°C`（`LIGHT` しきい値以上）での通知コールバック発火・長期安定性、および `0cc2a130` 適用後のビルド実機確認は未実施（`lilac` は `TARGET_USE_CUSTOM_POWERHINT := true` のため実使用 `powerhint.json` への影響なし）。
 
 ---
 
@@ -197,8 +222,8 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 ---
 
 ## 動作確認状況（Beta）
-- **動作確認済み（基本動作）**: 起動（SELinux `Enforcing`）、テレフォニー、Wi-Fi、Bluetooth、カメラ、オーディオ（スピーカー/BT）、センサー（`ro.vendor.sensors.smd=true` 認識確認済み、移動時発火は未確認）、GPS（許容範囲）、USB（ADB/MTP）、Wi-Fi テザリング / SoftAP（`wlan2`・BPF オフロード・`rmnet_data0` 上流で実通信確認済み、WPA2 / WPA3 / WPA2+WPA3 移行モードの SoftAP 動作を `SO-02K` 実機で確認済み）、USB テザリング（`rndis0`・`rmnet_data0` 上流で実通信確認済み）、バッテリーセーバー（`LOW_POWER` ヒントによる CPU/GPU クランプ確認済み）、uclamp / PowerHAL ADPF（`sched_setattr` 周波数・BIG 移行、`dumpsys performance_hint`、Enforcing 無エラー確認済み）、充電・ディープスリープ（Deep Doze は 2 時間静止放置で確認済み、移動時解除・長期消費電力は未確認）
-- **未確認**: NFC / FeliCa、SMD 移動検知による Deep Doze 解除、有線イヤホン、microSD、通知 LED 点滅、Binder `freeze_notification` の実機発火、MGLRU・uclamp / ADPF の長期安定性および待機・実使用消費電力（SystemUI 常駐セッションの待機時 stale 復帰や CPU hotplug 後の `uclamp` バケット整合を含む）
+- **動作確認済み（基本動作）**: 起動（SELinux `Enforcing`）、テレフォニー、Wi-Fi、Bluetooth、カメラ、オーディオ（スピーカー/BT）、センサー（`ro.vendor.sensors.smd=true` 認識確認済み、移動時発火は未確認）、GPS（許容範囲）、USB（ADB/MTP）、Wi-Fi テザリング / SoftAP（`wlan2`・BPF オフロード・`rmnet_data0` 上流で実通信確認済み、WPA2 / WPA3 / WPA2+WPA3 移行モードの SoftAP 動作を `SO-02K` 実機で確認済み）、USB テザリング（`rndis0`・`rmnet_data0` 上流で実通信確認済み）、バッテリーセーバー（`LOW_POWER` ヒントによる CPU/GPU クランプ確認済み）、uclamp / PowerHAL ADPF（`sched_setattr` 周波数・BIG 移行、`dumpsys performance_hint`、Enforcing 無エラー確認済み）、報告専用 AIDL Thermal HAL（`thermal-engine` 共存、軽負荷時の `VIRTUAL-SKIN`/`VIRTUAL-BATTERY`・CPU/GPU 温度追従・`headroom 10` 推移、`sysfs_thermal` 非干渉、Enforcing 無エラー確認済み）、充電・ディープスリープ（Deep Doze は 2 時間静止放置で確認済み、移動時解除・長期消費電力は未確認）
+- **未確認**: NFC / FeliCa、SMD 移動検知による Deep Doze 解除、有線イヤホン、microSD、通知 LED 点滅、Binder `freeze_notification` の実機発火、報告専用 AIDL Thermal HAL の `LIGHT` しきい値（`43.0°C`）以上での通知コールバック発火・長期安定性および `0cc2a130` 適用後の実機確認、`watermark_scale_factor`・PSI `MEMSTALL_RUNNING`/swapin/refault・`process_mrelease` (448)・Phase 1 チューニング（`lazytime` / `rcu_expedited=0` / `memlat` / `lmkd` / `page-cluster=0` / TCP）の高負荷時・長期実機挙動、MGLRU・uclamp / ADPF の長期安定性および待機・実使用消費電力（SystemUI 常駐セッションの待機時 stale 復帰や CPU hotplug 後の `uclamp` バケット整合を含む）
 - **対象外**: IPv6 テザリング
 - **既知の制限（BPF/eBPF 監査結果・全項目現状維持）**: Linux 4.4 非対応・カーネル構成のため、`SO-02K` のコールドブート直後ログで、以下の BPF オブジェクトのロード失敗を確認しています（`NetBpfLoad` は `btf:0` で成功、`netd` cgroup 系 11 プログラムのアタッチ（うち LNP / Loopback データパスは `4.19`/`API(T)` のため未実行、`connect4/6`・`udp4/6_sendmsg`・`udp4/6_recvmsg` の 6 本は `BPF_ALLOW` スタブ）・`lmkd` の PSI 監視登録・`vmstats` フォールバックも確認済み）。いずれもクラッシュ・再起動ループ・高頻度ログスパムは確認されておらず、フォールバックや安全終了で収束しているため、緊急修正なし（現状維持）としています。
   - `BpfLoader-rs`（失敗 9 件 / `/system/etc/bpf` 配下全 11 件）: 以下の 9 件はいずれも `os error 22` / `3` / `2` でロード失敗（統計・計測系以外に FUSE-BPF やメモリイベント通知系を含む）。なお残り 2 件のうち `bpfRingbufProg.bpf` は `critical: true` としてロード成功、`lock_contention/bpfLockContention.bpf` は `KVER_6_1` / フラグ条件によりスキップ。
