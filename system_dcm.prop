@@ -27,3 +27,6 @@ debug.renderengine.graphite=false
 
 # Default USB config (ADB disabled on boot)
 persist.sys.usb.config=mtp
+
+# Enable Android GKI V2 FUSE passthrough
+persist.sys.fuse.passthrough.enable=true
