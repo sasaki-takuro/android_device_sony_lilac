@@ -75,7 +75,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 ---
 
 ## 適用パッチ一覧（`patches/`）
-レガシー Linux 4.4 カーネル環境で LineageOS 24.0（Android 17）を起動させるための最小限の互換・ハードニングパッチを `device/sony/lilac/patches/` 配下に格納しています（11 ディレクトリ・計 26 ファイル）。
+レガシー Linux 4.4 カーネル環境で LineageOS 24.0（Android 17）を起動させるための最小限の互換・ハードニングパッチを `device/sony/lilac/patches/` 配下に格納しています（11 ディレクトリ・計 24 ファイル）。
 
 - **`build_make`**: `sign_target_files_apks` 実行時に `avb_avbtool` が未定義の場合に `avbtool` へフォールバックする修正。
 - **`device_qcom_sepolicy-legacy-um`**: `untrusted_app_all` / `isolated_app_all` から `/dev/adsprpc-smd`（`qdsp_device`）および `/dev/msm_npu`（`npu_device`）への直接アクセスを制限する修正。
@@ -83,7 +83,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 - **`frameworks_native`**: `installd` の `copy_simple_file()` に `copy_file_range()` の `ENOSYS` 時 64 KiB `pread64`/`pwrite64` フォールバックを追加。
 - **`frameworks_opt_telephony`**: シングル SIM 端末での `setPreferredDataModem` スキップおよび HAL 1.0 / 1.4+ QCRIL 両対応の `RadioState` マッピング修正（2 パッチ）。
 - **`hardware_interfaces`**: `libhealthloop` の `filterPowerSupplyEvents` BPF プログラムから `CRITICAL` フラグを除外、および `StreamIn`（`#if MAJOR_VERSION >= 5`）の `setMicrophoneDirection` / `setMicrophoneFieldDimension` を `Result::NOT_SUPPORTED` 固定に変更（2 パッチ）。
-- **`packages_modules_Connectivity`**: Linux 4.4 カーネル向けに、5.4+ カーネルチェックおよび `NetBpfLoad` での BTF ロードのバイパス、`LRU_HASH` の `BPF_MAP_TYPE_HASH` フォールバック、4.19 向け ingress/egress stats プログラムの上限 API の `MAXAPI` 拡張、`localnet` / `loopback` BPF ringbuf マップ不在時のガード（`0005`）、および不在の `local_net` BPF マップ参照スキップ（`0002`）を元に戻す revert パッチ（`0006`）を格納（6 パッチ）。
+- **`packages_modules_Connectivity`**: Linux 4.4 カーネル向けに、5.4+ カーネルチェックおよび `NetBpfLoad` での BTF ロードのバイパス、`LRU_HASH` の `BPF_MAP_TYPE_HASH` フォールバック、4.19 向け ingress/egress stats プログラムの上限 API の `MAXAPI` 拡張、および `localnet` / `loopback` BPF ringbuf マップ不在時のガード（`0005`）を格納（4 パッチ。番号は欠番維持のため `0001`, `0003`, `0004`, `0005`）。
 - **`system_core`**: `init` のレガシーカーネル向けセッションキーリング処理を復元。
 - **`system_memory_libmeminfo`**: GPU BPF マップ（`map_gpuMem_gpu_mem_total_map`）不在時の存在チェックガードを追加。
 - **`system_vold`**: `is_metadata_wrapped_key_supported` の null チェック追加およびレガシーカーネル向けセッションキーリング処理を復元（2 パッチ）。
