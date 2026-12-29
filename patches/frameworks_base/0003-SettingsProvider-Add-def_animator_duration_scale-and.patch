@@ -1,0 +1,58 @@
+From 897d35250b15c4679f95db6b6869e241faf6b6ba Mon Sep 17 00:00:00 2001
+From: Takuro <ssk.ktai@gmail.com>
+Date: Wed, 30 Dec 2026 03:39:32 +0900
+Subject: [PATCH] SettingsProvider: Add def_animator_duration_scale and
+ normalize SETTINGS_VERSION 237 to 236
+
+Change-Id: I6ecadbf4026a4e3f6e8f7457d3615cf59343d671
+---
+ packages/SettingsProvider/res/values/defaults.xml           | 1 +
+ .../src/com/android/providers/settings/DatabaseHelper.java  | 2 ++
+ .../com/android/providers/settings/SettingsProvider.java    | 6 ++++++
+ 3 files changed, 9 insertions(+)
+
+diff --git a/packages/SettingsProvider/res/values/defaults.xml b/packages/SettingsProvider/res/values/defaults.xml
+index 580dce2c63b7..dbdfad5b8f37 100644
+--- a/packages/SettingsProvider/res/values/defaults.xml
++++ b/packages/SettingsProvider/res/values/defaults.xml
+@@ -36,6 +36,7 @@
+     <bool name="def_screen_brightness_automatic_mode">false</bool>
+     <fraction name="def_window_animation_scale">100%</fraction>
+     <fraction name="def_window_transition_scale">100%</fraction>
++    <fraction name="def_animator_duration_scale">100%</fraction>
+     <bool name="def_haptic_feedback">true</bool>
+ 
+     <bool name="def_bluetooth_on">true</bool>
+diff --git a/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java b/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
+index dc2285f3eaee..2961e7689025 100644
+--- a/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
++++ b/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
+@@ -2165,6 +2165,8 @@ class DatabaseHelper extends SQLiteOpenHelper {
+                 R.fraction.def_window_animation_scale, 1);
+         loadFractionSetting(stmt, Settings.System.TRANSITION_ANIMATION_SCALE,
+                 R.fraction.def_window_transition_scale, 1);
++        loadFractionSetting(stmt, Settings.System.ANIMATOR_DURATION_SCALE,
++                R.fraction.def_animator_duration_scale, 1);
+     }
+ 
+     private void loadDefaultHapticSettings(SQLiteStatement stmt) {
+diff --git a/packages/SettingsProvider/src/com/android/providers/settings/SettingsProvider.java b/packages/SettingsProvider/src/com/android/providers/settings/SettingsProvider.java
+index 8ddd1673ea15..09fe9644e9df 100644
+--- a/packages/SettingsProvider/src/com/android/providers/settings/SettingsProvider.java
++++ b/packages/SettingsProvider/src/com/android/providers/settings/SettingsProvider.java
+@@ -4558,6 +4558,12 @@ public class SettingsProvider extends ContentProvider {
+ 
+                 int currentVersion = oldVersion;
+ 
++                // Normalize devices previously stamped with custom SETTINGS_VERSION 237
++                // back to upstream 236 without triggering recreateDatabase() downgrade wipe.
++                if (currentVersion == 237 && newVersion == 236) {
++                    return 236;
++                }
++
+                 // v119: Reset zen + ringer mode.
+                 if (currentVersion == 118) {
+                     if (userId == UserHandle.USER_SYSTEM && deviceId == Context.DEVICE_ID_DEFAULT) {
+-- 
+2.98.0
+
