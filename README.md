@@ -81,7 +81,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 - **`device_qcom_sepolicy-legacy-um`**: `untrusted_app_all` / `isolated_app_all` から `/dev/adsprpc-smd`（`qdsp_device`）および `/dev/msm_npu`（`npu_device`）への直接アクセスを制限する修正。
 - **`frameworks_base`**: `hwui` の `debug.hwui.wait_for_gpu_completion` 読み込み、デフォルトアニメーション無効化（`SettingsProvider` 移行含む）、`SystemUI` 中央音量オーバーレイ表示、`CachedAppOptimizer` の `use_compaction` デフォルト無効化、および `CpuTimeInStateCollector` の `/proc/uid_time_in_state` フォールバックを追加（7 パッチ。番号は欠番維持のため `0001`, `0003`〜`0008`）。
 - **`frameworks_native`**: `installd` の `copy_simple_file()` に `copy_file_range()` の `ENOSYS` 時 64 KiB `pread64`/`pwrite64` フォールバックを追加。
-- **`frameworks_opt_telephony`**: シングル SIM 端末での `setPreferredDataModem` スキップおよび HAL 1.0 / 1.4+ QCRIL 両対応の `RadioState` マッピング修正（2 パッチ）。
+- **`frameworks_opt_telephony`**: シングル SIM 端末での `setPreferredDataModem` スキップ（1 パッチ）。
 - **`hardware_interfaces`**: `libhealthloop` の `filterPowerSupplyEvents` BPF プログラムから `CRITICAL` フラグを除外、および `StreamIn`（`#if MAJOR_VERSION >= 5`）の `setMicrophoneDirection` / `setMicrophoneFieldDimension` を `Result::NOT_SUPPORTED` 固定に変更（2 パッチ）。
 - **`packages_modules_Connectivity`**: Linux 4.4 カーネル向けに、5.4+ カーネルチェックおよび `NetBpfLoad` での BTF ロードのバイパス、`LRU_HASH` の `BPF_MAP_TYPE_HASH` フォールバック、4.19 向け ingress/egress stats プログラムの上限 API の `MAXAPI` 拡張、および `localnet` / `loopback` BPF ringbuf マップ不在時のガード（`0005`）を格納（4 パッチ。番号は欠番維持のため `0001`, `0003`, `0004`, `0005`）。
 - **`system_core`**: `init` のレガシーカーネル向けセッションキーリング処理を復元。
