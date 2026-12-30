@@ -5,7 +5,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 
 - **対象端末**: Xperia XZ1 Compact（NTTドコモ SO-02K / `lilac_dcm`）
 - **ベースOS**: LineageOS 24.0（Android 17 / Build ID: `CP2A.260605.016` / 非公式・Unofficial）
-- **カーネル**: Linux `4.4.302`（`msm8998` / 確認時点 HEAD: `bdbf0f9a9665`）
+- **カーネル**: Linux `4.4.302`（`msm8998` / 確認時点 HEAD: `ccbbd77fb274`）
 - **最新リリース（Pre-release）**: [`lineage_lilac_dcm-signed-20261225-r3`](https://github.com/sasaki-takuro/android_device_sony_lilac/releases/tag/lineage_lilac_dcm-signed-20261225-r3)（target: `lineage-24.0-dcm-stable`）
 - **構成ライン**: `[Unofficial] [BETA] LineageOS 24.0 Android 17 for SO-02K (lilac_dcm) - 20261219` をベースに、検証用の `lineage-24.0-dcm` から分離して立ち上げた安定版ライン（`lineage-24.0-dcm-stable` / 不要機能の削減・最小構成）
 - **開発ステータス**: **Beta（未検証項目あり / 常用非推奨）**
@@ -52,7 +52,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
   - **mineo（ドコモプラン / Dプラン）**: 物理 SIM にて通話（VoLTE）・データ通信の正常動作を確認
   - **IIJmio（タイプA / au回線）**: 物理 SIM にて通話（VoLTE）・データ通信の正常動作を確認
 - **追記（Pie下層での動作 / ベース環境・Android 16 検証時点）**:
-  - ベース環境（Android 16 検証時点）において、ドコモ純正 Pie（`47.2.B.5.38` / ベースバンド `8998-8998.gen.prodQ-00278-47`）の下層ファームウェア環境でも、ROM側の修正なしに同様に動作（LTE通信・VoLTE通話・Wi-Fi・BT・Camera・NFC）することを確認済み（LineageOS 24.0 での NFC / FeliCa 動作は後述の通り未確認）。
+  - ベース環境（Android 16 検証時点）において、ドコモ純正 Pie（`47.2.B.5.38` / ベースバンド `8998-8998.gen.prodQ-00278-47`）の下層ファームウェア環境でも、ROM側の修正なしに同様に動作（LTE通信・VoLTE通話・Wi-Fi・BT・Camera・NFC）することを確認済み（LineageOS 24.0 では NFC Type B のリーダー読取を確認済み、FeliCa / Type F は未確認。詳細は [docs/verification.md](docs/verification.md) を参照）。
 
 ### 3. ターゲット定義・プロパティメモ
 - **`BoardConfig.mk`（`lineage_lilac_dcm` / `aicp_lilac_dcm` 分岐）**:
@@ -68,10 +68,13 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
   - `device/sony/lilac`（`56e8555`）および `device/sony/yoshino-common`（`2c41f462`）にて、Android 17 コード上で未参照・既定値重複・完全重複だった表示／EGL／HWUI 系プロパティを削除（`system_dcm.prop`: `debug.renderengine.threaded` / `debug.hwui.use_gpu_pixel_buffers`、`yoshino-common/vendor.prop`: `debug.sf.latch_unsignaled` / `debug.sf.enable_gl_backpressure` / `debug.egl.blobcache_invalid_dirty` / `vendor.gralloc.enable_ubwc` / `debug.gralloc.enable_ubwc`、`yoshino-common/system.prop`: `debug.egl.force_1_4` / `debug.egl.blobcache.invalid` / 重複していた `vendor.display.enable_default_color_mode=1`）。現役の UBWC 無効化（`vendor.gralloc.disable_ubwc=1` / `vendor.gralloc.enable_fb_ubwc=0` / `debug.gralloc.gfx_ubwc_disable=1`）・`ro.zygote.disable_gl_preload=1`・`debug.renderengine.backend=skiagl` は維持。
   - `device/sony/lilac`（`5b84cf3`）にて、`system_dcm.prop` から未参照・重複プロパティ（`sys.hwc_disable_hdr`、`android.hardware.configstore.1.0-service`、`persist.sys.sf.disable_blurs`、`debug.gralloc.enable_fb_ubwc`、および `yoshino-common/system.prop` と重複していた `debug.hwui.renderer`・`debug.renderengine.backend`）を削除。
   - `device/sony/lilac`（`4677739`）にて、`system_dcm.prop` に `persist.sys.fuse.passthrough.enable=true` を追加し、Android GKI V2 FUSE Passthrough を有効化。
+  - `device/sony/lilac`（`7d68ad4`）にて、`system_dcm.prop` に `debug.hwui.use_hint_manager=true` および `debug.sf.enable_adpf_cpu_hint=true` を追加し、HWUI / SurfaceFlinger ADPF CPU ヒントセッションを有効化。
 - **`overlay`（`power_profile.xml` / `config.xml`）**:
-  - `device/sony/lilac`（`3c21e28`）にて、`power_profile.xml` の重複していた `bluetooth.controller.voltage`（`3600`）を削除して `3300` に統一し、未参照の旧キー（`cpu.speeds.cluster0/1`、`cpu.active.cluster0/1`、`cpu.awake`）を削除。あわせて `config.xml` から未参照かつ要素数不整合の `config_autoBrightnessLcdBacklightValues` と未参照の `config_screenBrightnessDark` を削除（ビルド・実機確認は未実施）。
+  - `device/sony/lilac`（`3c21e28`）にて、`power_profile.xml` の重複していた `bluetooth.controller.voltage`（`3600`）を削除して `3300` に統一し、未参照の旧キー（`cpu.speeds.cluster0/1`、`cpu.active.cluster0/1`、`cpu.awake`）を削除。あわせて `config.xml` から未参照かつ要素数不整合の `config_autoBrightnessLcdBacklightValues` と未参照の `config_screenBrightnessDark` を削除（実機 RRO APK 反映および自動輝度スプライン・目視動作を確認済み）。
   - `device/sony/lilac`（`91ba907`）にて、`power_profile.xml` の旧キー `dsp.audio` / `dsp.video` を Android 17 準拠の `audio` / `video` へリネーム。
   - `device/sony/yoshino-common`（`356e1cf6`）にて、4 GiB RAM 向けに `config_defaultPinnerServiceFiles` から `framework.jar` / `services.jar` / `SystemUI.apk` を除外し、`core-oj.jar` / `core-libart.jar` / `surfaceflinger` のみピン留め維持（約 194 MB の mlock RAM を回収）。
+  - `device/sony/lilac`（`b92d0d1`）にて、SystemUI overlay から未使用の `quick_settings_*` キーを削除（`config_use_split_notification_shade` は維持）し、未使用の `SettingsGoogle` 静的 overlay と `device.mk` 参照を削除（実機 RRO APK 反映および QS / 設定画面の目視確認済み）。
+  - `device/sony/yoshino-common`（`8f825bc7`, `866a18a8`）にて、未使用の `config_scrollBarrierVibePattern`・SystemUI overlay・`YoshinoSetupWizardOverlay` を削除（`8f825bc7`）し、`WifiOverlay` の `config_wifiHardwareSoftapMaxClientCount` をドライバ設定（`gSoftApMaxPeers=10`）と一致する `10` に統一（`866a18a8`、実機 RRO APK および `dumpsys wifi` の `MaximumSupportedClientNumber=10` を確認済み）。
 
 ---
 
