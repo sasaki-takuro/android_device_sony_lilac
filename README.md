@@ -24,6 +24,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 
 ### 1. 対象ハードウェア
 - **NTTドコモ SO-02K のみ** を対象としています。
+- **`yoshino-common` の互換方針**: 実機未所持であり検証できないため、本ツリーの `device/sony/yoshino-common`（MGLRU `min_ttl_ms=1000` 設定 `f075cb4b` や `/dev/cpuctl` + uclamp 移行 `0ab00025` など）は **本ツリーの `kernel/sony/msm8998` および `lilac_dcm`（SO-02K）前提** とし、非 DCM（`G8441` / `lilac_defconfig` 等）・他機種・他カーネルとの互換は対象外としています。
 - `/oem` パーティションは使用しません。Sony 公式の SODP OEM バイナリのフラッシュは不要です（ROM ビルドに必要なプロプライエタリバイナリはベンダーツリーに含まれます。モデム等の下層パーティションは純正状態を維持する前提です）。
 
 ### 2. モデム・通信周りの検証メモと動作確認条件
