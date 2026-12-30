@@ -141,7 +141,7 @@
     - `dmesg` / `logcat` で圧縮・展開エラー、クラッシュ、ANR、`lmkd` 異常 0 件を確認済み。
   - 留意点・見送り事項:
     - 未有効の 3 呼び出し元（`fs/squashfs/lz4_wrapper.c`, `crypto/lz4hc.c`, `lib/decompress_unlz4.c`）および `lib/lz4/lz4hc_compress.c` は、`/tmp` に複製した `.config` 上で `clang-r547379` にて個別ビルド確認済み（全 4 オブジェクトでエラー 0・警告 0・シンボル整合確認済み、`vmlinux` 全体リンクおよび実動作は未実施）。攻撃面とサイズ削減のため `defconfig` は未有効を維持。
-    - 導入した `linux-5.4.y` 展開器には `LZ4_FAST_DEC_LOOP` および後続 stable の負サイズ/NULL チェック（CVE-2021-3520 対策）は未含。現行 `zram0`（`[lz4]`）単独構成では外部からの到達経路がなく（`INET_IPCOMP` / `PSTORE` は lz4 非使用、`CRYPTO_USER_API_*` 等も未有効）、単独再ビルドは不要。次回カーネル修正時の同梱候補として保留（なお未有効の `lib/decompress_unlz4.c` の `fill == NULL` 経路では `chunksize` 上限検証が展開呼出し後にある点に留意）。
+    - 導入した `linux-5.4.y` 展開器には `LZ4_FAST_DEC_LOOP` は未含。負サイズ/NULL チェック（CVE-2021-3520 対策）は `ccbbd77fb274` で `LZ4_decompress_generic()` 最冒頭へ追加し、ポインタ演算 UB 回避のため本体をブロック化済み（`clang-r547379` での `lib/lz4/lz4_decompress.o` 単体ビルド確認済み、カーネル全体再ビルド・実機検証は未実施。なお未有効の `lib/decompress_unlz4.c` の `fill == NULL` 経路では `chunksize` 上限検証が展開呼出し後にある点に留意）。
     - `zstd` 比較はワークスペース増および前提修正コストのため現段階では見送り。
 - **FUSE Passthrough 刷新（Android GKI V2 API / `SO-02K` 実機検証済み）**:
   - `kernel/sony/msm8998`（`ae756d29930f`: `fuse: replace CAF passthrough with Android GKI V2 API`）:
