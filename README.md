@@ -156,7 +156,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 - **動作確認済み**: 起動（SELinux `Enforcing`）、テレフォニー、Wi-Fi、Wi-Fi テザリング（IPv4）、Bluetooth、カメラ、オーディオ、センサー、GPS（許容範囲）、USB、充電・ディープスリープ
 - **未確認**: USB テザリング、有線イヤホン、microSD、通知 LED 点滅、長期安定性
 - **対象外**: IPv6 テザリング
-- **既知の制限（BPF/eBPF 監査結果・全項目現状維持）**: Linux 4.4 非対応・カーネル構成のため、実機（`SO-02K`）のログで以下の BPF オブジェクトのロード失敗を確認しています。監査時点ではいずれもクラッシュ・再起動ループ・高頻度ログスパムは確認されておらず、フォールバックや安全終了で収束しているため、緊急修正なし（現状維持）としています。
+- **既知の制限（BPF/eBPF 実機ログ確認結果・全項目現状維持）**: Linux 4.4 非対応・カーネル構成のため、実機（`SO-02K`）のログで以下の BPF オブジェクトのロード失敗を確認しています。確認時点ではいずれもクラッシュ・再起動ループ・高頻度ログスパムは確認されておらず、フォールバックや安全終了で収束しているため、緊急修正なし（現状維持）としています。
   - `BpfLoader-rs`（9 件）: いずれも `os error 22` / `3` / `2` でロード失敗（統計・計測系以外に FUSE-BPF やメモリイベント通知系を含む）。
     - `kernelWakelockDuration.bpf`（`os error 22`、`kernel_wakelock_duration` は `enabled (read-only)`）: 4.4 カーネルでは `BPF_RAW_TRACEPOINT_OPEN` / `BPF_PROG_TYPE_RAW_TRACEPOINT` が enum 定義のみでハンドラ未実装（`bpf_ktime_get_boot_ns` ID `125` は `d0098e9985da` でバックポート済み。本オブジェクトの最新カーネル上での再実測は未実施）。`StatsPullAtomService` 側は `RemoteException` のみ捕捉していますが、実機では `Atom 10253` の pull 実績は 0 回です（将来 pull された場合も `oneway` Binder 側で捕捉されるためクラッシュには至りにくく、警告スタックトレースと `statsd` の 1.5 秒タイムアウト待ちが発生する可能性あり）。
     - `dmabuf/dmabufIter.bpf`（`os error 3`）: sysfs フォールバック先の `/sys/kernel/dmabuf` も不在。各呼び出し元は `false` / `-1` / `nullptr` で安全復帰し、直近ログのエラーは 0 件です（高メモリ負荷で圧縮が多発した場合、`CachedAppOptimizer` 経路でログが増える可能性あり）。
@@ -166,7 +166,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
     - `fuseMedia.bpf`（`os error 2`、`/sys/fs/fuse/bpf_prog_type_fuse` 不在）: `ro.fuse.bpf.is_running=false`、通常 FUSE で稼働。
     - `gpuMem.bpf`（`os error 22`）: `system_memory_libmeminfo` パッチで不在時ガードを適用済み。
     - テスト用 2 件（`memevents/bpfMemEventsTest.bpf`、`kernelWakelockDurationTest.bpf`、`os error 22`）: テスト専用参照のみで実運用への影響なし。
-  - Platform `BpfLoader`（1 件）: `/vendor/etc/bpf/filterPowerSupplyEvents.o`（`back-edge from insn 7 to 8`、`hardware_interfaces/0001` で `CRITICAL` 指定を除外済み）。`HealthLoop::AttachFilter()` 失敗時は `KLOG_WARNING` 1 回のみで続行し、`RecvUevents()` のユーザー空間 `SUBSYSTEM=power_supply` フィルタで継続します（監査時点では起動遅延・負荷とも軽微）。
+  - Platform `BpfLoader`（1 件）: `/vendor/etc/bpf/filterPowerSupplyEvents.o`（`back-edge from insn 7 to 8`、`hardware_interfaces/0001` で `CRITICAL` 指定を除外済み）。`HealthLoop::AttachFilter()` 失敗時は `KLOG_WARNING` 1 回のみで続行し、`RecvUevents()` のユーザー空間 `SUBSYSTEM=power_supply` フィルタで継続します（確認時点では起動遅延・負荷とも軽微）。
   - `UprobeStatsBpfLoad`（7 件）: `/apex/com.android.uprobestats/etc/bpf/uprobestats/` 配下の全 7 件（`BitmapAllocation.o`、`Binder.o`、`Accessibility.o`、`ArtTest.o`、`GenericInstrumentation.o`、`ProcessManagement.o`、`DisruptiveApp.o`）が `optional` として試行後に失敗。カーネルバージョン要件（`0x4130000 >= 0x5080000`）で計 13 マップがスキップ（`map_Binder_interfaces`・`map_BitmapAllocation_active_bitmaps` の 2 件のみ作成、`prog_*` は 0 件）され、`BPF_PROG_LOAD` は `-1 (Invalid argument)` を返します（末尾の `Operation not permitted` 表示は `strerror(-(-1))` 由来）。主因は `kern_version` 不一致と Linux 4.4 `arm64` における `ARCH_SUPPORTS_UPROBES` 不在です。失敗時も `/system/bin/bpfloader` へ継続し、サービス定義（`.rc`）も `disabled` / `oneshot`（`critical` なし）、`statsd` からの呼出も Alert 発火時のみ（リトライなし）です。
   - 注記: 実機確認時点の `init.svc.bpfloader` は `stopped`、`bpf.progs_loaded` は `1`（非 root `shell` では SELinux 拒否で空出力、`adb root` 下で確認）、`ro.fuse.bpf.is_running=false` です。今後の運用で `Atom 10253` のタイムアウトや `dmabuf` エラーの連発が確認された場合のみ、個別対処（`StatsPullAtomService.java` での `ServiceSpecificException` 捕捉など）を再検討します。
 
@@ -175,16 +175,16 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
   - リポジトリ / ブランチ: [`sasaki-takuro/android_kernel_sony_msm8998-4.19`](https://github.com/sasaki-takuro/android_kernel_sony_msm8998-4.19)（`lineage-24.0-4.19-dcm` ブランチ）
   - ベースカーネル: [`ederevx/android_kernel_qcom_msm8998-4-19`](https://github.com/ederevx/android_kernel_qcom_msm8998-4-19) `f7d179b73c1c` ベース＋39 コミット（`01de75cecd2d` 時点、SO-02K / Yoshino デバイスツリー・各種ドライバ移植・BTF 整備・4.4 `vendor.img` 互換対応）
 - **実機確認済み（SO-02K / 4.4 `vendor.img` 併用・`fastboot boot` 起動）**:
-  - SELinux `Enforcing` 起動（4.4 からの PMIC Warm Reset `startup=0x00000005` 経由含む）
-  - ディスプレイ（MDSS / WLED）・タッチ（ClearPad）・バイブレーション（LDO）・Hall IC（`bu520x1nvx`）
-  - Wi-Fi（WCN3990 `qcacld-3.0`、5GHz 802.11ac / `JP`）・TCP BBR / `fq`
-  - Modem / SIM 認識（`subsys6=ONLINE`、`gsm.sim.state=LOADED`）
-  - Bluetooth（WCN3990 UART3）・指紋センサー（`fpc1145` probe）・NFC（Carillon Type-B 検出）
-  - オーディオ（ADSP / WCD9335 / WSA881x 再生）・通知 RGB LED / Flash / Torch
-  - カメラ（前後静止画・フラッシュ・1080p 動画撮影・ToF / RGBC-IR センサー・KGSL OpenCL）
-  - HW 動画エンコード／デコード（Venus / `vidc_3x` 14 コーデック、H.264 / VP9）
+  - SELinux `Enforcing` 起動（4.4 からの PMIC Warm Reset `startup=0x00000005` 経由含む）・`adb reboot bootloader` 遷移
+  - ディスプレイ（MDSS / WLED）・タッチ（ClearPad）・バイブレーション（LDO）・Hall IC（`bu520x1nvx` probe / sysfs）
+  - Wi-Fi（WCN3990 `qcacld-3.0`、5GHz 802.11ac / `JP`）・TCP BBR / `fq`・BPF（`/sys/fs/bpf/` 125 オブジェクトロード）・PSI / `cgroup v2 freezer` / `binderfs`
+  - Modem / RIL（`subsys6=ONLINE`、SIM 認識、LTE モバイルデータ通信、IMS 登録、VoLTE 発着信通話、SMS 送受信）
+  - Bluetooth（WCN3990 UART3、ペアリング、A2DP 再生、HFP 通話）・指紋センサー（`fpc1145` 登録・ロック解除）・NFC（Carillon Type-B 検出）
+  - オーディオ（ADSP / WCD9335 / WSA881x スピーカー再生・マイク録音・3.5mm 有線イヤホン挿抜／再生／通話・VoLTE 通話中切替）・通知 RGB LED（常時点灯／点滅）・Flash / Torch
+  - カメラ（前後静止画・フラッシュ・1080p 動画撮影・ToF / RGBC-IR センサー probe / sysfs・KGSL OpenCL）
+  - HW 動画エンコード／デコード（Venus / `vidc_3x` 14 コーデック登録確認、H.264 エンコード／デコード・VP9 デコード実測）
 - **未確認（4.19）**:
-  - 音声通話オーディオ、FeliCa（Type-F）、テザリング、有線イヤホン、microSD、GPS、ディープスリープ・長期安定性、`m bacon YOSHINO_USE_KERNEL_4_19=true` フルビルド／`recovery.img`
+  - FeliCa（Type-F）実カード検出、Wi-Fi テザリング（SoftAP）実通信、Hall IC 実磁石トグル、画面消灯時の指紋タッチ単独復帰、DRM（Widevine L1 `.secure` デコーダ）、microSD、GPS、ディープスリープ・長期安定性、USB 抜線時 `reboot -p`・panic 時 `pstore` 回収、`m bacon YOSHINO_USE_KERNEL_4_19=true` フルビルド／`recovery.img`
 
 ---
 
