@@ -36,10 +36,23 @@ else
 endif
 
 ### KERNEL
+ifeq ($(YOSHINO_USE_KERNEL_4_19),true)
+ifneq ($(filter lineage_lilac_dcm aicp_lilac_dcm,$(TARGET_PRODUCT)),)
+    TARGET_KERNEL_CONFIG := \
+        vendor/msm8998-perf_defconfig \
+        vendor/sony-yoshino-common.config \
+        vendor/sony-lilac_dcm.config
+else
+    TARGET_KERNEL_CONFIG := \
+        vendor/msm8998-perf_defconfig \
+        vendor/sony-yoshino-common.config
+endif
+else
 ifneq ($(filter lineage_lilac_dcm aicp_lilac_dcm,$(TARGET_PRODUCT)),)
     TARGET_KERNEL_CONFIG := lineage-msm8998-yoshino-lilac_dcm_defconfig
 else
     TARGET_KERNEL_CONFIG := lineage-msm8998-yoshino-lilac_defconfig
+endif
 endif
 
 ifneq ($(filter lineage_lilac lineage_lilac_dcm,$(TARGET_PRODUCT)),)
