@@ -1,17 +1,17 @@
-# [Unofficial] [BETA] Sony Xperia XZ1 Compact (SO-02K) LineageOS 24.0 (Android 17)
+# [Unofficial] [DEV] Sony Xperia XZ1 Compact (SO-02K) LineageOS 24.0 (Android 17)
 
 ## これは何？
 NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageOS 24.0 (Android 17 / Unofficial) デバイスツリー・パッチ集** です。
 
 - **対象端末**: Xperia XZ1 Compact（NTTドコモ SO-02K / `lilac_dcm`）
 - **ベースOS**: LineageOS 24.0（Android 17 / 非公式・Unofficial）
-- **開発ライン・方針**: **検証・実験ライン（`lineage-24.0-dcm`）**
+- **開発ライン・方針**: **開発・実験ライン（`lineage-24.0-dcm`）**
   - `[Unofficial] [BETA] LineageOS 24.0 Android 17 for SO-02K (lilac_dcm) - 20261219` を起点に、安定版ライン **[`lineage-24.0-dcm-stable`](https://github.com/sasaki-takuro/android_device_sony_lilac/tree/lineage-24.0-dcm-stable)**（不要機能の削減・最小構成・安定化重視）を分離しました。
-  - 本ブランチ（`lineage-24.0-dcm`）は、Linux `4.4` での eBPF バックポート拡張や `Connectivity` パッチ撤去など、**限界検証・実験目的のライン**として継続します。
-  - 通常のビルド・検証には `lineage-24.0-dcm-stable` ブランチ（および最新リリース `lineage_lilac_dcm-signed-20261223`）の利用を推奨します。
-- **開発ステータス**: **Beta（未検証項目あり / 常用非推奨）**
-  - SELinux `Enforcing` での起動、`binderfs`・eBPF 4.19 基盤の稼働、主要機能の実機確認まで進んでいます。
-  - 未確認項目や長期安定性の検証が残っているため、**日常使用（Daily Driver）前の検証ビルド** として扱ってください。
+  - 本ブランチ（`lineage-24.0-dcm`）は、Linux `4.4` でのバックポート検証や `Connectivity` パッチ整理に加え、**Linux `4.19` カーネル（`kernel/sony/msm8998-4.19`）の移植・実機検証を行う開発ブランチ**として継続します。
+  - 通常のビルド・利用には `lineage-24.0-dcm-stable` ブランチ（および [Releases](https://github.com/sasaki-takuro/android_device_sony_lilac/releases) で公開している最新の stable リリース）の利用を推奨します。
+- **開発ステータス**: **開発環境（実験・検証用 / 常用非推奨）**
+  - Linux `4.4` バックポート検証および Linux `4.19` カーネル移植実験を行う開発環境です（4.4 / 4.19 ともに SELinux `Enforcing` 起動および主要機能の実機動作を確認済み）。
+  - 実験中の変更や未検証項目、長期安定性の未確認領域を含むため、**日常使用（Daily Driver）は非推奨** です。
 
 ---
 
@@ -28,7 +28,7 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
 - `/oem` パーティションは使用しません。Sony 公式の SODP OEM バイナリのフラッシュは不要です（必要なバイナリは全てベンダーツリーに含まれます）。
 
 ### 2. モデム・通信周りの検証メモと動作確認条件
-※以下はベース環境（Android 16 検証時）の前提条件メモです。LineageOS 24.0（Android 17）での確認状況は後述の「動作確認状況（Beta）」を参照してください。
+※以下はベース環境（Android 16 検証時）の前提条件メモです。LineageOS 24.0（Android 17）での確認状況は後述の「動作確認状況（開発環境）」を参照してください。
 
 - **ベースファームウェア**: `SO-02K_47.1.F.1.105_1311-8845_R14B`（初期 Oreo）
 - **アンロック前の事前バックアップ（強く推奨）**:
@@ -124,16 +124,35 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
    git -C system/vold am "$PWD"/device/sony/lilac/patches/system_vold/*.patch
    git -C system/zygote am "$PWD"/device/sony/lilac/patches/system_zygote/*.patch
    ```
-4. **ビルド（例）**:
+4. **通常ビルド（Linux 4.4 フルビルド）**:
    ```bash
    source build/envsetup.sh
    lunch lineage_lilac_dcm-cp2a-userdebug
    m bacon
    ```
+5. **Linux 4.19 `boot.img` ビルド手順（実験用・オプション）**:
+   - **手動取得運用とする理由**: 上流 4.19 ベースツリーの履歴更新や cherry-pick 運用と、Linux 4.4 側の `repo sync` 管理を分離するため、`kernel/sony/msm8998-4.19` は `lilac_manifest.xml` には含めず手動 `git clone` 運用としています。
+   - **カーネルソースの手動取得**:
+     ```bash
+     git clone -b lineage-24.0-4.19-dcm https://github.com/sasaki-takuro/android_kernel_sony_msm8998-4.19.git kernel/sony/msm8998-4.19
+     ```
+   - **同一 `out/` で 4.4 と 4.19 を切り替える際の必須手順**:
+     - `out/target/product/lilac/obj/KERNEL_OBJ` に別バージョンのビルド成果物が残っていると混在・不整合が起きるため、**必ず `KERNEL_OBJ` を削除または別名へ退避して空にしてから** `m bootimage YOSHINO_USE_KERNEL_4_19=true` を実行してください（4.19 ビルド後に再度 4.4 をビルドする際も同様に `KERNEL_OBJ` の削除または退避元の復元が必要です）。
+     ```bash
+     source build/envsetup.sh
+     lunch lineage_lilac_dcm-cp2a-userdebug
+     # 既存の 4.4 用 KERNEL_OBJ を削除（または別名退避）して空にしてからビルドする
+     rm -rf out/target/product/lilac/obj/KERNEL_OBJ
+     m bootimage YOSHINO_USE_KERNEL_4_19=true
+     ```
+   - **検証済み構成に関する注意**:
+     - 現時点の実機検証済み構成は **「Linux 4.4 フルビルド ROM（`m bacon`）＋ Linux 4.19 `boot.img`（`fastboot boot` 起動）」** です。`m bacon YOSHINO_USE_KERNEL_4_19=true` によるフルビルドおよび 4.19 `recovery.img` は未検証です。
 
 ---
 
-## 動作確認状況（Beta）
+## 動作確認状況（開発環境）
+
+### 1. Linux 4.4 カーネル構成（`kernel/sony/msm8998`）
 - **動作確認済み**: 起動（SELinux `Enforcing`）、テレフォニー、Wi-Fi、Wi-Fi テザリング（IPv4）、Bluetooth、カメラ、オーディオ、センサー、GPS（許容範囲）、USB、充電・ディープスリープ
 - **未確認**: USB テザリング、有線イヤホン、microSD、通知 LED 点滅、長期安定性
 - **対象外**: IPv6 テザリング
@@ -150,6 +169,22 @@ NTTドコモ版 Xperia XZ1 Compact (SO-02K / `lilac_dcm`) 向けの、**LineageO
   - Platform `BpfLoader`（1 件）: `/vendor/etc/bpf/filterPowerSupplyEvents.o`（`back-edge from insn 7 to 8`、`hardware_interfaces/0001` で `CRITICAL` 指定を除外済み）。`HealthLoop::AttachFilter()` 失敗時は `KLOG_WARNING` 1 回のみで続行し、`RecvUevents()` のユーザー空間 `SUBSYSTEM=power_supply` フィルタで継続します（監査時点では起動遅延・負荷とも軽微）。
   - `UprobeStatsBpfLoad`（7 件）: `/apex/com.android.uprobestats/etc/bpf/uprobestats/` 配下の全 7 件（`BitmapAllocation.o`、`Binder.o`、`Accessibility.o`、`ArtTest.o`、`GenericInstrumentation.o`、`ProcessManagement.o`、`DisruptiveApp.o`）が `optional` として試行後に失敗。カーネルバージョン要件（`0x4130000 >= 0x5080000`）で計 13 マップがスキップ（`map_Binder_interfaces`・`map_BitmapAllocation_active_bitmaps` の 2 件のみ作成、`prog_*` は 0 件）され、`BPF_PROG_LOAD` は `-1 (Invalid argument)` を返します（末尾の `Operation not permitted` 表示は `strerror(-(-1))` 由来）。主因は `kern_version` 不一致と Linux 4.4 `arm64` における `ARCH_SUPPORTS_UPROBES` 不在です。失敗時も `/system/bin/bpfloader` へ継続し、サービス定義（`.rc`）も `disabled` / `oneshot`（`critical` なし）、`statsd` からの呼出も Alert 発火時のみ（リトライなし）です。
   - 注記: 実機確認時点の `init.svc.bpfloader` は `stopped`、`bpf.progs_loaded` は `1`（非 root `shell` では SELinux 拒否で空出力、`adb root` 下で確認）、`ro.fuse.bpf.is_running=false` です。今後の運用で `Atom 10253` のタイムアウトや `dmabuf` エラーの連発が確認された場合のみ、個別対処（`StatsPullAtomService.java` での `ServiceSpecificException` 捕捉など）を再検討します。
+
+### 2. Linux 4.19 カーネル移植（実験・開発中：`kernel/sony/msm8998-4.19` / `01de75cecd2d` 時点）
+- **移植概要**:
+  - リポジトリ / ブランチ: [`sasaki-takuro/android_kernel_sony_msm8998-4.19`](https://github.com/sasaki-takuro/android_kernel_sony_msm8998-4.19)（`lineage-24.0-4.19-dcm` ブランチ）
+  - ベースカーネル: [`ederevx/android_kernel_qcom_msm8998-4-19`](https://github.com/ederevx/android_kernel_qcom_msm8998-4-19) `f7d179b73c1c` ベース＋39 コミット（`01de75cecd2d` 時点、SO-02K / Yoshino デバイスツリー・各種ドライバ移植・BTF 整備・4.4 `vendor.img` 互換対応）
+- **実機確認済み（SO-02K / 4.4 `vendor.img` 併用・`fastboot boot` 起動）**:
+  - SELinux `Enforcing` 起動（4.4 からの PMIC Warm Reset `startup=0x00000005` 経由含む）
+  - ディスプレイ（MDSS / WLED）・タッチ（ClearPad）・バイブレーション（LDO）・Hall IC（`bu520x1nvx`）
+  - Wi-Fi（WCN3990 `qcacld-3.0`、5GHz 802.11ac / `JP`）・TCP BBR / `fq`
+  - Modem / SIM 認識（`subsys6=ONLINE`、`gsm.sim.state=LOADED`）
+  - Bluetooth（WCN3990 UART3）・指紋センサー（`fpc1145` probe）・NFC（Carillon Type-B 検出）
+  - オーディオ（ADSP / WCD9335 / WSA881x 再生）・通知 RGB LED / Flash / Torch
+  - カメラ（前後静止画・フラッシュ・1080p 動画撮影・ToF / RGBC-IR センサー・KGSL OpenCL）
+  - HW 動画エンコード／デコード（Venus / `vidc_3x` 14 コーデック、H.264 / VP9）
+- **未確認（4.19）**:
+  - 音声通話オーディオ、FeliCa（Type-F）、テザリング、有線イヤホン、microSD、GPS、ディープスリープ・長期安定性、`m bacon YOSHINO_USE_KERNEL_4_19=true` フルビルド／`recovery.img`
 
 ---
 
@@ -171,5 +206,7 @@ Special thanks to all the upstream developers and communities whose dedicated wo
   - Sony Yoshino プラットフォーム向けベンダーブロブおよびプロプライエタリ構成のメンテナンス / Maintaining vendor blobs and proprietary configurations for the Sony Yoshino platform
 - **[justinlin099 (Justin Lin)](https://github.com/justinlin099) 氏**
   - Xperia XZ1 Compact (Lilac / SO-02K) 向けデバイスツリー・ベンダーブロブの構築および成果の公開 / Maintaining and sharing device trees and vendor blobs for Xperia XZ1 Compact (Lilac / SO-02K)
+- **[ederevx](https://github.com/ederevx) 氏**
+  - Qualcomm MSM8998 向け Linux 4.19 ベースカーネル（[`android_kernel_qcom_msm8998-4-19`](https://github.com/ederevx/android_kernel_qcom_msm8998-4-19)）の構築・公開およびメンテナンス / Building, publishing, and maintaining the Linux 4.19 base kernel ([`android_kernel_qcom_msm8998-4-19`](https://github.com/ederevx/android_kernel_qcom_msm8998-4-19)) for Qualcomm MSM8998
 - **Sony Open Devices プロジェクトおよび Xperia 開発コミュニティの皆様**
   - Sony Open Devices Project and the Xperia development community
